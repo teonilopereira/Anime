@@ -1096,6 +1096,9 @@ body.reduce-motion .destiny-navbar .nav-user-avatar {
         align-items: center;
         justify-content: space-between;
         gap: 12px;
+        width: 100%;
+        align-self: stretch;
+        box-sizing: border-box;
         padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 6px;
     }
 
