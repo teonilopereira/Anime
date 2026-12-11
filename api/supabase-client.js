@@ -50,7 +50,9 @@ supabase.auth.onAuthStateChange(async (event, session) => {
     // NOTA: El perfil se crea automáticamente mediante el trigger handle_new_user()
     // en auth.users AFTER INSERT. No es necesario saveUserProfile() aquí.
 
-    const detail = { user: _currentUser, username: supabaseUserName(_currentUser) };
+    // `event` deja que Login distinga PASSWORD_RECOVERY (enlace de "olvidé mi
+    // contraseña") de un inicio de sesión normal.
+    const detail = { user: _currentUser, username: supabaseUserName(_currentUser), event };
 
     authListeners.forEach((fn) => fn(detail));
 
@@ -240,6 +242,26 @@ async function resendSignupEmail(email) {
     const clean = String(email || "").trim();
     if (!clean) throw new Error("Falta el correo");
     const { data, error } = await supabase.auth.resend({ type: "signup", email: clean });
+    if (error) throw error;
+    return data;
+}
+
+// "Olvidé mi contraseña": Supabase manda un enlace que vuelve a Login.html
+// con una sesión de recuperación (evento PASSWORD_RECOVERY). Se usa la misma
+// redirección que Google para no depender de otra URL permitida en Supabase.
+async function sendPasswordReset(email) {
+    const clean = String(email || "").trim();
+    if (!clean) throw new Error("Falta el correo");
+    const { data, error } = await supabase.auth.resetPasswordForEmail(clean, {
+        redirectTo: window.location.origin + window.location.pathname
+    });
+    if (error) throw error;
+    return data;
+}
+
+// Guarda la contraseña nueva de la sesión de recuperación.
+async function updatePassword(password) {
+    const { data, error } = await supabase.auth.updateUser({ password });
     if (error) throw error;
     return data;
 }
@@ -771,6 +793,8 @@ const AppSupabase = Object.freeze({
     signInWithEmail,
     signUpWithEmail,
     resendSignupEmail,
+    sendPasswordReset,
+    updatePassword,
     grantProgressXp,
 
     onAuthChange(listener) {

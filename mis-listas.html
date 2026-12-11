@@ -21,11 +21,11 @@
     <meta property="og:image" content="https://mirudoku.netlify.app/images/brand/mirudoku-icon-512.png">
     <meta name="twitter:card" content="summary">
 
-        <link rel="stylesheet" href="css/bundle.min.css?v=7be696ad">
+        <link rel="stylesheet" href="css/bundle.min.css?v=ea377782">
 
     <link rel="preload" href="fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/rajdhani-500-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/fonts.css?v=7be696ad">
+    <link rel="stylesheet" href="css/fonts.css?v=ea377782">
     <style>
         /* ◆ ESTRUCTURA: barra superior + contenido a todo el ancho ◆ */
         .ml-top {
@@ -548,7 +548,7 @@
 
         .ml-totals { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
         .ml-totals dt { font-size: 0.88rem; color: rgba(var(--ink-rgb),0.6); }
-        .ml-totals dd { margin: 0; font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 1.45rem; }
+        .ml-totals dd { margin: 0; font-family: var(--font-body, 'Rajdhani', sans-serif); font-weight: 700; font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
         .ml-totals .t-anime { color: var(--accent-cyan); }
         .ml-totals .t-manga { color: #22c55e; }
         .ml-totals .t-novelas { color: #f43f5e; }
@@ -747,6 +747,20 @@
             margin: 0 0 8px;
         }
         .lists-empty p { font-family: 'Rajdhani', sans-serif; margin: 0; }
+        .lists-empty--guest { padding: 40px 20px; border-style: solid; border-color: rgba(var(--ink-rgb),0.12); }
+        .lists-empty--guest h3 { font-size: 1.1rem; color: var(--text-main); }
+        .lists-empty--guest p { color: var(--text-muted); max-width: 42ch; margin: 0 auto; font-size: 1.05rem; }
+        .ml-guest-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+        .ml-guest-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-height: 44px; padding: 0 20px; border-radius: 999px;
+            border: 1px solid rgba(var(--ink-rgb),0.22); color: var(--text-main);
+            font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1rem; text-decoration: none;
+        }
+        .ml-guest-btn.is-primary { background: linear-gradient(135deg, #8a10cf, #6d28d9); border-color: transparent; color: #fff; }
+        .ml-guest-btn:hover { border-color: var(--accent-cyan); }
+        .ml-guest-btn.is-primary:hover { filter: brightness(1.08); }
+        .ml-guest-btn:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
 
         /* Achievements grid */
         .achievements-grid {
@@ -1051,8 +1065,8 @@
         }
     </style>
 
-    <script src="js/vendor/lucide.min.js?v=7be696ad" defer></script>
-    <script src="js/core/theme.js?v=7be696ad"></script>
+    <script src="js/vendor/lucide.min.js?v=ea377782" defer></script>
+    <script src="js/core/theme.js?v=ea377782"></script>
     <meta name="google-site-verification" content="x6Ye451jPznGAmYSkuq4o_Q50Bn_wR8mI1nRVHGq2F0">
 </head>
 <body data-page="listas" data-no-profile-strip="true">
@@ -1253,14 +1267,14 @@
 
     </main>
     <div id="footer-container"></div>
-    <script src="js/core/config.js?v=7be696ad"></script>
-    <script src="js/core/i18n.min.js?v=7be696ad"></script>
-    <script src="js/core/namespace.js?v=7be696ad"></script>
-    <script type="module" src="api/supabase-config.js?v=7be696ad" async></script>
-    <script src="js/core-bundle.min.js?v=7be696ad" defer></script>
-    <script src="js/pages/mis-listas.js?v=7be696ad" defer></script>
-    <script src="js/pages/mis-listas-logros.js?v=7be696ad" defer></script>
-    <script src="js/pages/mis-listas-apodos.js?v=7be696ad" defer></script>
-    <script src="js/pages/mis-listas-puntos.js?v=7be696ad" defer></script>
+    <script src="js/core/config.js?v=ea377782"></script>
+    <script src="js/core/i18n.min.js?v=ea377782"></script>
+    <script src="js/core/namespace.js?v=ea377782"></script>
+    <script type="module" src="api/supabase-config.js?v=ea377782" async></script>
+    <script src="js/core-bundle.min.js?v=ea377782" defer></script>
+    <script src="js/pages/mis-listas.js?v=ea377782" defer></script>
+    <script src="js/pages/mis-listas-logros.js?v=ea377782" defer></script>
+    <script src="js/pages/mis-listas-apodos.js?v=ea377782" defer></script>
+    <script src="js/pages/mis-listas-puntos.js?v=ea377782" defer></script>
 </body>
 

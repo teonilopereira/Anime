@@ -434,7 +434,7 @@ function renderNextAchievement(rules, userId) {
     const host = document.getElementById('nextAchievement');
     if (!host) return;
     if (userId === 'Invitado') {
-        host.innerHTML = '<p class="ml-achv-desc">Iniciá sesión para desbloquear logros.</p>';
+        host.innerHTML = '<p class="ml-achv-desc">Tus logros aparecen acá cuando empezás a marcar series.</p>';
         return;
     }
     const isUnlocked = function (r) {
