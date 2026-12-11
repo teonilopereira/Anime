@@ -278,7 +278,15 @@
 
     async function getClient() {
         if (window.AppSupabase) return window.AppSupabase;
-        if (window.AppSupabaseReady) return await window.AppSupabaseReady;
+        if (window.AppSupabaseReady) {
+            const ready = await window.AppSupabaseReady;
+            if (ready) return ready;
+            // Login necesita el cliente sí o sí: si el cargador decidió no
+            // bajarlo (por ejemplo, no reconoció la dirección de esta página),
+            // se carga ahora.
+            if (typeof window.__loadSupabase === 'function') return await window.__loadSupabase();
+            return null;
+        }
         if (typeof window.waitForSupabase === 'function') return await window.waitForSupabase();
         return new Promise((resolve) => {
             let waited = 0;

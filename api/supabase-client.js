@@ -187,13 +187,20 @@ async function saveUserProfile(user, extra = {}) {
     return profile;
 }
 
+// Adónde vuelve la persona después de un enlace de Supabase (Google, correo de
+// confirmación, recuperar contraseña): la página actual del sitio donde está.
+// Sin esto Supabase usa la "Site URL" del panel, que puede ser una copia vieja.
+function authRedirectUrl() {
+    return window.location.origin + window.location.pathname;
+}
+
 // ─── Auth con Google ──────────────────────────────────────────────
 async function signInWithGoogle() {
     const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
             queryParams:  { prompt: "select_account" },
-            redirectTo:   window.location.origin + window.location.pathname
+            redirectTo:   authRedirectUrl()
         }
     });
     if (error) throw error;
@@ -214,6 +221,7 @@ async function signUpWithEmail(email, password, username) {
         email,
         password,
         options: {
+            emailRedirectTo: authRedirectUrl(),
             data: { username, name: username, full_name: username, email }
         }
     });
@@ -241,7 +249,11 @@ async function signUpWithEmail(email, password, username) {
 async function resendSignupEmail(email) {
     const clean = String(email || "").trim();
     if (!clean) throw new Error("Falta el correo");
-    const { data, error } = await supabase.auth.resend({ type: "signup", email: clean });
+    const { data, error } = await supabase.auth.resend({
+        type: "signup",
+        email: clean,
+        options: { emailRedirectTo: authRedirectUrl() }
+    });
     if (error) throw error;
     return data;
 }
@@ -253,7 +265,7 @@ async function sendPasswordReset(email) {
     const clean = String(email || "").trim();
     if (!clean) throw new Error("Falta el correo");
     const { data, error } = await supabase.auth.resetPasswordForEmail(clean, {
-        redirectTo: window.location.origin + window.location.pathname
+        redirectTo: authRedirectUrl()
     });
     if (error) throw error;
     return data;

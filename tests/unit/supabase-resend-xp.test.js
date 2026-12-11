@@ -54,7 +54,11 @@ beforeEach(() => {
 describe('resendSignupEmail', () => {
   it('pide a Supabase el reenvío de tipo signup con el correo limpio', async () => {
     await window.AppSupabase.resendSignupEmail('  ana@example.com ');
-    expect(resend).toHaveBeenCalledWith({ type: 'signup', email: 'ana@example.com' });
+    expect(resend).toHaveBeenCalledWith({
+      type: 'signup',
+      email: 'ana@example.com',
+      options: { emailRedirectTo: window.location.origin + window.location.pathname },
+    });
   });
 
   it('propaga el error de Supabase (p. ej. límite de envíos)', async () => {

@@ -49,7 +49,10 @@ function haySesionGuardada() {
 
 // La página de login necesita el cliente sí o sí; y si el enlace trae tokens en
 // el hash (confirmación de mail, OAuth) hay que procesarlos al vuelo.
-const esLogin = /login\.html$/i.test(window.location.pathname);
+// Netlify sirve Login.html como /login ("pretty URLs"), así que se aceptan
+// las dos formas, y también la marca data-page="login" del <body>.
+const esLogin = /\/login(\.html)?\/?$/i.test(window.location.pathname) ||
+    (document.body && document.body.getAttribute('data-page') === 'login');
 const hayTokensEnUrl = /access_token=|refresh_token=|[?&]code=/.test(window.location.hash + window.location.search);
 
 /**
