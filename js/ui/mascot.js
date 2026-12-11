@@ -386,7 +386,16 @@
 
     // Rango de píxeles disponible para el borde superior-izquierdo del sprite.
     function availX() { return Math.max(0, window.innerWidth - root.offsetWidth - MARGIN * 2); }
-    function availY() { return Math.max(0, window.innerHeight - root.offsetHeight - MARGIN * 2); }
+    // En celular la barra de navegación flota abajo: el "piso" de la mascota
+    // pasa a ser el borde de arriba de esa barra, así nunca tapa sus pestañas.
+    function bottomReserve() {
+        var bar = document.querySelector(".mobile-bottom-nav");
+        if (!bar) return 0;
+        var r = bar.getBoundingClientRect();
+        if (!r.height || r.top >= window.innerHeight) return 0; // oculta (escritorio)
+        return Math.max(0, window.innerHeight - r.top);
+    }
+    function availY() { return Math.max(0, window.innerHeight - bottomReserve() - root.offsetHeight - MARGIN * 2); }
     function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
 
     // Fija la mascota en (left, top) recortada a la ventana para que nunca quede
@@ -549,7 +558,7 @@
         if (platCache.list.length && now - platCache.t < 350) return platCache.list;
 
         var W = window.innerWidth, H = window.innerHeight;
-        var floorTop = H - phys.h - MARGIN;
+        var floorTop = H - bottomReserve() - phys.h - MARGIN;
         var out = [{ left: 0, right: W, top: floorTop, floor: true }];
 
         var els = document.querySelectorAll(PLATFORM_SEL);

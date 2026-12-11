@@ -126,6 +126,24 @@ async function waitForSupabase() {
             }
         }
 
+        // Enlace de cuenta de la barra superior de celular (common-ui.js).
+        const mobileAccount = document.getElementById('mobile-account-link');
+        if (mobileAccount) {
+            if (user) {
+                mobileAccount.textContent = authTr('nav.perfil', 'Perfil');
+                mobileAccount.href = 'usuario.html';
+                mobileAccount.setAttribute('aria-label', 'Ver perfil de ' + username);
+                mobileAccount.removeAttribute('data-i18n');
+                mobileAccount.classList.add('is-logged-in');
+            } else {
+                mobileAccount.textContent = authTr('nav.ingresar', 'Ingresar');
+                mobileAccount.href = 'Login.html';
+                mobileAccount.removeAttribute('aria-label');
+                mobileAccount.setAttribute('data-i18n', 'nav.ingresar');
+                mobileAccount.classList.remove('is-logged-in');
+            }
+        }
+
         // Área de usuario en navbar (avatar + nombre + botón de acción)
         const nameEl = document.getElementById('nav-user-name');
         const btnEl = document.getElementById('nav-user-btn');

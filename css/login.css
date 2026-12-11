@@ -162,9 +162,52 @@ body.login-page {
     letter-spacing: 0.02em;
 }
 
+/* "Entrar" es la accion principal: relleno violeta y texto blanco (contraste
+   ~7:1 en los dos temas). Google y "Cerrar sesion" quedan como secundarios
+   con borde, para que no compitan con ella. */
 .login-btn.primary {
-    border-color: rgba(var(--accent-cyan-rgb), 0.5);
-    background: linear-gradient(180deg, rgba(var(--accent-cyan-rgb), 0.24), rgba(var(--neon-purple-rgb), 0.18));
+    border-color: transparent;
+    background: linear-gradient(135deg, #8a10cf, #6d28d9);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 8px 22px rgba(109, 40, 217, 0.32);
+}
+
+.login-btn.primary:hover {
+    box-shadow: 0 10px 26px rgba(109, 40, 217, 0.42);
+}
+
+.login-btn:not(.primary) {
+    border-color: rgba(var(--ink-rgb), 0.2);
+    background: transparent;
+}
+
+.login-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* "Olvidaste tu contrasena": enlace discreto debajo del campo. */
+.login-forgot {
+    justify-self: end;
+    min-height: 44px;
+    padding: 0 2px;
+    border: 0;
+    background: none;
+    color: var(--accent-cyan);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.login-forgot:hover,
+.login-forgot:focus-visible {
+    text-decoration: underline;
+}
+
+.login-forgot[hidden] {
+    display: none;
 }
 
 .login-btn:hover {

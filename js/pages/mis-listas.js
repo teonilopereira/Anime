@@ -238,6 +238,19 @@ function renderEmpty(host, title, text) {
     `;
 }
 
+function renderGuestEmpty(host) {
+    host.innerHTML = `
+        <div class="lists-empty lists-empty--guest">
+            <h3>${escapeHtml(recsT('lists.guest.titulo', 'Guardá tus series en un solo lugar'))}</h3>
+            <p>${escapeHtml(recsT('lists.guest.texto', 'Entrá o creá una cuenta gratis para marcar lo que ves, seguir tu progreso y armar tus listas.'))}</p>
+            <div class="ml-guest-actions">
+                <a class="ml-guest-btn is-primary" href="Login.html?modo=registro">${escapeHtml(recsT('lists.guest.crear', 'Crear cuenta'))}</a>
+                <a class="ml-guest-btn" href="Login.html">${escapeHtml(recsT('lists.guest.entrar', 'Ya tengo cuenta'))}</a>
+            </div>
+        </div>
+    `;
+}
+
 let currentCatFilter = 'all';
 
 // ─── Calendario de emisión ───
@@ -463,7 +476,7 @@ function render(filterMode) {
     const userId = getCurrentUserIdSafe();
     if (userId === 'Invitado') {
         updateStatusCounts([]);
-        renderEmpty(grid, 'Iniciá sesión', 'Usá el botón Cuenta para entrar o crear un usuario y ver tus listas.');
+        renderGuestEmpty(grid);
         return;
     }
 
@@ -606,7 +619,7 @@ async function renderWeek() {
     if (!host) return;
     const msg = (t) => { host.innerHTML = '<p class="ml-week-empty">' + escapeHtml(t) + '</p>'; };
 
-    if (getCurrentUserIdSafe() === 'Invitado') { msg('Iniciá sesión para ver los estrenos de tus animes.'); return; }
+    if (getCurrentUserIdSafe() === 'Invitado') { msg(recsT('lists.guest.semana', 'Acá vas a ver cuándo salen los episodios de lo que seguís.')); return; }
     if (typeof window.getAiringSchedule !== 'function') { msg('El calendario no está disponible ahora.'); return; }
     const ids = getCalendarAnimeIds();
     if (!ids.length) { msg('Marcá animes como "Viendo" o "Pendiente" para ver sus próximos episodios.'); return; }
@@ -995,7 +1008,7 @@ function renderStats() {
     if (!host) return;
     const user = getCurrentUserIdSafe();
     if (user === 'Invitado') {
-        host.innerHTML = '<div class="lists-empty" style="grid-column:1/-1"><h3>Sin datos</h3><p class="stat-label">Iniciá sesión para ver estadísticas.</p></div>';
+        host.innerHTML = '<div class="lists-empty" style="grid-column:1/-1"><h3>' + escapeHtml(recsT('lists.guest.stats_titulo', 'Todavía no hay números')) + '</h3><p class="stat-label">' + escapeHtml(recsT('lists.guest.stats', 'Cuando marques series con tu cuenta, acá vas a ver tus estadísticas.')) + '</p></div>';
         if (charts) charts.innerHTML = '';
         return;
     }
@@ -1127,8 +1140,8 @@ async function renderRecommendations() {
     const userId = getCurrentUserIdSafe();
     if (userId === 'Invitado') {
         _recsSignature = null;
-        setSub('Iniciá sesión para recibir recomendaciones.');
-        grid.innerHTML = recsMessage('Iniciá sesión para ver recomendaciones personalizadas.');
+        setSub(recsT('lists.guest.recs_sub', 'Se arman con lo que marcás en tus listas.'));
+        grid.innerHTML = recsMessage(recsT('lists.guest.recs', 'Marcá algunas series y te recomendamos otras parecidas.'));
         return;
     }
 

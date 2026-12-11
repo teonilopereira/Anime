@@ -21,6 +21,17 @@
     touch-action: none;
 }
 
+/* Celular: arranca encima de la barra de navegación flotante (≈70px + aire)
+   y un poco más chica, para no tapar las pestañas ni el pie de página.
+   mascot.js también corre su "piso" por encima de esa barra. */
+@media (max-width: 700px) {
+    body.has-bottom-nav .mascot-root {
+        right: 12px;
+        bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+        width: 56px;
+    }
+}
+
 /* ── Sprite ── */
 .mascot-pet {
     pointer-events: auto;

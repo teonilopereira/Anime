@@ -548,7 +548,7 @@
 
         .ml-totals { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
         .ml-totals dt { font-size: 0.88rem; color: rgba(var(--ink-rgb),0.6); }
-        .ml-totals dd { margin: 0; font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 1.45rem; }
+        .ml-totals dd { margin: 0; font-family: var(--font-body, 'Rajdhani', sans-serif); font-weight: 700; font-size: 1.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
         .ml-totals .t-anime { color: var(--accent-cyan); }
         .ml-totals .t-manga { color: #22c55e; }
         .ml-totals .t-novelas { color: #f43f5e; }
@@ -747,6 +747,20 @@
             margin: 0 0 8px;
         }
         .lists-empty p { font-family: 'Rajdhani', sans-serif; margin: 0; }
+        .lists-empty--guest { padding: 40px 20px; border-style: solid; border-color: rgba(var(--ink-rgb),0.12); }
+        .lists-empty--guest h3 { font-size: 1.1rem; color: var(--text-main); }
+        .lists-empty--guest p { color: var(--text-muted); max-width: 42ch; margin: 0 auto; font-size: 1.05rem; }
+        .ml-guest-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+        .ml-guest-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-height: 44px; padding: 0 20px; border-radius: 999px;
+            border: 1px solid rgba(var(--ink-rgb),0.22); color: var(--text-main);
+            font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1rem; text-decoration: none;
+        }
+        .ml-guest-btn.is-primary { background: linear-gradient(135deg, #8a10cf, #6d28d9); border-color: transparent; color: #fff; }
+        .ml-guest-btn:hover { border-color: var(--accent-cyan); }
+        .ml-guest-btn.is-primary:hover { filter: brightness(1.08); }
+        .ml-guest-btn:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
 
         /* Achievements grid */
         .achievements-grid {

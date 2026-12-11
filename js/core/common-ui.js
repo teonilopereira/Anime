@@ -294,6 +294,23 @@
 <span data-i18n="nav.mas">${t("nav.mas", "Más")}</span>
 </button>`;
 
+        // Barra superior mínima en celular: la navbar de arriba se esconde (hace
+        // de hoja del botón "Más"), así que sin esto no había marca ni forma
+        // visible de entrar. No es fija: se va con el scroll y no tapa nada.
+        // auth.js (refreshUserUi) actualiza el enlace de cuenta.
+        if (!document.querySelector('.mobile-topbar')) {
+            const topbar = document.createElement('div');
+            topbar.className = 'mobile-topbar';
+            topbar.innerHTML = `<a class="mobile-topbar-brand" href="index.html" aria-label="Mirudoku, ${t("nav.inicio", "Inicio")}">
+<img src="images/brand/mirudoku-mark.svg" alt="" aria-hidden="true" width="26" height="26">
+<span class="mobile-topbar-name">Miru<span>doku</span></span>
+</a>
+<a id="mobile-account-link" class="mobile-topbar-account" href="Login.html" data-i18n="nav.ingresar">${t("nav.ingresar", "Ingresar")}</a>`;
+            const navbarTop = document.querySelector('.destiny-navbar');
+            if (navbarTop && navbarTop.parentNode === document.body) document.body.insertBefore(topbar, navbarTop);
+            else document.body.insertBefore(topbar, document.body.firstChild);
+        }
+
         const nav = document.createElement('nav');
         nav.className = 'mobile-bottom-nav';
         nav.setAttribute('aria-label', 'Navegación móvil');
@@ -393,11 +410,11 @@
     const FOOTER_DATA = {
         anime: {
             col1: { title: "Tips", text: 'Us\u00E1 la b\u00FAsqueda para filtrar r\u00E1pido y abr\u00ED "Detalle" para marcar cap\u00EDtulos.' },
-            col2: { title: "Cuenta", text: 'Entr\u00E1 desde el bot\u00F3n <strong>Cuenta</strong> para guardar tus listas.' }
+            col2: { title: "Cuenta", text: 'Toc\u00E1 <strong>Ingresar</strong> para guardar tus listas.' }
         },
         manga: {
             col1: { title: "Tips", text: 'Entr\u00E1 a "Detalle" para marcar vol\u00FAmenes en verde y llevar progreso.' },
-            col2: { title: "Cuenta", text: 'Si quer\u00E9s guardar tus listas, inici\u00E1 sesi\u00F3n desde <strong>Cuenta</strong>.' }
+            col2: { title: "Cuenta", text: 'Si quer\u00E9s guardar tus listas, toc\u00E1 <strong>Ingresar</strong>.' }
         },
         novelas: {
             col1: { title: "Tips", text: "Us\u00E1 la b\u00FAsqueda para filtrar por t\u00EDtulo." },
@@ -405,7 +422,7 @@
         },
         index: {
             col1: { title: "Mirudoku", text: "Cat\u00E1logo de anime, manga y novelas con detalle, progreso y listas por usuario." },
-            col2: { title: "Contacto", text: "Soporte: contacto@mirudoku.local<br>Buenos Aires, AR" }
+            col2: { title: "Cuenta", text: 'Toc\u00E1 <strong>Ingresar</strong> para guardar tu progreso y verlo en cualquier dispositivo.' }
         },
         comparar: {
             col1: { title: "Tip", text: "Pod\u00E9s comparar t\u00EDtulos de distintas categor\u00EDas." },
@@ -426,7 +443,7 @@
         },
         "mis-listas": {
             col1: { title: "Tus listas", text: "Revis\u00E1 tus Me gusta, Vistos y progreso de cap\u00EDtulos/vol\u00FAmenes." },
-            col2: { title: "Cuenta", text: "Todo se guarda con tu cuenta de Supabase. Nunca perd\u00E9s tu progreso." }
+            col2: { title: "Cuenta", text: "Todo se guarda en tu cuenta, as\u00ED no perd\u00E9s tu progreso." }
         },
         top: {
             col1: { title: "Ranking de jugadores", text: "Jugadores ordenados por nivel y experiencia total acumulada." },
@@ -477,20 +494,20 @@
 
                 if (text.includes("b\u00FAsqueda para filtrar")) {
                     text = "Use search to filter quickly and open \"Detail\" to track chapters.";
-                } else if (text.includes("Entr\u00E1 desde el bot\u00F3n")) {
-                    text = "Log in using the <strong>Account</strong> button to save your lists.";
+                } else if (text.includes("para guardar tus listas.") && text.includes("Ingresar")) {
+                    text = "Tap <strong>Log In</strong> to save your lists.";
                 } else if (text.includes("marcar vol\u00FAmenes")) {
                     text = "Open \"Detail\" to mark green volumes and track progress.";
-                } else if (text.includes("guardar tus listas, inici\u00E1 sesi\u00F3n")) {
-                    text = "If you want to save your lists, log in from <strong>Account</strong>.";
+                } else if (text.includes("Si quer\u00E9s guardar tus listas")) {
+                    text = "If you want to save your lists, tap <strong>Log In</strong>.";
                 } else if (text.includes("filtrar por t\u00EDtulo")) {
                     text = "Use search to filter by title.";
                 } else if (text.includes("guardar tus \"Me gusta\"")) {
                     text = "Log in to save your \"Likes\" and \"Watched\" items.";
                 } else if (text.includes("Cat\u00E1logo de anime")) {
                     text = "Anime, manga and novel catalog with detail, progress and lists per user.";
-                } else if (text.includes("contacto@mirudoku")) {
-                    text = "Support: contacto@mirudoku.local<br>Buenos Aires, AR";
+                } else if (text.includes("cualquier dispositivo")) {
+                    text = "Tap <strong>Log In</strong> to save your progress and see it on any device.";
                 } else if (text.includes("comparar t\u00EDtulos de distintas")) {
                     text = "You can compare titles of different categories.";
                 } else if (text.includes("comparaci\u00F3n pod\u00E9s abrir")) {
@@ -511,8 +528,8 @@
                     text = "Use My lists to review saved items and comparison to analyze two titles.";
                 } else if (text.includes("Revis\u00E1 tus Me gusta")) {
                     text = "Review your Likes, Watched and progress of chapters/volumes.";
-                } else if (text.includes("Supabase. Nunca perd\u00E9s")) {
-                    text = "Everything is saved to your Supabase account. You never lose your progress.";
+                } else if (text.includes("as\u00ED no perd\u00E9s tu progreso")) {
+                    text = "Everything is saved to your account, so you never lose your progress.";
                 } else if (text.includes("nivel y experiencia total acumulada")) {
                     text = "Players sorted by level and total accumulated experience.";
                 } else if (text.includes("categor\u00EDas de ranking")) {

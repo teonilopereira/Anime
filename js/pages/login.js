@@ -22,6 +22,8 @@
     const googleBtn = document.getElementById("googleBtn");
     const logoutBtn = document.getElementById("logoutBtn");
     const status = document.getElementById("loginStatus");
+    const forgotBtn = document.getElementById("forgotBtn");
+    const passwordLabel = document.getElementById("passwordLabel");
     function isFileProtocol() { return window.location.protocol === "file:"; }
     let mode = "login";
 
@@ -30,7 +32,10 @@
     // (incluido el rodeo de Google OAuth, que recarga Login.html al volver).
     const RETURN_KEY = "ad-login-return";
     // ¿Volvemos de Google/confirmación de correo? La URL trae tokens/código.
-    const returningFromOAuth = /access_token=|refresh_token=|[?&]code=/.test(
+    // El enlace de "olvidé mi contraseña" también trae tokens, pero no hay
+    // que redirigir: primero se elige la contraseña nueva (modo "reset").
+    const returningFromRecovery = /type=recovery/.test(window.location.hash + window.location.search);
+    const returningFromOAuth = !returningFromRecovery && /access_token=|refresh_token=|[?&]code=/.test(
         window.location.hash + window.location.search
     );
     let oauthRedirectDone = false;
@@ -193,6 +198,18 @@
     function setMode(nextMode) {
         mode = nextMode;
         hideResend();
+        if (mode === "reset") {
+            applyResetLayout();
+            title.textContent = loginTr('login.reset.titulo', "Elegí una contraseña nueva");
+            submitBtn.textContent = loginTr('login.reset.guardar', "Guardar contraseña");
+            if (passwordLabel) passwordLabel.textContent = loginTr('login.reset.label', "Contraseña nueva");
+            passwordInput.autocomplete = "new-password";
+            passwordInput.value = "";
+            setStatus("");
+            return;
+        }
+        if (passwordLabel) passwordLabel.textContent = loginTr('login.contrasena', "Contraseña");
+        if (forgotBtn) forgotBtn.hidden = mode === "register";
         const isRegister = mode === "register";
         tabLogin.classList.toggle("is-active", !isRegister);
         tabRegister.classList.toggle("is-active", isRegister);
@@ -217,7 +234,25 @@
 
     // Adapta el panel según haya sesión o no: invitado ve el formulario y
     // NO ve "Cerrar sesión"; logueado ve solo su estado + "Cerrar sesión".
+    // Modo "reset": solo el campo de contraseña nueva y el botón de guardar.
+    function applyResetLayout() {
+        const tabsEl = document.querySelector(".login-tabs");
+        const emailField = emailInput ? emailInput.closest(".login-field") : null;
+        const passField = passwordInput ? passwordInput.closest(".login-field") : null;
+        if (tabsEl) tabsEl.style.display = "none";
+        if (usernameField) usernameField.style.display = "none";
+        if (emailField) emailField.style.display = "none";
+        if (passField) passField.style.display = "";
+        if (forgotBtn) forgotBtn.hidden = true;
+        emailInput.required = false;
+        usernameInput.required = false;
+        submitBtn.style.display = "";
+        googleBtn.style.display = "none";
+        logoutBtn.style.display = "none";
+    }
+
     function applyAuthState(user) {
+        if (mode === "reset") { applyResetLayout(); return; }
         const loggedIn = !!user;
         const tabsEl = document.querySelector(".login-tabs");
         const emailField = emailInput ? emailInput.closest(".login-field") : null;
@@ -227,6 +262,7 @@
         if (usernameField) usernameField.style.display = loggedIn ? "none" : "";
         if (emailField) emailField.style.display = loggedIn ? "none" : "";
         if (passField) passField.style.display = loggedIn ? "none" : "";
+        emailInput.required = !loggedIn;
         submitBtn.style.display = loggedIn ? "none" : "";
         googleBtn.style.display = loggedIn ? "none" : "";
         logoutBtn.style.display = loggedIn ? "" : "none";
@@ -305,6 +341,29 @@
         const password = passwordInput.value;
         const username = usernameInput.value.trim();
 
+        if (mode === "reset") {
+            if (password.length < (AnimeDestiny.Constants.MIN_PASSWORD_LENGTH || 6)) {
+                setStatus(loginTr('login.msg.pass_corta', "La contraseña debe tener al menos 6 caracteres."));
+                return;
+            }
+            if (typeof client.updatePassword !== "function") {
+                setStatus(describeSupabaseUnavailableReason());
+                return;
+            }
+            submitBtn.disabled = true;
+            setStatus(loginTr('login.reset.guardando', "Guardando..."));
+            try {
+                await client.updatePassword(password);
+                setStatus(loginTr('login.reset.ok', "Listo, ya podés usar tu contraseña nueva."));
+                goHomeSoon();
+            } catch (error) {
+                setStatus(loginTr('login.msg.error', "Error: {message}", { message: String(error?.message || "") }));
+            } finally {
+                submitBtn.disabled = false;
+            }
+            return;
+        }
+
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             setStatus(loginTr('login.msg.correo_invalido', "Ingresá un correo válido."));
             return;
@@ -370,6 +429,35 @@
         }
     });
 
+    // ── Olvidé mi contraseña ───────────────────────────────────────────
+    // Usa el correo ya escrito; si falta, lo pide sin salir del formulario.
+    const FORGOT_WAIT_S = 60;
+    if (forgotBtn) forgotBtn.addEventListener("click", async () => {
+        const email = emailInput.value.trim();
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            setStatus(loginTr('login.olvide.falta_correo', "Escribí tu correo arriba y tocá de nuevo \"¿Olvidaste tu contraseña?\"."));
+            emailInput.focus();
+            return;
+        }
+        const client = await getClient();
+        if (!client || typeof client.sendPasswordReset !== "function") {
+            setStatus(describeSupabaseUnavailableReason());
+            return;
+        }
+        forgotBtn.disabled = true;
+        setStatus(loginTr('login.olvide.enviando', "Enviando el enlace..."));
+        try {
+            await client.sendPasswordReset(email);
+            setStatus(loginTr('login.olvide.ok', "Si hay una cuenta con {email}, te mandamos un enlace para elegir una contraseña nueva. Mirá también en spam.", { email: email })
+                .replace('{email}', email));
+        } catch (error) {
+            setStatus(loginTr('login.msg.error', "Error: {message}", { message: String(error?.message || "") }));
+        } finally {
+            // Supabase limita los envíos: una espera evita errores de "rate limit".
+            setTimeout(() => { forgotBtn.disabled = false; }, FORGOT_WAIT_S * 1000);
+        }
+    });
+
     logoutBtn.addEventListener("click", async () => {
         const client = await getClient();
         try {
@@ -389,8 +477,9 @@
     getClient().then((client) => {
         if (client?.onAuthChange) {
             client.onAuthChange((detail) => {
+                if (detail?.event === "PASSWORD_RECOVERY" && mode !== "reset") setMode("reset");
                 applyAuthState(detail?.user || null);
-                if (detail?.user) {
+                if (detail?.user && mode !== "reset") {
                     saveLocalUser();
                     // Volvimos de Google (o confirmación de correo) y ya hay
                     // sesión: regresamos a la página desde donde se abrió login.
@@ -408,15 +497,15 @@
     });
 
     // Login.html?modo=registro (CTA "Crear cuenta" de la home) abre directo en registro.
-    let initialMode = "login";
+    let initialMode = returningFromRecovery ? "reset" : "login";
     try {
         const modo = new URLSearchParams(window.location.search).get("modo") || "";
-        if (modo === "registro" || modo === "register") initialMode = "register";
+        if (!returningFromRecovery && (modo === "registro" || modo === "register")) initialMode = "register";
     } catch { /* URL rara: queda en login */ }
     setMode(initialMode);
     // i18n reescribe título y botón en DOMContentLoaded con los textos de
     // "Iniciar sesión": reaplicar el modo después para no mezclar.
-    if (initialMode === "register" && document.readyState === "loading") {
+    if (initialMode !== "login" && document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", () => setMode(initialMode), { once: true });
     }
     applyAuthState(null); // por defecto: vista de invitado (oculta "Cerrar sesión")

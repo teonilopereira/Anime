@@ -70,9 +70,12 @@
         .trk-title {
             margin: 0;
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.9rem;
+            font-weight: 800;
+            font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+            letter-spacing: 2px;
+            line-height: 1.1;
             color: var(--accent-cyan, var(--accent-cyan));
-            text-shadow: 0 0 14px rgba(var(--accent-cyan-rgb), 0.4);
+            text-shadow: 0 0 20px rgba(var(--accent-cyan-rgb), 0.18);
         }
         .trk-subtitle {
             margin: 4px 0 0;
@@ -316,7 +319,7 @@
             .trk-hero-left { min-width: 0; }
             .trk-tabs { justify-content: center; }
             .trk-tab { flex: 1; justify-content: center; padding: 9px 10px; }
-            .trk-title { font-size: 1.5rem; }
+            .trk-title { font-size: 1.35rem; }
             .trk-subtitle { font-size: 0.88rem; }
 
             .trk-fila { grid-template-columns: 36px 40px minmax(0, 1fr) 60px; gap: 10px; padding: 10px 12px; }

@@ -1081,3 +1081,71 @@ body.reduce-motion .destiny-navbar .nav-user-avatar {
         transition: none;
     }
 }
+
+/* ── Barra superior de celular ──
+   La navbar de arriba se esconde en celular (hace de hoja del botón "Más"),
+   así que esta franja deja a la vista la marca y la entrada a la cuenta.
+   No es fija: se va con el scroll y no tapa contenido. */
+.mobile-topbar {
+    display: none;
+}
+
+@media (max-width: 700px) {
+    body.has-bottom-nav .mobile-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 6px;
+    }
+
+    .mobile-topbar-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        color: var(--text-main);
+        text-decoration: none;
+    }
+
+    .mobile-topbar-name {
+        font-family: var(--font-display, "Orbitron", sans-serif);
+        font-weight: 900;
+        font-size: 1rem;
+        letter-spacing: 0.02em;
+    }
+
+    .mobile-topbar-name span {
+        color: var(--neon-purple);
+    }
+
+    .mobile-topbar-account {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #8a10cf, #6d28d9);
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.9rem;
+        text-decoration: none;
+    }
+
+    .mobile-topbar-account.is-logged-in {
+        background: transparent;
+        color: var(--text-main);
+        border: 1px solid rgba(var(--neon-purple-rgb), 0.45);
+    }
+
+    .mobile-topbar-account:focus-visible,
+    .mobile-topbar-brand:focus-visible {
+        outline: 2px solid var(--accent-cyan);
+        outline-offset: 3px;
+    }
+
+    /* El pie quedaba debajo de la barra flotante: le damos aire abajo. */
+    body.has-bottom-nav .app-footer {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+}
