@@ -216,7 +216,28 @@ async function signOutGoogle() {
 }
 
 // ─── Auth con Email / Contraseña ──────────────────────────────────
+const USERNAME_TAKEN_MSG = "Ese nombre de usuario ya está en uso. Probá con otro.";
+
+// ¿El nombre está libre? (username_disponible, migración 018: sin importar
+// mayúsculas). true/false, o null si no se pudo saber (migración sin aplicar,
+// sin red): en ese caso no se frena el registro.
+async function isUsernameAvailable(username) {
+    const uname = String(username || "").trim();
+    if (!uname) return null;
+    try {
+        const { data, error } = await supabase
+            .rpc("username_disponible", { p_username: uname });
+        if (error) return null;
+        return typeof data === "boolean" ? data : null;
+    } catch {
+        return null;
+    }
+}
+
 async function signUpWithEmail(email, password, username) {
+    if (await isUsernameAvailable(username) === false) {
+        throw new Error(USERNAME_TAKEN_MSG);
+    }
     const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -225,7 +246,14 @@ async function signUpWithEmail(email, password, username) {
             data: { username, name: username, full_name: username, email }
         }
     });
-    if (error) throw error;
+    if (error) {
+        // Si dos personas se registran con el mismo nombre a la vez, el índice
+        // único de profiles hace fallar el alta y Supabase solo dice esto.
+        if (/database error saving new user/i.test(String(error.message || ""))) {
+            throw new Error("No se pudo crear la cuenta. Si el nombre de usuario ya existe, probá con otro.");
+        }
+        throw error;
+    }
     if (data?.user) {
         const profileData = {
             username: username || email.split("@")[0],
@@ -797,6 +825,7 @@ const AppSupabase = Object.freeze({
     loadMyCommentLikes,
     loadActivityFeed,
     getPublicProfile,
+    isUsernameAvailable,
     getProfileVisibility,
     setProfileVisibility,
 
