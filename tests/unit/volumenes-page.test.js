@@ -8,16 +8,19 @@
  *  - el progreso se lee de Supabase (UserStore arranca vacío en cada página)
  *  - "Seguir con el volumen N", filtros y salto a un número
  *  - listas largas se pintan de a tandas
+ *  - obras sin total en AniList: la lista sale del conteo de MangaDex
+ *  - tocar un ítem abre su panel y desde ahí se marca (progress_keys)
  */
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const html = fs.readFileSync(path.resolve(__dirname, '../../volumenes.html'), 'utf8');
-const mainHtml = html.slice(html.indexOf('<main'), html.indexOf('</main>') + 7);
+const mainHtml = html.slice(html.indexOf('<main'), html.indexOf('</dialog>') + 9);
 
-async function loadPage(query, client) {
+async function loadPage(query, client, mdCounts) {
   vi.resetModules();
+  window.resolveMangaDexAggregateCounts = mdCounts;
   window.resolveMangaDexVolumeDetails = undefined;
   window.resolveMangaDexChapterVolumeMap = undefined;
   window.getAnimeById = undefined;
@@ -73,6 +76,16 @@ describe('helpers', () => {
     expect(P.visibleNumbers(4, new Set([2]), false, 'hechos')).toEqual([2]);
   });
 
+  it('progressKey, pendingUpTo y modeFromCounts', () => {
+    const P = window.VolumenesPage;
+    expect(P.progressKey('manga', 3)).toBe('vol:3');
+    expect(P.progressKey('anime', 3)).toBe('s:0|ep:3');
+    expect(P.pendingUpTo(5, new Set([2, 4]))).toEqual([1, 3, 5]);
+    expect(P.modeFromCounts({ volumes: 12, chapters: 110 })).toEqual({ prefix: 'VOL', total: 12 });
+    expect(P.modeFromCounts({ volumes: 0, chapters: 87 })).toEqual({ prefix: 'CH', total: 87 });
+    expect(P.modeFromCounts(null)).toBe(null);
+  });
+
   it('cleanEpisodeTitle', () => {
     const P = window.VolumenesPage;
     expect(P.cleanEpisodeTitle('Episode 3 - El regreso')).toBe('El regreso');
@@ -97,8 +110,8 @@ describe('página', () => {
     expect($('[data-next]').textContent).toBe('Seguir con el volumen 3');
     expect($$('.vols-tile').length).toBe(42);
     expect($$('.vols-tile.is-done').length).toBe(2);
-    expect($('#vols-3').classList.contains('is-next')).toBe(true);
-    expect($('[data-hint]').textContent).toContain('detalle completo');
+    expect($('#vols-3 .vols-item').classList.contains('is-next')).toBe(true);
+    expect($('[data-hint]').textContent).toContain('Tocá un volumen');
   });
 
   it('filtra pendientes y leídos', async () => {
@@ -109,7 +122,7 @@ describe('página', () => {
     };
     await loadPage('cat=manga&id=1&nombre=X&total=5&prefix=VOL', client);
     $('[data-filter="hechos"]').click();
-    expect($$('.vols-item').map((li) => li.id)).toEqual(['vols-1']);
+    expect($$('.vols-cell').map((li) => li.id)).toEqual(['vols-1']);
     expect($('[data-filter="hechos"]').getAttribute('aria-pressed')).toBe('true');
     $('[data-filter="pendientes"]').click();
     expect($$('.vols-item').length).toBe(4);
@@ -145,5 +158,83 @@ describe('página', () => {
     expect($('[data-complete]').hidden).toBe(false);
     expect($('[data-next]').hidden).toBe(true);
     expect($$('.vols-line.is-done').length).toBe(12);
+  });
+
+  it('sin total en AniList: arma la lista con el conteo de MangaDex', async () => {
+    const md = vi.fn(async () => ({ volumes: 0, chapters: 87 }));
+    await loadPage('cat=manga&id=55&nombre=Nuevo&total=0&prefix=CH&estado=RELEASING', null, md);
+    expect(md).toHaveBeenCalled();
+    expect($('[data-caps-empty]').hidden).toBe(true);
+    expect($('[data-dv1]').textContent).toBe('87');
+    expect($('[data-dl1]').textContent).toContain('MangaDex');
+    expect($$('.vols-line').length).toBe(60);
+  });
+
+  it('sin total y MangaDex tampoco sabe: lo dice', async () => {
+    await loadPage('cat=manga&id=56&nombre=Nada&total=0&prefix=CH&estado=RELEASING', null, async () => null);
+    expect($('[data-caps-empty]').hidden).toBe(false);
+    expect($('[data-caps-empty]').textContent).toContain('MangaDex');
+    expect($$('.vols-cell').length).toBe(0);
+  });
+
+  it('tocar un volumen abre el panel y lo marca en Supabase', async () => {
+    const client = {
+      isSignedIn: () => true,
+      loadProgress: async () => [],
+      loadItemStates: async () => [],
+      setProgress: vi.fn(async () => {}),
+    };
+    await loadPage('cat=manga&id=7&nombre=X&total=5&prefix=VOL', client);
+    $('#vols-2 [data-open]').click();
+    const dlg = $('[data-dialog]');
+    expect(dlg.hasAttribute('open')).toBe(true);
+    expect(dlg.querySelector('#volsDlgTitle').textContent).toBe('Volumen 2');
+    dlg.querySelector('[data-mark="one"]').click();
+    for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
+    expect(client.setProgress).toHaveBeenCalledWith({ category: 'manga', itemId: '7', key: 'vol:2', value: true });
+    expect($('#vols-2 .vols-item').classList.contains('is-done')).toBe(true);
+    expect($('[data-dv2]').textContent).toBe('1/5');
+    expect(dlg.querySelector('[data-mark="one"]').textContent).toBe('Desmarcar');
+  });
+
+  it('"Marcar del 1 al N" guarda solo los pendientes', async () => {
+    const client = {
+      isSignedIn: () => true,
+      loadProgress: async () => [{ pkey: 's:0|ep:2', value: 1 }],
+      loadItemStates: async () => [],
+      setProgress: vi.fn(async () => {}),
+    };
+    await loadPage('cat=anime&id=21&nombre=Y&total=12&prefix=EP', client);
+    window.VolumenesPage.openItem(4);
+    $('[data-dialog] [data-mark="upto"]').click();
+    for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
+    const keys = client.setProgress.mock.calls.map((c) => c[0].key).sort();
+    expect(keys).toEqual(['s:0|ep:1', 's:0|ep:3', 's:0|ep:4']);
+    expect($('[data-dv2]').textContent).toBe('4/12');
+  });
+
+  it('si falla el guardado vuelve atrás la marca', async () => {
+    const client = {
+      isSignedIn: () => true,
+      loadProgress: async () => [],
+      loadItemStates: async () => [],
+      setProgress: vi.fn(async () => { throw new Error('offline'); }),
+    };
+    await loadPage('cat=manga&id=7&nombre=X&total=5&prefix=VOL', client);
+    window.VolumenesPage.openItem(1);
+    $('[data-dialog] [data-mark="one"]').click();
+    for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
+    expect($('#vols-1 .vols-item').classList.contains('is-done')).toBe(false);
+    expect($('[data-dlg-status]').textContent).toContain('No se pudo guardar');
+  });
+
+  it('invitado: el panel pide ingresar y no ofrece marcar', async () => {
+    await loadPage('cat=manga&id=1&nombre=X&total=5&prefix=VOL', null);
+    window.VolumenesPage.openItem(3);
+    const dlg = $('[data-dialog]');
+    expect(dlg.querySelector('[data-mark]')).toBeNull();
+    expect(dlg.textContent).toContain('Ingresá');
+    dlg.querySelector('[data-close]').click();
+    expect(dlg.hasAttribute('open')).toBe(false);
   });
 });

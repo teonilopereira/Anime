@@ -74,13 +74,14 @@
     }
 
     // Filas de progress_keys ({ pkey, value }) → números marcados. Manga y
-    // novelas guardan "vol:N"; anime "s:T|ep:N".
+    // novelas guardan "vol:N"; anime "s:T|ep:N". Esta página lista una sola
+    // temporada (la de la ficha de AniList), que el detalle guarda como s:0.
     function doneFromRows(rows, category) {
         var set = new Set();
         (rows || []).forEach(function (row) {
             if (!row || Number(row.value) !== 1) return;
             var pkey = String(row.pkey || '');
-            var m = category === 'anime' ? pkey.match(/^s:\d+\|ep:(\d+)$/) : pkey.match(/^vol:(\d+)$/);
+            var m = category === 'anime' ? pkey.match(/^s:0\|ep:(\d+)$/) : pkey.match(/^vol:(\d+)$/);
             if (m && Number(m[1]) > 0) set.add(Number(m[1]));
         });
         return set;
@@ -92,7 +93,7 @@
         var set = new Set();
         var catS = category === 'novelas' ? 'novela' : (category === 'anime' ? 'anime' : 'manga');
         var re = category === 'anime'
-            ? new RegExp('^u:' + reEsc(userId) + '\\|anime:' + reEsc(id) + '\\|s:\\d+\\|ep:(\\d+)$')
+            ? new RegExp('^u:' + reEsc(userId) + '\\|anime:' + reEsc(id) + '\\|s:0\\|ep:(\\d+)$')
             : new RegExp('^u:' + reEsc(userId) + '\\|' + catS + ':' + reEsc(id) + '\\|' + (kind === 'ch' ? 'ch' : 'vol') + ':(\\d+)$');
         (keys || []).forEach(function (k) {
             var m = k && String(k).match(re);
@@ -129,6 +130,28 @@
             out.push(n);
         }
         return out;
+    }
+
+    // Clave de progress_keys para un número: la misma que escribe el detalle
+    // (progressSqlKeyVolume / progressSqlKeyEpisode con temporada 0).
+    function progressKey(category, n) {
+        return category === 'anime' ? ('s:0|ep:' + n) : ('vol:' + n);
+    }
+
+    // Números sin marcar de 1 a n (para "Marcar del 1 al n").
+    function pendingUpTo(n, done) {
+        var out = [];
+        for (var i = 1; i <= n; i++) if (!done.has(i)) out.push(i);
+        return out;
+    }
+
+    // Modo de la lista cuando AniList no da el total: con volúmenes en
+    // MangaDex, grilla de tomos; si solo hay capítulos, lista de capítulos.
+    function modeFromCounts(counts) {
+        if (!counts) return null;
+        if (Number(counts.volumes) > 0) return { prefix: 'VOL', total: Math.floor(Number(counts.volumes)) };
+        if (Number(counts.chapters) > 0) return { prefix: 'CH', total: Math.floor(Number(counts.chapters)) };
+        return null;
     }
 
     // Limpia "Episode 12 - Título" → "Título"; "Episode 12" solo → ''.
@@ -174,6 +197,10 @@
             details: {},          // vol → { count, first, last, cover }
             chapVol: null,        // capítulo → vol
             epTitles: {},         // episodio → título
+            remote: new Set(),    // números de progress_keys (vol o ep)
+            localCh: new Set(),   // capítulos marcados sueltos (UserStore)
+            source: '',           // 'mangadex' si el total vino de MangaDex
+            busy: false,          // guardando marcas
             signedIn: false
         };
     }
@@ -206,7 +233,10 @@
         if (!userId || userId === 'Invitado') return;
         var keys = UserStore.keys();
         var get = function (k) { return UserStore.getItem(k); };
-        doneFromKeys(keys, get, userId, S.id, S.category, S.isChapter ? 'ch' : 'vol').forEach(function (n) { S.done.add(n); });
+        doneFromKeys(keys, get, userId, S.id, S.category, S.isChapter ? 'ch' : 'vol').forEach(function (n) {
+            S.done.add(n);
+            if (S.isChapter) S.localCh.add(n);
+        });
         if (S.isChapter) {
             doneFromKeys(keys, get, userId, S.id, S.category, 'vol').forEach(function (n) { S.readVols.add(n); });
         }
@@ -220,11 +250,25 @@
 
     // En modo capítulos, los tomos marcados en el detalle cuentan como leídos
     // todos sus capítulos (cuando MangaDex dice qué capítulos tiene cada tomo).
+    // Se recalcula desde cero para que desmarcar un tomo también desmarque
+    // sus capítulos.
     function applyReadVolsToChapters() {
-        if (!S.isChapter || !S.chapVol || !S.readVols.size) return;
+        if (!S.isChapter) return;
+        S.done = new Set(S.localCh);
+        if (!S.chapVol) return;
         Object.keys(S.chapVol).forEach(function (cap) {
             if (S.readVols.has(Number(S.chapVol[cap]))) S.done.add(Number(cap));
         });
+    }
+
+    // Progreso de Supabase (S.remote) → números marcados del modo actual.
+    function applyRemote() {
+        if (S.isChapter) {
+            S.remote.forEach(function (v) { S.readVols.add(v); });
+            applyReadVolsToChapters();
+        } else {
+            S.remote.forEach(function (n) { S.done.add(n); });
+        }
     }
 
     // ─── Render ──────────────────────────────────────────────────────────────
@@ -237,7 +281,7 @@
         var sinTotal = totalDesconocido(S.estado);
         var doneTxt = L.doneMany.toLowerCase();
 
-        if (els.dl1) els.dl1.textContent = L.many;
+        if (els.dl1) els.dl1.textContent = L.many + (S.source === 'mangadex' ? ' (MangaDex)' : '');
         if (els.dv1) els.dv1.textContent = total > 0 ? String(total) : sinTotal;
         if (els.dl2) els.dl2.textContent = L.doneMany;
         if (els.dv2) els.dv2.textContent = total > 0 ? (doneCount + '/' + total) : '—';
@@ -307,16 +351,17 @@
             var img = cover
                 ? '<img class="vols-tile-img" src="' + esc(cover) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">'
                 : '';
-            return '<li class="' + cls + ' vols-tile" id="vols-' + n + '" tabindex="-1">'
-                + '<div class="vols-tile-cover">' + img
+            return '<li class="vols-cell" id="vols-' + n + '">'
+                + '<button type="button" class="' + cls + ' vols-tile" data-open="' + n + '" aria-haspopup="dialog">'
+                + '<span class="vols-tile-cover">' + img
                 + '<span class="vols-tile-num" aria-hidden="true">' + n + '</span>'
-                + '</div>'
-                + '<div class="vols-tile-body">'
+                + '</span>'
+                + '<span class="vols-tile-body">'
                 + '<span class="vols-item-name">' + esc(L.one + ' ' + n) + '</span>'
                 + '<span class="vols-item-meta">' + esc(volMeta(n)) + '</span>'
                 + state
-                + '</div>'
-                + '</li>';
+                + '</span>'
+                + '</button></li>';
         }
 
         var name = L.one + ' ' + n;
@@ -327,14 +372,15 @@
         } else if (S.isChapter && S.chapVol && S.chapVol[String(n)]) {
             meta = 'Volumen ' + S.chapVol[String(n)];
         }
-        return '<li class="' + cls + ' vols-line" id="vols-' + n + '" tabindex="-1">'
+        return '<li class="vols-cell" id="vols-' + n + '">'
+            + '<button type="button" class="' + cls + ' vols-line" data-open="' + n + '" aria-haspopup="dialog">'
             + '<span class="vols-line-num" aria-hidden="true">' + n + '</span>'
             + '<span class="vols-line-body">'
             + '<span class="vols-item-name" title="' + esc(name) + '">' + esc(name) + '</span>'
             + (meta ? '<span class="vols-item-meta">' + esc(meta) + '</span>' : '')
             + '</span>'
             + state
-            + '</li>';
+            + '</button></li>';
     }
 
     function renderList() {
@@ -398,8 +444,9 @@
         }
         S.limit = Math.max(S.limit, Math.ceil((idx + 1) / CHUNK) * CHUNK);
         renderList();
-        var el = document.getElementById('vols-' + n);
-        if (!el) return false;
+        var cell = document.getElementById('vols-' + n);
+        if (!cell) return false;
+        var el = cell.querySelector('[data-open]') || cell;
         var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
         try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
@@ -411,10 +458,297 @@
     function updateHint() {
         if (!els.hint || !(S.total > 0)) return;
         var verbo = S.isAnime ? 'viste' : 'leíste';
-        els.hint.innerHTML = S.signedIn
-            ? 'Para marcar lo que ' + verbo + ', abrí el <a href="' + esc(els.detailHref) + '">detalle completo</a>.'
+        var unidad = S.isChapter ? 'un capítulo' : (S.isAnime ? 'un episodio' : 'un volumen');
+        els.hint.innerHTML = liveSignedIn()
+            ? 'Tocá ' + unidad + ' para ver qué incluye y marcar lo que ' + verbo + '.'
             : '<a href="Login.html">Ingresá</a> para ver tu progreso y marcar lo que ' + verbo + '.';
         els.hint.hidden = false;
+    }
+
+    // ─── Panel de cada volumen / capítulo / episodio ────────────────────────
+    //
+    // Tocar un ítem abre un <dialog> con lo que se sabe de él y, con sesión,
+    // los botones para marcarlo. Se guarda en progress_keys igual que el
+    // detalle (vol:N para tomos, s:0|ep:N para episodios). En modo capítulos
+    // el progreso de manga se guarda por tomo, así que se ofrece marcar el
+    // tomo que contiene el capítulo cuando MangaDex lo sabe.
+
+    var MAX_BULK = 300;
+    var SAVE_CONCURRENCY = 6;
+    var _openN = 0;
+
+    function liveSignedIn() {
+        return !!S.signedIn || (!!window.AppSupabase && isSignedIn(window.AppSupabase));
+    }
+
+    function volOfChapter(n) {
+        var v = S.chapVol ? Number(S.chapVol[String(n)]) : 0;
+        return v > 0 ? v : 0;
+    }
+
+    function dialogHtml(n) {
+        var L = S.labels;
+        var done = isDone(n, S.done, S.viewedAll);
+        var name = L.one + ' ' + n;
+        var sub = '';
+        var media = '';
+        var body = [];
+
+        if (S.isVolume) {
+            var cover = coverFor(n);
+            if (cover) media = '<img class="vols-dlg-cover" src="' + esc(cover) + '" alt="" decoding="async" referrerpolicy="no-referrer">';
+            var info = S.details[String(n)];
+            if (info && info.count) {
+                var rango = (info.first != null && info.last != null)
+                    ? (info.first === info.last ? ' (el ' + info.first + ')' : ' (del ' + info.first + ' al ' + info.last + ')')
+                    : '';
+                body.push('Incluye ' + info.count + (info.count === 1 ? ' capítulo' : ' capítulos') + rango + '.');
+            }
+        } else if (S.isChapter) {
+            var v = volOfChapter(n);
+            if (v) body.push('Está en el volumen ' + v + '.');
+            else body.push('MangaDex no dice en qué volumen está.');
+        } else if (S.epTitles[String(n)]) {
+            sub = S.epTitles[String(n)];
+        }
+
+        var estado = done ? L.done : 'Pendiente';
+        var dis = S.busy ? ' disabled' : '';
+        var acciones = '';
+        if (S.viewedAll) {
+            body.push('Marcaste la obra entera como ' + L.done.toLowerCase() + ' en el detalle.');
+        } else if (!liveSignedIn()) {
+            body.push('<a href="Login.html">Ingresá</a> para marcar tu progreso.');
+        } else if (S.isChapter) {
+            var vol = volOfChapter(n);
+            if (vol) {
+                var volDone = S.readVols.has(vol);
+                acciones += '<button type="button" class="vols-dlg-btn is-primary" data-mark="vol"' + dis + ' data-value="' + (volDone ? '0' : '1') + '" data-n="' + vol + '">'
+                    + (volDone ? 'Desmarcar el volumen ' + vol : 'Marcar el volumen ' + vol + ' como leído') + '</button>';
+            } else {
+                body.push('El progreso de manga se guarda por volumen; sin volumen no se puede marcar desde acá.');
+            }
+        } else {
+            acciones += '<button type="button" class="vols-dlg-btn is-primary" data-mark="one"' + dis + ' data-value="' + (done ? '0' : '1') + '" data-n="' + n + '">'
+                + (done ? 'Desmarcar' : 'Marcar como ' + L.done.toLowerCase()) + '</button>';
+            var pend = pendingUpTo(n, S.done);
+            if (n > 1 && pend.length > (done ? 0 : 1)) {
+                acciones += '<button type="button" class="vols-dlg-btn" data-mark="upto"' + dis + ' data-value="1" data-n="' + n + '">'
+                    + 'Marcar del 1 al ' + n + '</button>';
+            }
+        }
+        acciones += '<a class="vols-dlg-btn is-link" href="' + esc(els.detailHref) + '">Abrir en el detalle</a>';
+
+        return '<div class="vols-dlg-inner">'
+            + '<div class="vols-dlg-head">'
+            + '<div class="vols-dlg-titles">'
+            + '<h3 class="vols-dlg-title" id="volsDlgTitle">' + esc(name) + '</h3>'
+            + (sub ? '<p class="vols-dlg-sub">' + esc(sub) + '</p>' : '')
+            + '<span class="vols-item-state' + (done ? ' is-done' : '') + '">' + (done ? CHECK_SVG : '') + esc(estado) + '</span>'
+            + '</div>'
+            + '<button type="button" class="vols-dlg-close" data-close aria-label="Cerrar">&times;</button>'
+            + '</div>'
+            + '<div class="vols-dlg-main">' + media
+            + '<div class="vols-dlg-text">' + body.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>'
+            + '</div>'
+            + '<div class="vols-dlg-actions">' + acciones + '</div>'
+            + '<p class="vols-dlg-status" data-dlg-status role="status" aria-live="polite"></p>'
+            + '</div>';
+    }
+
+    function refreshDialog(status) {
+        if (!_openN || !els.dialog) return;
+        var hadFocus = els.dialog.contains(document.activeElement);
+        els.dialog.innerHTML = dialogHtml(_openN);
+        if (status) setDlgStatus(status);
+        if (hadFocus) {
+            var f = els.dialog.querySelector('.vols-dlg-btn.is-primary:not([disabled])') || els.dialog.querySelector('[data-close]');
+            if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
+        }
+    }
+
+    function openItem(n) {
+        n = Math.floor(Number(n));
+        if (!(n >= 1 && n <= S.total) || !els.dialog) return;
+        _openN = n;
+        els.dialog.innerHTML = dialogHtml(n);
+        if (!els.dialog.open) {
+            if (typeof els.dialog.showModal === 'function') {
+                try { els.dialog.showModal(); } catch (e) { els.dialog.setAttribute('open', ''); }
+            } else {
+                els.dialog.setAttribute('open', '');
+            }
+        }
+        var first = els.dialog.querySelector('.vols-dlg-btn.is-primary') || els.dialog.querySelector('[data-close]');
+        if (first) try { first.focus(); } catch (e) {}
+    }
+
+    function closeItem() {
+        if (!els.dialog) return;
+        if (typeof els.dialog.close === 'function' && els.dialog.open) {
+            try { els.dialog.close(); } catch (e) { els.dialog.removeAttribute('open'); }
+        } else {
+            els.dialog.removeAttribute('open');
+            onDialogClosed();
+        }
+    }
+
+    function onDialogClosed() {
+        var n = _openN;
+        _openN = 0;
+        if (!n) return;
+        var cell = document.getElementById('vols-' + n);
+        var btn = cell && cell.querySelector('[data-open]');
+        if (btn) try { btn.focus({ preventScroll: true }); } catch (e) {}
+    }
+
+    function setDlgStatus(text) {
+        var st = els.dialog && els.dialog.querySelector('[data-dlg-status]');
+        if (st) st.textContent = text || '';
+    }
+
+    function toast(kind, msg) {
+        try {
+            if (window.Toast && typeof window.Toast[kind] === 'function') window.Toast[kind](msg);
+        } catch (e) {}
+    }
+
+    // Guarda en Supabase de a SAVE_CONCURRENCY. Devuelve los números que fallaron.
+    function saveKeys(nums, value) {
+        var client = window.AppSupabase;
+        if (!client || typeof client.setProgress !== 'function') return Promise.resolve(nums.slice());
+        var failed = [];
+        var queue = nums.slice();
+        function worker() {
+            var n = queue.shift();
+            if (n == null) return Promise.resolve();
+            return Promise.resolve()
+                .then(function () { return client.setProgress({ category: S.category, itemId: S.id, key: progressKey(S.category, n), value: !!value }); })
+                .catch(function () { failed.push(n); })
+                .then(worker);
+        }
+        var workers = [];
+        for (var i = 0; i < Math.min(SAVE_CONCURRENCY, queue.length); i++) workers.push(worker());
+        return Promise.all(workers).then(function () { return failed; });
+    }
+
+    // nums: tomos (modo volumen y capítulos) o episodios. Se marca en pantalla
+    // al instante y se vuelve atrás lo que no se pudo guardar.
+    function markNumbers(nums, value) {
+        if (S.busy || !nums.length) return Promise.resolve(false);
+        if (!liveSignedIn()) { setDlgStatus('Ingresá para marcar tu progreso.'); return Promise.resolve(false); }
+        if (nums.length > MAX_BULK) {
+            setDlgStatus('Son ' + nums.length + '. Para tantos, usá «Marcar como ' + S.labels.done.toLowerCase() + '» en el detalle.');
+            return Promise.resolve(false);
+        }
+        var target = S.isChapter ? S.readVols : S.done;
+        var apply = function (list, v) {
+            list.forEach(function (n) {
+                if (v) { target.add(n); S.remote.add(n); } else { target.delete(n); S.remote.delete(n); }
+            });
+            if (S.isChapter) applyReadVolsToChapters();
+        };
+        S.busy = true;
+        apply(nums, value);
+        renderAll();
+        refreshDialog(nums.length > 1 ? 'Guardando ' + nums.length + '…' : 'Guardando…');
+        return saveKeys(nums, value).then(function (failed) {
+            S.busy = false;
+            if (failed.length) apply(failed, !value);
+            renderAll();
+            refreshDialog();
+            var unidad = S.isChapter ? 'Volumen' : S.labels.one;
+            if (failed.length) {
+                setDlgStatus(failed.length === nums.length
+                    ? 'No se pudo guardar. Probá de nuevo.'
+                    : 'Se guardaron ' + (nums.length - failed.length) + ' de ' + nums.length + '. Probá de nuevo con el resto.');
+                toast('error', 'No se pudo guardar el progreso');
+                return false;
+            }
+            var msg = nums.length === 1
+                ? unidad + ' ' + nums[0] + (value ? ' marcado' : ' desmarcado')
+                : nums.length + ' ' + (S.isChapter ? 'volúmenes' : S.labels.many.toLowerCase()) + ' marcados';
+            setDlgStatus(msg + '.');
+            toast(value ? 'success' : 'info', msg);
+            return true;
+        });
+    }
+
+    function onDialogClick(e) {
+        var t = e.target instanceof Element ? e.target : null;
+        if (!t) return;
+        if (t === els.dialog || t.closest('[data-close]')) { closeItem(); return; }
+        var btn = t.closest('[data-mark]');
+        if (!btn) return;
+        var kind = btn.getAttribute('data-mark');
+        var n = Math.floor(Number(btn.getAttribute('data-n')));
+        var value = btn.getAttribute('data-value') === '1';
+        if (!(n > 0)) return;
+        if (kind === 'upto') markNumbers(pendingUpTo(n, S.done), true);
+        else markNumbers([n], value);
+    }
+
+    // AniList no informó el total: se arma la lista con el conteo de MangaDex.
+    function loadCountsFromMangaDex() {
+        if (S.isAnime || S.total > 0 || typeof window.resolveMangaDexAggregateCounts !== 'function') return false;
+        if (els.empty) {
+            els.empty.textContent = 'Buscando ' + S.labels.many.toLowerCase() + ' en MangaDex…';
+            els.empty.hidden = false;
+        }
+        Promise.resolve(window.resolveMangaDexAggregateCounts({ id: S.id, title: S.title, title_english: S.titleAlt }))
+            .catch(function () { return null; })
+            .then(function (counts) {
+                var mode = modeFromCounts(counts);
+                if (!mode) { showNoTotal(); return; }
+                setMode(mode.prefix, mode.total, 'mangadex');
+                readLocalProgress();
+                applyRemote();
+                applyMode();
+                renderAll();
+                updateHint();
+                if (S.isVolume) loadVolumeDetails(); else loadChapterVolumes();
+            });
+        return true;
+    }
+
+    function setMode(prefix, total, source) {
+        S.prefix = prefix;
+        S.isChapter = !S.isAnime && prefix === 'CH';
+        S.isVolume = !S.isAnime && prefix !== 'CH';
+        S.labels = unitLabels(S.category, prefix);
+        S.total = total;
+        S.source = source || '';
+        S.done = new Set();
+        S.readVols = new Set();
+        S.localCh = new Set();
+    }
+
+    function showNoTotal() {
+        if (!els.empty) return;
+        var unidad = S.labels.many.toLowerCase();
+        els.empty.textContent = totalDesconocido(S.estado) === 'Sin dato'
+            ? 'No encontramos ' + unidad + ' de este título ni en AniList ni en MangaDex.'
+            : 'En emisión: todavía no hay un total de ' + unidad + ' en AniList ni en MangaDex.';
+        els.empty.hidden = false;
+    }
+
+    // Textos y controles que dependen del modo (volúmenes / capítulos / episodios).
+    function applyMode() {
+        var L = S.labels;
+        var capsTitle = q('[data-caps-title]');
+        if (capsTitle) capsTitle.textContent = L.many;
+        var hechosLabel = q('[data-filter-label-hechos]');
+        if (hechosLabel) hechosLabel.textContent = L.doneMany;
+        if (S.total > 0) {
+            if (els.empty) els.empty.hidden = true;
+            if (els.toolbar) els.toolbar.hidden = false;
+            if (els.jump) {
+                els.jump.hidden = !(S.total > 24);
+                if (els.jumpInput) els.jumpInput.max = String(S.total);
+                var jl = q('[data-jump-label]');
+                if (jl) jl.textContent = 'Ir al ' + L.one.toLowerCase();
+            }
+        }
     }
 
     // ─── Datos externos (best-effort) ────────────────────────────────────────
@@ -470,13 +804,8 @@
             var rows = Array.isArray(r.rows) ? r.rows : [];
             var states = Array.isArray(r.states) ? r.states : [];
             S.signedIn = !!r.client && (isSignedIn(r.client) || rows.length > 0 || states.length > 0);
-            var fromRows = doneFromRows(rows, S.category);
-            if (S.isChapter) {
-                fromRows.forEach(function (v) { S.readVols.add(v); });
-                applyReadVolsToChapters();
-            } else {
-                fromRows.forEach(function (n) { S.done.add(n); });
-            }
+            S.remote = doneFromRows(rows, S.category);
+            applyRemote();
             states.forEach(function (st) {
                 if (st && String(st.item_id) === String(S.id) && st.viewed) S.viewedAll = true;
             });
@@ -547,7 +876,7 @@
             more: q('[data-more]'), bar: q('[data-progress-bar]'), fill: q('[data-progress-fill]'),
             track: q('[data-progress-track]'), next: q('[data-next]'), complete: q('[data-complete]'),
             toolbar: q('[data-toolbar]'), jump: q('[data-jump]'), jumpInput: q('[data-jump-input]'),
-            hint: q('[data-hint]'), detailHref: ''
+            hint: q('[data-hint]'), dialog: q('[data-dialog]'), detailHref: ''
         };
 
         document.title = 'Mirudoku | ' + S.title;
@@ -587,27 +916,14 @@
         if (titleEl) titleEl.textContent = S.title;
         var estadoEl = q('[data-hero-estado]');
         if (estadoEl) estadoEl.textContent = estadoLegible(S.estado) || '—';
-        var capsTitle = q('[data-caps-title]');
-        if (capsTitle) capsTitle.textContent = L.many;
-        var hechosLabel = q('[data-filter-label-hechos]');
-        if (hechosLabel) hechosLabel.textContent = L.doneMany;
-
         els.detailHref = 'detalle.html?cat=' + encodeURIComponent(S.category) + '&id=' + encodeURIComponent(S.id) + '&nombre=' + encodeURIComponent(S.title);
         var dl = q('[data-detail-link]');
         if (dl) dl.setAttribute('href', els.detailHref);
 
         readLocalProgress();
-
-        if (S.total > 0) {
-            if (els.empty) els.empty.hidden = true;
-            if (els.toolbar) els.toolbar.hidden = false;
-            if (els.jump && S.total > 24) {
-                els.jump.hidden = false;
-                if (els.jumpInput) els.jumpInput.max = String(S.total);
-                var jl = q('[data-jump-label]');
-                if (jl) jl.textContent = 'Ir al ' + L.one.toLowerCase();
-            }
-        } else if (els.empty) {
+        applyMode();
+        var buscando = loadCountsFromMangaDex();
+        if (!(S.total > 0) && !buscando && els.empty) {
             var unidad = L.many.toLowerCase();
             els.empty.textContent = totalDesconocido(S.estado) === 'Sin dato'
                 ? 'La API no informó ' + unidad + ' para este título.'
@@ -631,6 +947,17 @@
         if (els.next) els.next.addEventListener('click', function () {
             goTo(els.next.getAttribute('data-target'));
         });
+        if (els.list) els.list.addEventListener('click', function (e) {
+            var t = e.target instanceof Element ? e.target.closest('[data-open]') : null;
+            if (t) openItem(t.getAttribute('data-open'));
+        });
+        if (els.dialog) {
+            els.dialog.addEventListener('click', onDialogClick);
+            els.dialog.addEventListener('close', onDialogClosed);
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && els.dialog.hasAttribute('open') && typeof els.dialog.showModal !== 'function') closeItem();
+            });
+        }
         if (els.jump) els.jump.addEventListener('submit', function (e) {
             e.preventDefault();
             var ok = goTo(els.jumpInput ? els.jumpInput.value : '');
@@ -656,7 +983,13 @@
         nextUnread: nextUnread,
         visibleNumbers: visibleNumbers,
         cleanEpisodeTitle: cleanEpisodeTitle,
-        goTo: function (n) { return S ? goTo(n) : false; }
+        progressKey: progressKey,
+        pendingUpTo: pendingUpTo,
+        modeFromCounts: modeFromCounts,
+        goTo: function (n) { return S ? goTo(n) : false; },
+        openItem: function (n) { if (S) openItem(n); },
+        closeItem: function () { closeItem(); },
+        markNumbers: function (nums, value) { return S ? markNumbers(nums, value) : Promise.resolve(false); }
     };
 
     if (document.readyState === 'loading') {

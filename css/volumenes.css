@@ -345,7 +345,22 @@
     margin: 0;
     padding: 0;
 }
-.vols-item { outline: none; }
+.vols-cell { display: block; min-width: 0; }
+/* Cada ítem es un botón que abre su panel. */
+.vols-item {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+}
 .vols-item:focus-visible,
 .vols-item.is-flash {
     box-shadow: 0 0 0 3px rgba(var(--neon-purple-rgb), 0.6);
@@ -397,6 +412,7 @@
     flex-direction: column;
     gap: 8px;
     border-radius: var(--radius-md, 12px);
+    width: calc(100% + 12px);
     padding: 6px;
     margin: -6px;
     transition: transform 0.18s;
@@ -468,7 +484,10 @@
     padding: 8px 16px;
     border-top: 1px solid var(--vols-line);
 }
-.vols-line:first-child { border-top: 0; }
+.vols-cell:first-child .vols-line { border-top: 0; }
+@media (hover: hover) {
+    .vols-line:hover { background: rgba(var(--neon-purple-rgb), 0.06); }
+}
 .vols-line-num {
     flex: none;
     min-width: 42px;
@@ -532,6 +551,129 @@
     .vols-tile,
     .vols-bar-fill { transition: none; }
     .vols-tile:hover { transform: none; }
+}
+
+/* ── Panel de un ítem (<dialog>) ── */
+.vols-dialog {
+    width: min(440px, calc(100vw - 24px));
+    max-height: calc(100vh - 48px);
+    padding: 0;
+    border: 1px solid rgba(var(--neon-purple-rgb), 0.35);
+    border-radius: var(--radius-lg, 16px);
+    background: rgb(var(--surface-card-rgb, 20, 16, 32));
+    color: var(--text-main);
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6);
+    overflow: auto;
+}
+.vols-dialog:not([open]) { display: none; }
+.vols-dialog::backdrop {
+    background: rgba(5, 3, 12, 0.6);
+    backdrop-filter: blur(2px);
+}
+.vols-dlg-inner { padding: 18px 18px 16px; }
+.vols-dlg-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.vols-dlg-titles {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.vols-dlg-title {
+    margin: 0;
+    font-family: var(--font-display, "Orbitron", sans-serif);
+    font-size: 1.05rem;
+    letter-spacing: 0.03em;
+    color: var(--text-main);
+}
+.vols-dlg-sub {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+.vols-dlg-close {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    margin: -6px -6px 0 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.vols-dlg-close:hover { background: rgba(var(--ink-rgb, 255, 255, 255), 0.08); color: var(--text-main); }
+.vols-dlg-main {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+.vols-dlg-cover {
+    flex: none;
+    width: 84px;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-sm, 10px);
+    border: 1px solid var(--vols-line, rgba(255, 255, 255, 0.1));
+}
+.vols-dlg-text { min-width: 0; font-size: 0.92rem; color: var(--text-main); }
+.vols-dlg-text p { margin: 0 0 8px; }
+.vols-dlg-text a { color: var(--accent-cyan); font-weight: 600; }
+.vols-dlg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+.vols-dlg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill, 999px);
+    border: 1px solid rgba(var(--neon-purple-rgb), 0.45);
+    background: transparent;
+    color: var(--text-main);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+.vols-dlg-btn:hover { background: rgba(var(--neon-purple-rgb), 0.12); }
+.vols-dlg-btn.is-primary {
+    border-color: transparent;
+    background: var(--neon-purple);
+    color: #fff;
+}
+.vols-dlg-btn.is-primary:hover { filter: brightness(1.08); background: var(--neon-purple); }
+.vols-dlg-btn.is-link { border-color: transparent; color: var(--accent-cyan); padding-left: 8px; padding-right: 8px; }
+.vols-dlg-btn[disabled] { opacity: 0.55; cursor: progress; }
+.vols-dlg-status {
+    margin: 10px 0 0;
+    min-height: 1.2em;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+}
+.vols-dlg-status:empty { min-height: 0; margin: 0; }
+@media (max-width: 600px) {
+    .vols-dialog {
+        width: 100vw;
+        max-width: 100vw;
+        margin: auto 0 0;
+        border-radius: var(--radius-lg, 16px) var(--radius-lg, 16px) 0 0;
+        border-bottom: 0;
+    }
+    .vols-dlg-inner { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+    .vols-dlg-actions > .vols-dlg-btn:not(.is-link) { flex: 1 1 100%; }
 }
 
 /* Estado "No encontrado" (volumenes.html sin ?id=). */
