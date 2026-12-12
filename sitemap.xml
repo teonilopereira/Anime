@@ -61,10 +61,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://mirudoku.netlify.app/top.html</loc>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://mirudoku.netlify.app/detalle.html?cat=anime&amp;nombre=Naruto</loc>
     <priority>0.7</priority>
   </url>

@@ -40,7 +40,11 @@
         { id: "ranking", href: "ranking.html", icon: "trophy", i18n: "nav.ranking", def: "Ranking de títulos" },
         { id: "comparar", href: "comparar.html", icon: "columns-2", i18n: "nav.comparar", def: "Comparar" },
         { id: "escena", href: "escena.html", icon: "scan-search", i18n: "nav.escena", def: "\u00BFQu\u00E9 anime es?" },
-        { id: "top", href: "top.html", icon: "crown", i18n: "nav.top_jugadores", def: "Ranking de jugadores" },
+        // El ranking de jugadores (top.html) esta oculto desde el 12-12-2026:
+        // con pocos jugadores se veia vacio. Para mostrarlo de nuevo, volver a
+        // agregar { id: "top", href: "top.html", icon: "crown",
+        // i18n: "nav.top_jugadores", def: "Ranking de jugadores" }, el link de
+        // ranking.html, y sacar top.html de NO_INDEXABLES en tools/build.js.
         { id: "configuracion", href: "configuracion.html", icon: "settings", i18n: "nav.configuracion", def: "Configuración" }
     ];
 
@@ -447,7 +451,7 @@
         },
         top: {
             col1: { title: "Ranking de jugadores", text: "Jugadores ordenados por nivel y experiencia total acumulada." },
-            col2: { title: "F2P / P2W", text: "Pr\u00F3ximamente m\u00E1s categor\u00EDas de ranking." }
+            col2: { title: "Sub\u00ED de nivel", text: "Gan\u00E1s experiencia jugando los retos y siguiendo tus series." }
         },
         ranking: {
             col1: { title: "Ranking de t\u00EDtulos", text: "Anime, manga y novelas ordenados por la puntuaci\u00F3n de la comunidad." },
@@ -490,7 +494,7 @@
                 else if (title === "Tus listas") title = "Your lists";
                 else if (title === "Ranking de jugadores") title = "Player ranking";
                 else if (title === "Ranking de t\u00EDtulos") title = "Title ranking";
-                else if (title === "F2P / P2W") title = "F2P / P2W";
+                else if (title === "Sub\u00ED de nivel") title = "Level up";
 
                 if (text.includes("b\u00FAsqueda para filtrar")) {
                     text = "Use search to filter quickly and open \"Detail\" to track chapters.";
@@ -532,8 +536,8 @@
                     text = "Everything is saved to your account, so you never lose your progress.";
                 } else if (text.includes("nivel y experiencia total acumulada")) {
                     text = "Players sorted by level and total accumulated experience.";
-                } else if (text.includes("categor\u00EDas de ranking")) {
-                    text = "More ranking categories coming soon.";
+                } else if (text.includes("experiencia jugando los retos")) {
+                    text = "You earn experience by playing the challenges and following your series.";
                 }
             }
 
