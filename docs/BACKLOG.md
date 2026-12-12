@@ -92,7 +92,7 @@ Hay cosas que no corren hasta que el dueño aplique a mano la 013 y la 014 en el
 - No partir `mascot.js` ni `retos.js` hasta tener #13.
 - No cambiar la firma de `get_activity_feed` (cursor `p_before`): la 013 ya acota el offset.
 - No activar recomendaciones colaborativas en Supabase.
-- Analítica: el dueño decidió activarla el 12-12-2026 (Umami, sin cookies). Falta su cuenta en cloud.umami.is y el Website ID en `ANALYTICS.id` de `tools/build.js`.
+- Analítica: activada el 12-12-2026 (Umami Cloud, sin cookies). El script carga de cloud.umami.is y manda los datos a gateway.umami.is; los dos están en el CSP de `netlify.toml` y `vercel.json`, que genera el build.
 - No arreglar sesiones y minutos de `usuario.js:292-298` sin decidir antes si se miden (es dato nuevo y va declarado).
 
 ## Pendientes que dejaron los agentes

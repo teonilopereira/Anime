@@ -29,13 +29,13 @@ export function cspParaMeta(csp) {
  * Lo usa el build para la analitica: con el id vacio el CSP queda cerrado.
  * Idempotente: no duplica el host ni toca las demas directivas.
  */
-export function cspConHost(csp, host, on) {
+export function cspConHost(csp, host, on, directivas = ['script-src', 'connect-src']) {
     return csp
         .split(';')
         .map((d) => {
             const partes = d.trim().split(/\s+/).filter(Boolean);
             if (!partes.length) return d;
-            if (partes[0] !== 'script-src' && partes[0] !== 'connect-src') return d;
+            if (!directivas.includes(partes[0])) return d;
             const sinHost = partes.filter((x) => x !== host);
             if (on) sinHost.splice(2, 0, host);
             return (d.startsWith(' ') ? ' ' : '') + sinHost.join(' ');
