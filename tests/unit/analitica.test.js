@@ -14,6 +14,10 @@ describe('cspConHost', () => {
         expect(abierto.match(/cloud\.umami\.is/g)).toHaveLength(2);
         expect(cspConHost(abierto, HOST, false)).toBe(CSP);
     });
+    it('puede abrir un host solo en connect-src (el gateway que recibe los datos)', () => {
+        const out = cspConHost(CSP, 'https://gateway.umami.is', true, ['connect-src']);
+        expect(out).toBe("default-src 'self'; script-src 'self'; connect-src 'self' https://gateway.umami.is https://x.supabase.co; object-src 'none';");
+    });
 });
 
 describe('AnimeDestiny.track', () => {

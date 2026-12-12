@@ -63,10 +63,13 @@ const GOOGLE_SITE_VERIFICATION = 'x6Ye451jPznGAmYSkuq4o_Q50Bn_wR8mI1nRVHGq2F0';
  * data-website-id; Plausible, data-domain con el dominio en vez del UUID).
  */
 const ANALYTICS = {
-    id: '',
+    id: 'acc5c2ad-fe55-460d-99e5-5d214040799b',
     attr: 'data-website-id',
     host: 'https://cloud.umami.is',
     src: 'https://cloud.umami.is/script.js',
+    // A donde manda los datos el script (solo connect-src). Umami Cloud usa
+    // gateway.umami.is; sin este host el CSP bloquearia cada envio.
+    connect: 'https://gateway.umami.is',
 };
 
 // ── Definición de fuentes ────────────────────────────────────────────────
@@ -441,10 +444,13 @@ let stampedHtml = 0;
         // Se quitan los hosts de ambos proveedores y se agrega solo el actual,
         // asi cambiar de uno a otro no deja un dominio de mas abierto.
         let nuevo = actual;
-        for (const host of new Set([ANALYTICS.host, 'https://cloud.umami.is', 'https://plausible.io'])) {
+        for (const host of new Set([ANALYTICS.host, ANALYTICS.connect, 'https://cloud.umami.is', 'https://gateway.umami.is', 'https://plausible.io'].filter(Boolean))) {
             nuevo = cspConHost(nuevo, host, false);
         }
-        if (ANALYTICS.id) nuevo = cspConHost(nuevo, ANALYTICS.host, true);
+        if (ANALYTICS.id) {
+            nuevo = cspConHost(nuevo, ANALYTICS.host, true);
+            if (ANALYTICS.connect) nuevo = cspConHost(nuevo, ANALYTICS.connect, true, ['connect-src']);
+        }
         if (nuevo !== actual) {
             for (const rel of ['netlify.toml', 'vercel.json']) {
                 const p = path.join(ROOT, rel);

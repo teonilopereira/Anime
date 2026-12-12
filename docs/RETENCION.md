@@ -87,7 +87,7 @@ por usuario y, con #5, a 90 días: si se espera, la base se pierde.
 | Push | `push_subscriptions`, `push_sent` (7 días) | servidor | Sin historial; 010 sin confirmar |
 | Recomendaciones / novedades | nada | — | Sin impresión ni clic (#22) |
 | Retos / misiones / rachas | `ad:quiz:*`, `ad:mis:*`, `ad:streak:*` | local | No viajan; sirven para UX, no para medir |
-| Analítica del sitio | Umami: visitas y eventos `reto-jugado`, `reto-ganado`, `compartir`, `comentario`, `progreso`, `visto`, `registro` (`missions.js`, `login.js`) | inactivo hasta poner `ANALYTICS.id` | Activación decidida por el dueño el 12-12-2026 |
+| Analítica del sitio | Umami: visitas y eventos `reto-jugado`, `reto-ganado`, `compartir`, `comentario`, `progreso`, `visto`, `registro` (`missions.js`, `login.js`) | activo desde el 12-12-2026 | Activación decidida por el dueño el 12-12-2026 |
 
 ### Definiciones y consultas
 
