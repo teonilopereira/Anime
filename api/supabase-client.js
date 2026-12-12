@@ -218,7 +218,7 @@ async function signOutGoogle() {
 // ─── Auth con Email / Contraseña ──────────────────────────────────
 const USERNAME_TAKEN_MSG = "Ese nombre de usuario ya está en uso. Probá con otro.";
 
-// ¿El nombre está libre? (username_disponible, migración 017: sin importar
+// ¿El nombre está libre? (username_disponible, migración 018: sin importar
 // mayúsculas). true/false, o null si no se pudo saber (migración sin aplicar,
 // sin red): en ese caso no se frena el registro.
 async function isUsernameAvailable(username) {

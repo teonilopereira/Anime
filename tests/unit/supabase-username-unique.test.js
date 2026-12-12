@@ -1,6 +1,6 @@
 /**
  * tests/unit/supabase-username-unique.test.js
- * api/supabase-client.js (BACKLOG #5, migración 017):
+ * api/supabase-client.js (BACKLOG #5, migración 018):
  *   - isUsernameAvailable(nombre) → rpc username_disponible; null si no se sabe
  *   - signUpWithEmail no crea la cuenta si el nombre ya está tomado
  *   - "Database error saving new user" se traduce a un mensaje claro

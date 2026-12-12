@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════
--- 017: nombre de usuario único sin importar mayúsculas (BACKLOG #5)
+-- 018: nombre de usuario único sin importar mayúsculas (BACKLOG #5)
 --
 -- usuario.html?u=<username> y get_public_profile() buscan con
 -- lower(username). Sin una regla de unicidad dos cuentas pueden llamarse
