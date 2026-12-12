@@ -136,6 +136,7 @@ function renderDetalle(item, nombreUrl, categoria) {
                     <span class="next-ep-label">Próximo episodio</span>
                     <strong class="next-ep-num">EP ${Number(nextEp.episode) || '?'}</strong>
                     <span class="next-ep-when">${escapeHtml(fecha)} hs</span>
+                    <a class="next-ep-link" href="proximo-capitulo.html?id=${encodeURIComponent(item.id)}">Horario por país</a>
                 </div>
                 <div class="next-ep-countdown" data-airing-at="${Number(nextEp.airingAt)}"></div>
             </div>
