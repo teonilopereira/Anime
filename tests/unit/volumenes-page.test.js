@@ -1,0 +1,149 @@
+/**
+ * tests/unit/volumenes-page.test.js
+ * Tests para js/pages/volumenes.js (volumenes.html).
+ *
+ * Cubre:
+ *  - el tipo no repite la categoría ("Manga · MANGA · 42 vol." → "Manga · 42 vol.")
+ *  - en modo volúmenes no cuentan las claves de capítulo (y al revés)
+ *  - el progreso se lee de Supabase (UserStore arranca vacío en cada página)
+ *  - "Seguir con el volumen N", filtros y salto a un número
+ *  - listas largas se pintan de a tandas
+ */
+import { beforeEach, describe, it, expect, vi } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const html = fs.readFileSync(path.resolve(__dirname, '../../volumenes.html'), 'utf8');
+const mainHtml = html.slice(html.indexOf('<main'), html.indexOf('</main>') + 7);
+
+async function loadPage(query, client) {
+  vi.resetModules();
+  window.resolveMangaDexVolumeDetails = undefined;
+  window.resolveMangaDexChapterVolumeMap = undefined;
+  window.getAnimeById = undefined;
+  document.body.innerHTML = mainHtml;
+  window.history.replaceState({}, '', '/volumenes.html?' + query);
+  window.AppSupabase = client || null;
+  window.AppSupabaseReady = Promise.resolve(client || null);
+  window.UserStore = { keys: () => [], getItem: () => null };
+  window.getCurrentUserId = () => (client ? 'teo' : 'Invitado');
+  await import('../../js/pages/volumenes.js');
+  // deja correr las promesas de Supabase
+  for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
+  return window.VolumenesPage;
+}
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+describe('helpers', () => {
+  beforeEach(async () => { await loadPage(''); });
+
+  it('cleanTipo saca la categoría repetida', () => {
+    const P = window.VolumenesPage;
+    expect(P.cleanTipo('manga', 'MANGA · 42 vol.')).toBe('Manga · 42 vol.');
+    expect(P.cleanTipo('manga', 'One shot · 1 vol.')).toBe('Manga · One shot · 1 vol.');
+    expect(P.cleanTipo('novelas', 'Novela · 12 vol.')).toBe('Novela · 12 vol.');
+    expect(P.cleanTipo('anime', '')).toBe('Anime');
+  });
+
+  it('doneFromKeys separa vol: de ch:', () => {
+    const P = window.VolumenesPage;
+    const keys = ['u:teo|manga:7|ch:5', 'u:teo|manga:7|vol:2', 'u:otro|manga:7|vol:3', 'u:teo|manga:77|vol:4'];
+    const get = () => '1';
+    expect([...P.doneFromKeys(keys, get, 'teo', '7', 'manga', 'vol')]).toEqual([2]);
+    expect([...P.doneFromKeys(keys, get, 'teo', '7', 'manga', 'ch')]).toEqual([5]);
+  });
+
+  it('doneFromRows lee vol: en manga y s:|ep: en anime', () => {
+    const P = window.VolumenesPage;
+    const rows = [{ pkey: 'vol:3', value: 1 }, { pkey: 's:0|ep:4', value: 1 }, { pkey: 'vol:9', value: 0 }];
+    expect([...P.doneFromRows(rows, 'manga')]).toEqual([3]);
+    expect([...P.doneFromRows(rows, 'anime')]).toEqual([4]);
+  });
+
+  it('countDone ignora números fuera de rango y nextUnread da el primero libre', () => {
+    const P = window.VolumenesPage;
+    const done = new Set([1, 2, 50]);
+    expect(P.countDone(10, done, false)).toBe(2);
+    expect(P.countDone(10, done, true)).toBe(10);
+    expect(P.nextUnread(10, done, false)).toBe(3);
+    expect(P.nextUnread(2, new Set([1, 2]), false)).toBe(null);
+    expect(P.visibleNumbers(4, new Set([2]), false, 'pendientes')).toEqual([1, 3, 4]);
+    expect(P.visibleNumbers(4, new Set([2]), false, 'hechos')).toEqual([2]);
+  });
+
+  it('cleanEpisodeTitle', () => {
+    const P = window.VolumenesPage;
+    expect(P.cleanEpisodeTitle('Episode 3 - El regreso')).toBe('El regreso');
+    expect(P.cleanEpisodeTitle('Episode 3')).toBe('');
+  });
+});
+
+describe('página', () => {
+  it('muestra el progreso guardado en Supabase y el botón para seguir', async () => {
+    const client = {
+      isSignedIn: () => true,
+      loadProgress: vi.fn(async () => [{ pkey: 'vol:1', value: 1 }, { pkey: 'vol:2', value: 1 }]),
+      loadItemStates: vi.fn(async () => []),
+    };
+    await loadPage('cat=manga&id=30002&nombre=Berserk&total=42&prefix=VOL&estado=RELEASING&tipo=MANGA%20%C2%B7%2042%20vol.', client);
+
+    expect(client.loadProgress).toHaveBeenCalledWith('manga', '30002');
+    expect($('[data-hero-tipo]').textContent).toBe('Manga · 42 vol.');
+    expect($('[data-dv2]').textContent).toBe('2/42');
+    expect($('[data-dv3]').textContent).toBe('5%');
+    expect($('[data-next]').hidden).toBe(false);
+    expect($('[data-next]').textContent).toBe('Seguir con el volumen 3');
+    expect($$('.vols-tile').length).toBe(42);
+    expect($$('.vols-tile.is-done').length).toBe(2);
+    expect($('#vols-3').classList.contains('is-next')).toBe(true);
+    expect($('[data-hint]').textContent).toContain('detalle completo');
+  });
+
+  it('filtra pendientes y leídos', async () => {
+    const client = {
+      isSignedIn: () => true,
+      loadProgress: async () => [{ pkey: 'vol:1', value: 1 }],
+      loadItemStates: async () => [],
+    };
+    await loadPage('cat=manga&id=1&nombre=X&total=5&prefix=VOL', client);
+    $('[data-filter="hechos"]').click();
+    expect($$('.vols-item').map((li) => li.id)).toEqual(['vols-1']);
+    expect($('[data-filter="hechos"]').getAttribute('aria-pressed')).toBe('true');
+    $('[data-filter="pendientes"]').click();
+    expect($$('.vols-item').length).toBe(4);
+  });
+
+  it('invitado: pide ingresar y no inventa progreso', async () => {
+    await loadPage('cat=manga&id=1&nombre=X&total=5&prefix=VOL', null);
+    expect($('[data-dv2]').textContent).toBe('0/5');
+    expect($('[data-next]').textContent).toBe('Empezar por el volumen 1');
+    expect($('[data-hint]').textContent).toContain('Ingresá');
+  });
+
+  it('lista larga de capítulos: de a tandas, "Mostrar más" y salto', async () => {
+    await loadPage('cat=manga&id=9&nombre=Largo&total=1100&prefix=CH', null);
+    expect($$('.vols-line').length).toBe(60);
+    expect($('[data-more]').hidden).toBe(false);
+    expect($('[data-jump]').hidden).toBe(false);
+    $('[data-more]').click();
+    expect($$('.vols-line').length).toBe(120);
+    expect(window.VolumenesPage.goTo(900)).toBe(true);
+    expect($('#vols-900')).not.toBeNull();
+    expect(window.VolumenesPage.goTo(5000)).toBe(false);
+  });
+
+  it('todo marcado como visto: completado', async () => {
+    const client = {
+      isSignedIn: () => true,
+      loadProgress: async () => [],
+      loadItemStates: async () => [{ item_id: '21', viewed: true }],
+    };
+    await loadPage('cat=anime&id=21&nombre=Y&total=12&prefix=EP', client);
+    expect($('[data-dv2]').textContent).toBe('12/12');
+    expect($('[data-complete]').hidden).toBe(false);
+    expect($('[data-next]').hidden).toBe(true);
+    expect($$('.vols-line.is-done').length).toBe(12);
+  });
+});

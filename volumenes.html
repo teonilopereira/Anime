@@ -62,18 +62,43 @@
                         <div class="vols-dato"><span class="vols-dl" data-dl2>Leídos</span><span class="vols-dv" data-dv2>0</span></div>
                         <div class="vols-dato"><span class="vols-dl">Progreso</span><span class="vols-dv" data-dv3>0%</span></div>
                     </div>
-                    <a class="vols-detail-link" data-detail-link href="#">Abrir detalle completo &rsaquo;</a>
+                    <div class="vols-bar" data-progress-bar hidden>
+                        <div class="vols-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progreso de lectura" data-progress-track>
+                            <span class="vols-bar-fill" data-progress-fill></span>
+                        </div>
+                    </div>
+                    <div class="vols-acciones">
+                        <button class="vols-next" type="button" data-next hidden></button>
+                        <span class="vols-completo" data-complete hidden>Completado</span>
+                        <a class="vols-detail-link" data-detail-link href="#">Abrir detalle completo &rsaquo;</a>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <section class="vols-list-wrap">
+        <section class="vols-list-wrap" aria-labelledby="volsListTitle">
             <div class="vols-list-head">
-                <h2 data-caps-title>VOLÚMENES</h2>
-                <span class="vols-contador"><span class="vols-dot-ok"></span><span data-caps-count></span></span>
+                <h2 id="volsListTitle" data-caps-title>Volúmenes</h2>
+                <span class="vols-contador" aria-live="polite"><span class="vols-dot-ok" aria-hidden="true"></span><span data-caps-count></span></span>
             </div>
-            <div class="vols-list" data-caps-list></div>
+
+            <div class="vols-toolbar" data-toolbar hidden>
+                <div class="vols-filtros" role="group" aria-label="Filtrar lista">
+                    <button type="button" class="vols-filtro" data-filter="todos" aria-pressed="true">Todos <span data-filter-count="todos"></span></button>
+                    <button type="button" class="vols-filtro" data-filter="pendientes" aria-pressed="false">Pendientes <span data-filter-count="pendientes"></span></button>
+                    <button type="button" class="vols-filtro" data-filter="hechos" aria-pressed="false"><span data-filter-label-hechos>Leídos</span> <span data-filter-count="hechos"></span></button>
+                </div>
+                <form class="vols-jump" data-jump hidden novalidate>
+                    <label for="volsJump" data-jump-label>Ir al número</label>
+                    <input id="volsJump" type="number" min="1" inputmode="numeric" placeholder="#" data-jump-input>
+                    <button type="submit">Ir</button>
+                </form>
+            </div>
+            <p class="vols-hint" data-hint hidden></p>
+
+            <ol class="vols-list" data-caps-list></ol>
             <p class="vols-empty" data-caps-empty hidden>La API no informó volúmenes para este título.</p>
+            <button type="button" class="vols-more" data-more hidden></button>
         </section>
     </main>
 
