@@ -392,6 +392,7 @@
             if (mode === "register") {
                 const data = await client.signUpWithEmail(email, password, username);
                 saveLocalUser();
+                if (window.AnimeDestiny && AnimeDestiny.track) AnimeDestiny.track('registro');
                 if (data?.session) {
                     setStatus(loginTr('login.msg.cuenta_entrando', "Cuenta creada. Entrando..."));
                     goHomeSoon();

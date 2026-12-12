@@ -91,7 +91,8 @@ Hay cosas que no corren hasta que el dueño aplique a mano la 013 y la 014 en el
 
 - No partir `mascot.js` ni `retos.js` hasta tener #13.
 - No cambiar la firma de `get_activity_feed` (cursor `p_before`): la 013 ya acota el offset.
-- No activar analítica de terceros (Umami) ni recomendaciones colaborativas en Supabase.
+- No activar recomendaciones colaborativas en Supabase.
+- Analítica: el dueño decidió activarla el 12-12-2026 (Umami, sin cookies). Falta su cuenta en cloud.umami.is y el Website ID en `ANALYTICS.id` de `tools/build.js`.
 - No arreglar sesiones y minutos de `usuario.js:292-298` sin decidir antes si se miden (es dato nuevo y va declarado).
 
 ## Pendientes que dejaron los agentes

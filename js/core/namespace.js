@@ -13,6 +13,19 @@
         }
     };
 
+    /**
+     * Evento de analitica (Umami). Sin el script de Umami (analitica apagada
+     * en tools/build.js, bloqueador de anuncios, pagina sin cargar) no hace
+     * nada. Solo nombres de accion y datos que no identifican a nadie.
+     */
+    AD.track = function (event, data) {
+        try {
+            var u = window.umami;
+            if (!event || !u || typeof u.track !== 'function') return;
+            if (data) u.track(String(event), data); else u.track(String(event));
+        } catch (_) { /* la analitica nunca rompe la pagina */ }
+    };
+
     window.addEventListener('error', function (e) {
         AD.reportError('global', e.message || 'Uncaught error', {
             filename: e.filename,

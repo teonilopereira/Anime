@@ -532,7 +532,7 @@
             "error.sesion_expirada": "Sesión expirada. Tus cambios se guardaron y se sincronizarán al reconectar.",
             "error.volver_inicio":   "Volver al inicio",
             "privacy.title":         "Política de Privacidad",
-            "privacy.updated":       "Última actualización: Noviembre 2026",
+            "privacy.updated":       "Última actualización: Diciembre 2026",
             "terms.title":           "Términos de Servicio",
             "terms.updated":         "Última actualización: Julio 2026",
 
@@ -620,6 +620,8 @@
             // ── retencion-engagement: privacidad (#3), sincronización en Configuración (#6), perfil público y muro (#19) ──
             "privacy.s1.li4.k":          "Registro de actividad:",
             "privacy.s1.li4.v":          "Las acciones que hacés en tu cuenta (por ejemplo marcar «Me gusta» o «Visto») con su fecha. Se guardan 90 días como máximo y se usan para el muro de la comunidad y tus estadísticas; lo más viejo se borra automáticamente.",
+            "privacy.s1.li5.k":          "Estadísticas de visitas:",
+            "privacy.s1.li5.v":          "Usamos Umami para contar visitas y acciones generales (por ejemplo cuántas personas juegan el reto del día). No usa cookies, no guarda tu dirección IP y no se cruza con tu cuenta.",
             "privacy.social.p3":         "El ranking global muestra tu nombre, foto, nivel, EXP y apodo aunque tu perfil sea privado. Lo que el perfil privado oculta es tu página de perfil (usuario.html?u=…) y tu actividad en el muro.",
             "privacy.s4.intro":          "Además, guardamos en este dispositivo datos que la app necesita para funcionar:",
             "privacy.s4.li1":            "Racha diaria (ad:streak:*) y misiones y retos (ad:mis:*): contadores de días activos y de lo que hiciste cada día, semana y mes.",
