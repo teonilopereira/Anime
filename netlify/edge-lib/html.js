@@ -88,6 +88,10 @@ export function applyHeadMeta(html, meta) {
     if (meta.image) {
         out = setMeta(out, 'og:image', meta.image, 'property');
         out = setMeta(out, 'twitter:image', meta.image);
+        // El ancho y alto de la pagina estatica son los de la imagen de marca.
+        if (!/\/images\/brand\/og-card\.png$/.test(meta.image)) {
+            out = out.replace(/[ \t]*<meta\s+property="og:image:(?:width|height)"[^>]*>\r?\n?/gi, '');
+        }
         if (meta.imageAlt) {
             out = setMeta(out, 'og:image:alt', meta.imageAlt, 'property');
             out = setMeta(out, 'twitter:image:alt', meta.imageAlt);

@@ -162,3 +162,16 @@ describe('edge function', () => {
         expect(html).toContain('<link rel="canonical" href="https://mirudoku.netlify.app/retos.html">');
     });
 });
+
+describe('medidas de la imagen', () => {
+    const base = '<head>\n<meta property="og:image" content="x/images/brand/og-card.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n</head>';
+    it('las saca si la imagen es otra', () => {
+        const out = applyHeadMeta(base, { image: 'https://s4.anilist.co/banner.jpg' });
+        expect(out).not.toContain('og:image:width');
+        expect(out).not.toContain('og:image:height');
+    });
+    it('las deja con la imagen de marca', () => {
+        const out = applyHeadMeta(base, { image: 'https://mirudoku.netlify.app/images/brand/og-card.png' });
+        expect(out).toContain('og:image:width');
+    });
+});
