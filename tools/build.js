@@ -19,7 +19,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
-import { leerCspCabecera, cspParaMeta, CSP_META_RE } from './csp.js';
+import { leerCspCabecera, cspParaMeta, cspConHost, CSP_META_RE } from './csp.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -429,6 +429,32 @@ const version = hash.digest('hex').slice(0, 8);
 // ── Estampar versión en los HTML ─────────────────────────────────────────
 
 let stampedHtml = 0;
+
+// ── CSP de la analitica ──
+// netlify.toml es la unica fuente del CSP (cabecera y <meta> salen de ahi),
+// asi que encender la analitica tiene que abrir el host ALLI, y en vercel.json
+// que debe coincidir. Antes se abria solo en el <meta> y la cabecera, mas
+// estricta, bloqueaba el script. Con el id vacio el host se quita de los dos.
+{
+    const actual = leerCspCabecera(ROOT);
+    if (actual) {
+        // Se quitan los hosts de ambos proveedores y se agrega solo el actual,
+        // asi cambiar de uno a otro no deja un dominio de mas abierto.
+        let nuevo = actual;
+        for (const host of new Set([ANALYTICS.host, 'https://cloud.umami.is', 'https://plausible.io'])) {
+            nuevo = cspConHost(nuevo, host, false);
+        }
+        if (ANALYTICS.id) nuevo = cspConHost(nuevo, ANALYTICS.host, true);
+        if (nuevo !== actual) {
+            for (const rel of ['netlify.toml', 'vercel.json']) {
+                const p = path.join(ROOT, rel);
+                const txt = fs.readFileSync(p, 'utf8');
+                if (txt.includes(actual)) fs.writeFileSync(p, txt.split(actual).join(nuevo), 'utf8');
+            }
+        }
+    }
+}
+
 const CSP_CABECERA = leerCspCabecera(ROOT);
 if (!CSP_CABECERA) throw new Error('No se encontro el Content-Security-Policy en netlify.toml');
 const CSP_META = cspParaMeta(CSP_CABECERA);
@@ -481,20 +507,16 @@ for (const file of htmlFiles) {
         /\s*<script defer [^>]*\bdata-(?:website-id|domain)="[^"]*"[^>]*><\/script>/g,
         '',
     );
-    for (const host of [ANALYTICS.host, 'https://plausible.io']) {
-        src = src.split(' ' + host).join('');
-    }
 
     if (ANALYTICS.id) {
         // El script va al final del <head>, con defer: no bloquea el render.
         src = src.replace(
             /(\s*)<\/head>/,
-            `$1    <script defer ${ANALYTICS.attr}="${ANALYTICS.id}" src="${ANALYTICS.src}"><\/script>$1</head>`,
+            `$1    <script defer ${ANALYTICS.attr}="${ANALYTICS.id}" data-do-not-track="true" src="${ANALYTICS.src}"><\/script>$1</head>`,
         );
-        // Abrir el CSP solo para el host de analitica: script-src para cargarlo
-        // y connect-src para que pueda mandar los eventos.
-        src = src.replace(/script-src 'self'/, `script-src 'self' ${ANALYTICS.host}`);
-        src = src.replace(/connect-src 'self'/, `connect-src 'self' ${ANALYTICS.host}`);
+        // El host ya quedo abierto en el CSP de netlify.toml (ver arriba), y el
+        // <meta> de abajo sale de ahi. data-do-not-track: respeta a quien pidio
+        // en su navegador que no lo midan.
     }
 
     // ── CSP en <meta> ──

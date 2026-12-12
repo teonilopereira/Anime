@@ -24,4 +24,23 @@ export function cspParaMeta(csp) {
         .join('; ') + ';';
 }
 
+/**
+ * Agrega (on = true) o quita (on = false) un host de script-src y connect-src.
+ * Lo usa el build para la analitica: con el id vacio el CSP queda cerrado.
+ * Idempotente: no duplica el host ni toca las demas directivas.
+ */
+export function cspConHost(csp, host, on) {
+    return csp
+        .split(';')
+        .map((d) => {
+            const partes = d.trim().split(/\s+/).filter(Boolean);
+            if (!partes.length) return d;
+            if (partes[0] !== 'script-src' && partes[0] !== 'connect-src') return d;
+            const sinHost = partes.filter((x) => x !== host);
+            if (on) sinHost.splice(2, 0, host);
+            return (d.startsWith(' ') ? ' ' : '') + sinHost.join(' ');
+        })
+        .join(';');
+}
+
 export const CSP_META_RE = /\s*<meta http-equiv="Content-Security-Policy"[^>]*>/g;

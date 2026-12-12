@@ -539,7 +539,7 @@
         "error.sesion_expirada": "Session expired. Your changes were saved and will sync on reconnect.",
         "error.volver_inicio":   "Back to home",
         "privacy.title":         "Privacy Policy",
-        "privacy.updated":       "Last updated: November 2026",
+        "privacy.updated":       "Last updated: December 2026",
         "terms.title":           "Terms of Service",
         "terms.updated":         "Last updated: July 2026",
 
@@ -627,6 +627,8 @@
         // ── retencion-engagement: privacy (#3), sync in Settings (#6), public profile and wall (#19) ──
         "privacy.s1.li4.k":          "Activity log:",
         "privacy.s1.li4.v":          "The actions you take with your account (for example marking “Like” or “Watched”) and their date. They are kept for 90 days at most and are used for the community wall and your statistics; older entries are deleted automatically.",
+        "privacy.s1.li5.k":          "Visit statistics:",
+        "privacy.s1.li5.v":          "We use Umami to count visits and general actions (for example how many people play the daily challenge). It uses no cookies, does not store your IP address and is not linked to your account.",
         "privacy.social.p3":         "The global ranking shows your name, photo, level, EXP and title even if your profile is private. What a private profile hides is your profile page (usuario.html?u=…) and your activity on the wall.",
         "privacy.s4.intro":          "We also store on this device data the app needs to work:",
         "privacy.s4.li1":            "Daily streak (ad:streak:*) and missions and challenges (ad:mis:*): counters of active days and of what you did each day, week and month.",

@@ -163,6 +163,16 @@
         window.Toast.success(message + ' (+' + xp + ' EXP)', 5000);
     }
 
+    // Accion de misiones -> nombre del evento en la analitica.
+    var ANALYTICS_ACTIONS = {
+        quiz_play: 'reto-jugado',
+        quiz_win: 'reto-ganado',
+        share: 'compartir',
+        comment: 'comentario',
+        progress: 'progreso',
+        viewed: 'visto'
+    };
+
     function notify() {
         try { window.dispatchEvent(new CustomEvent('missions-updated')); } catch (_) { /* navegador viejo */ }
     }
@@ -172,6 +182,11 @@
      * Sin sesión no hace nada (no hay a quién darle EXP).
      */
     function track(action, amount, date) {
+        // Analitica: cuenta tambien a quien no tiene cuenta. 'visit' y 'detail'
+        // ya los cubre la visita a la pagina.
+        if (ANALYTICS_ACTIONS[action] && window.AnimeDestiny && typeof window.AnimeDestiny.track === 'function') {
+            window.AnimeDestiny.track(ANALYTICS_ACTIONS[action]);
+        }
         var uid = currentUserId();
         if (!uid || !action) return [];
         var n = Math.max(1, Number(amount) || 1);
