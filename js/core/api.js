@@ -300,7 +300,7 @@
         var type = opts.type || 'ANIME';
         var isAnime = type === 'ANIME';
         var fields = isAnime
-            ? 'id idMal title { romaji english } coverImage { extraLarge large } episodes status genres averageScore description type format season seasonYear source duration countryOfOrigin studios { nodes { name } }'
+            ? 'id idMal title { romaji english } coverImage { extraLarge large } episodes status genres averageScore description type format season seasonYear source duration countryOfOrigin studios { nodes { name } } nextAiringEpisode { episode }'
             // startDate { year }: el manga no tiene seasonYear y sin esto las
             // cards de manga/novelas quedaban sin año (anilistItemToLocal lo
             // mapea a startYear).

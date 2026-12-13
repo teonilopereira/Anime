@@ -281,7 +281,7 @@
         var sinTotal = totalDesconocido(S.estado);
         var doneTxt = L.doneMany.toLowerCase();
 
-        if (els.dl1) els.dl1.textContent = L.many + (S.source === 'mangadex' ? ' (MangaDex)' : '');
+        if (els.dl1) els.dl1.textContent = L.many + (S.source === 'mangadex' ? ' (MangaDex)' : (S.source === 'aired' ? ' (emitidos)' : ''));
         if (els.dv1) els.dv1.textContent = total > 0 ? String(total) : sinTotal;
         if (els.dl2) els.dl2.textContent = L.doneMany;
         if (els.dv2) els.dv2.textContent = total > 0 ? (doneCount + '/' + total) : '—';
@@ -711,6 +711,37 @@
         return true;
     }
 
+    // Anime en emisión sin total: AniList dice cuál es el próximo episodio, así
+    // que los ya emitidos son ese número menos uno.
+    function airedFromAnime(item) {
+        var total = Number(item && item.episodes) || 0;
+        if (total > 0) return { total: total, source: '' };
+        var next = Number(item && item.nextAiringEpisode && item.nextAiringEpisode.episode) || 0;
+        return next > 1 ? { total: next - 1, source: 'aired' } : null;
+    }
+
+    function loadAiredEpisodes() {
+        if (!S.isAnime || S.total > 0 || typeof window.getAnimeById !== 'function') return false;
+        if (els.empty) {
+            els.empty.textContent = 'Buscando los episodios emitidos…';
+            els.empty.hidden = false;
+        }
+        Promise.resolve(window.getAnimeById(S.id))
+            .catch(function () { return null; })
+            .then(function (item) {
+                var aired = airedFromAnime(item);
+                if (!aired) { showNoTotal(); return; }
+                setMode(S.prefix, aired.total, aired.source);
+                readLocalProgress();
+                applyRemote();
+                applyMode();
+                renderAll();
+                updateHint();
+                loadEpisodeTitles();
+            });
+        return true;
+    }
+
     function setMode(prefix, total, source) {
         S.prefix = prefix;
         S.isChapter = !S.isAnime && prefix === 'CH';
@@ -727,8 +758,10 @@
         if (!els.empty) return;
         var unidad = S.labels.many.toLowerCase();
         els.empty.textContent = totalDesconocido(S.estado) === 'Sin dato'
-            ? 'No encontramos ' + unidad + ' de este título ni en AniList ni en MangaDex.'
-            : 'En emisión: todavía no hay un total de ' + unidad + ' en AniList ni en MangaDex.';
+            ? 'No encontramos ' + unidad + ' de este título ' + (S.isAnime ? 'en AniList.' : 'ni en AniList ni en MangaDex.')
+            : (S.isAnime
+                ? 'En emisión: AniList todavía no informa cuántos episodios salieron.'
+                : 'En emisión: todavía no hay un total de ' + unidad + ' en AniList ni en MangaDex.');
         els.empty.hidden = false;
     }
 
@@ -922,7 +955,7 @@
 
         readLocalProgress();
         applyMode();
-        var buscando = loadCountsFromMangaDex();
+        var buscando = loadCountsFromMangaDex() || loadAiredEpisodes();
         if (!(S.total > 0) && !buscando && els.empty) {
             var unidad = L.many.toLowerCase();
             els.empty.textContent = totalDesconocido(S.estado) === 'Sin dato'
@@ -986,6 +1019,7 @@
         progressKey: progressKey,
         pendingUpTo: pendingUpTo,
         modeFromCounts: modeFromCounts,
+        airedFromAnime: airedFromAnime,
         goTo: function (n) { return S ? goTo(n) : false; },
         openItem: function (n) { if (S) openItem(n); },
         closeItem: function () { closeItem(); },

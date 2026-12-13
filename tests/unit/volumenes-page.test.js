@@ -9,6 +9,7 @@
  *  - "Seguir con el volumen N", filtros y salto a un número
  *  - listas largas se pintan de a tandas
  *  - obras sin total en AniList: la lista sale del conteo de MangaDex
+ *  - animes en emisión: se cuentan los episodios ya emitidos
  *  - tocar un ítem abre su panel y desde ahí se marca (progress_keys)
  */
 import { beforeEach, describe, it, expect, vi } from 'vitest';
@@ -18,12 +19,12 @@ import path from 'node:path';
 const html = fs.readFileSync(path.resolve(__dirname, '../../volumenes.html'), 'utf8');
 const mainHtml = html.slice(html.indexOf('<main'), html.indexOf('</dialog>') + 9);
 
-async function loadPage(query, client, mdCounts) {
+async function loadPage(query, client, mdCounts, animeById) {
   vi.resetModules();
   window.resolveMangaDexAggregateCounts = mdCounts;
   window.resolveMangaDexVolumeDetails = undefined;
   window.resolveMangaDexChapterVolumeMap = undefined;
-  window.getAnimeById = undefined;
+  window.getAnimeById = animeById;
   document.body.innerHTML = mainHtml;
   window.history.replaceState({}, '', '/volumenes.html?' + query);
   window.AppSupabase = client || null;
@@ -84,6 +85,10 @@ describe('helpers', () => {
     expect(P.modeFromCounts({ volumes: 12, chapters: 110 })).toEqual({ prefix: 'VOL', total: 12 });
     expect(P.modeFromCounts({ volumes: 0, chapters: 87 })).toEqual({ prefix: 'CH', total: 87 });
     expect(P.modeFromCounts(null)).toBe(null);
+    expect(P.airedFromAnime({ episodes: 24 })).toEqual({ total: 24, source: '' });
+    expect(P.airedFromAnime({ episodes: null, nextAiringEpisode: { episode: 8 } })).toEqual({ total: 7, source: 'aired' });
+    expect(P.airedFromAnime({ episodes: null, nextAiringEpisode: { episode: 1 } })).toBe(null);
+    expect(P.airedFromAnime(null)).toBe(null);
   });
 
   it('cleanEpisodeTitle', () => {
@@ -174,6 +179,24 @@ describe('página', () => {
     await loadPage('cat=manga&id=56&nombre=Nada&total=0&prefix=CH&estado=RELEASING', null, async () => null);
     expect($('[data-caps-empty]').hidden).toBe(false);
     expect($('[data-caps-empty]').textContent).toContain('MangaDex');
+    expect($$('.vols-cell').length).toBe(0);
+  });
+
+  it('anime en emisión sin total: muestra los episodios ya emitidos', async () => {
+    const anime = vi.fn(async () => ({ id: 77, episodes: null, nextAiringEpisode: { episode: 9 }, streamingEpisodes: [] }));
+    await loadPage('cat=anime&id=77&nombre=EnEmision&total=0&prefix=EP&estado=RELEASING', null, undefined, anime);
+    expect(anime).toHaveBeenCalled();
+    expect($('[data-caps-empty]').hidden).toBe(true);
+    expect($('[data-dv1]').textContent).toBe('8');
+    expect($('[data-dl1]').textContent).toContain('emitidos');
+    expect($$('.vols-cell').length).toBe(8);
+  });
+
+  it('anime en emisión que todavía no estrenó: lo dice', async () => {
+    const anime = vi.fn(async () => ({ id: 78, episodes: null, nextAiringEpisode: { episode: 1 } }));
+    await loadPage('cat=anime&id=78&nombre=Estreno&total=0&prefix=EP&estado=RELEASING', null, undefined, anime);
+    expect($('[data-caps-empty]').hidden).toBe(false);
+    expect($('[data-caps-empty]').textContent).toContain('AniList');
     expect($$('.vols-cell').length).toBe(0);
   });
 
