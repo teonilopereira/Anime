@@ -134,6 +134,7 @@
         // -- agente descubrimiento-contenido (catálogo): estado y total desconocidos --
         "card.status.unknown":      "No status",
         "card.unit.sin_total":      "no total yet",
+        "card.unit.eps_aired":      "eps aired",
         // -- fin agente descubrimiento-contenido --
         "card.btn.detalle":         "DETAILS",
         "card.btn.ver_episodios":   "View episodes",

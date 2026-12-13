@@ -66,9 +66,22 @@ function sinTotalLabel(item) {
     return catalogStatusTone(item?.status) === 'releasing' ? catTr('card.unit.sin_total', 'sin total') : '';
 }
 
+// Animes en emisión: AniList manda episodes=null, pero nextAiringEpisode dice
+// cuál sale después. Los ya emitidos son ese número menos uno; así la barra de
+// progreso y la página de episodios tienen un total real en vez de 0.
+function airedEpisodes(item) {
+    const total = Number(item?.episodes) || 0;
+    if (total > 0) return total;
+    const next = Number(item?.nextAiringEpisode?.episode) || 0;
+    return next > 1 ? next - 1 : 0;
+}
+
 function getApiCatalogInfo(categoria, item) {
     if (categoria === 'anime') {
-        const eps = item?.episodes ? `${item.episodes} ${catTr('card.unit.eps', 'eps')}` : sinTotalLabel(item);
+        const aired = !item?.episodes ? airedEpisodes(item) : 0;
+        const eps = item?.episodes
+            ? `${item.episodes} ${catTr('card.unit.eps', 'eps')}`
+            : (aired > 0 ? `${aired} ${catTr('card.unit.eps_aired', 'eps emitidos')}` : sinTotalLabel(item));
         const parts = [translateCatalogFormat(item?.type), eps, item?.status].filter(Boolean);
         return parts.join(' / ') || catTr('card.type.anime', 'Anime');
     }
@@ -707,7 +720,7 @@ function renderCatalogItems(categoria, mainContainer, items, append) {
             synopsis: item.synopsis || '',
             year: item.startYear || null,
             genreList: (Array.isArray(item.genres) ? item.genres : []).map((g) => typeof g === 'string' ? g : g?.name),
-            progressTotal: categoria === 'anime' ? (item.episodes || 0) : (volCount || chCount || 0),
+            progressTotal: categoria === 'anime' ? airedEpisodes(item) : (volCount || chCount || 0),
             volCount: volCount,
             chCount: chCount,
             imageExtraAttrs: ' data-title="' + escapeHtml(title) + '" data-fallback-catalog="1"'
@@ -890,7 +903,7 @@ function renderCatalogCardsFromLocalData(categoria, mainContainer, items, append
             info: item.info || genres.join(' / '),
             titleAlt: item.title_english || '',
             year: item.startYear || item.year || null,
-            progressTotal: volCount || chCount || Number(item.episodes || 0),
+            progressTotal: volCount || chCount || airedEpisodes(item),
             volCount: volCount,
             chCount: chCount,
             imageExtraAttrs: ' data-title="' + escapeHtml(title) + '" data-fallback-catalog="1"'

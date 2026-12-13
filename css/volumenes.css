@@ -1,16 +1,29 @@
 /* ==========================================================================
    volumenes.css
-   Página de volúmenes (volumenes.html). Muestra la portada + datos clave de la
-   obra y, debajo, la lista de volúmenes (o capítulos / episodios) donde cada
-   uno ocupa una fila completa con su portada, la información de ese tomo y el
-   estado de lectura. Reutiliza las variables del tema.
+   Página de volúmenes (volumenes.html). Arriba la portada + datos clave de la
+   obra con su barra de progreso y "Seguir con el volumen N"; debajo, filtros y
+   la lista: volúmenes como grilla de tapas, capítulos y episodios como lista
+   compacta. Usa las variables del tema, así que se ve bien en claro y oscuro.
    ========================================================================== */
 
 .vols-page {
-    width: min(1000px, 100%);
+    /* Verde de "leído": el texto usa un tono más oscuro en tema claro para que
+       se lea sobre fondo blanco (el #86efac de antes no llegaba a contraste). */
+    --vols-ok: #22c55e;
+    --vols-ok-rgb: 34, 197, 94;
+    --vols-ok-text: #86efac;
+    --vols-surface: rgba(var(--surface-card-rgb, 18, 14, 30), 0.55);
+    --vols-surface-strong: rgba(var(--surface-card-rgb, 18, 14, 30), 0.85);
+    --vols-line: rgba(var(--ink-rgb, 255, 255, 255), 0.1);
+
+    width: min(1040px, 100%);
     margin: 0 auto;
     padding: clamp(16px, 3vw, 32px) clamp(12px, 4vw, 32px) 64px;
 }
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) .vols-page { --vols-ok-text: #15803d; }
+}
+:root[data-theme="light"] .vols-page { --vols-ok-text: #15803d; }
 
 /* ── Volver ── */
 .vols-back {
@@ -27,7 +40,7 @@
     color: var(--text-muted, rgba(255, 255, 255, 0.72));
     transition: color 0.15s;
 }
-.vols-back:hover { color: var(--accent-cyan, var(--accent-cyan)); }
+.vols-back:hover { color: var(--accent-cyan); }
 
 /* ── Hero ── */
 .vols-hero {
@@ -35,8 +48,8 @@
     border: 1px solid rgba(var(--neon-purple-rgb), 0.22);
     border-radius: var(--radius-lg, 16px);
     overflow: hidden;
-    box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.7);
-    margin-bottom: 26px;
+    box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.55);
+    margin-bottom: 28px;
 }
 .vols-hero-bg {
     position: absolute;
@@ -52,44 +65,44 @@
     inset: 0;
     background: linear-gradient(90deg,
         rgba(var(--surface-dark-rgb, 5, 5, 10), 0.95) 0%,
-        rgba(var(--surface-dark-rgb, 5, 5, 10), 0.65) 55%,
-        rgba(var(--surface-dark-rgb, 5, 5, 10), 0.4) 100%);
+        rgba(var(--surface-dark-rgb, 5, 5, 10), 0.7) 55%,
+        rgba(var(--surface-dark-rgb, 5, 5, 10), 0.45) 100%);
 }
 .vols-hero-in {
     position: relative;
     z-index: 2;
     display: flex;
-    gap: 22px;
-    padding: 26px 24px;
-    align-items: flex-end;
-    min-height: 260px;
+    gap: 24px;
+    padding: 24px;
+    align-items: center;
 }
 .vols-portada {
     flex-shrink: 0;
-    width: 160px;
+    width: 150px;
     border-radius: var(--radius-md, 12px);
     overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--vols-line);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    background: linear-gradient(160deg, rgba(var(--neon-purple-rgb), 0.25), rgba(var(--accent-cyan-rgb), 0.15));
 }
 .vols-portada img {
     display: block;
     width: 100%;
     aspect-ratio: 2 / 3;
     object-fit: cover;
-    background: rgba(var(--ink-rgb, 255, 255, 255), 0.04);
 }
+/* Sin portada: un bloque de color, no el ícono de imagen rota. */
+.vols-portada.is-empty img { visibility: hidden; }
 .vols-hero-info {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 9px;
-    padding-bottom: 6px;
+    gap: 10px;
     min-width: 0;
 }
 .vols-tipo {
     font-family: var(--font-display, "Orbitron", sans-serif);
-    font-size: 0.8rem;
+    font-size: 0.74rem;
     letter-spacing: 0.06em;
     color: var(--text-muted, rgba(255, 255, 255, 0.72));
     text-transform: uppercase;
@@ -98,22 +111,20 @@
     margin: 0;
     font-family: var(--font-display, "Orbitron", sans-serif);
     font-weight: 800;
-    font-size: clamp(1.5rem, 3vw, 2.1rem);
-    line-height: 1.08;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    line-height: 1.1;
     color: var(--text-main, #fff);
-    text-shadow: 0 0 20px rgba(var(--accent-cyan-rgb), 0.18);
+    overflow-wrap: anywhere;
 }
 .vols-badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 14px;
+    padding: 4px 12px;
     border-radius: var(--radius-pill, 999px);
     background: var(--nav-accent-soft, rgba(var(--accent-cyan-rgb), 0.18));
-    font-family: var(--font-display, "Orbitron", sans-serif);
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    font-size: 0.8rem;
+    font-weight: 600;
     color: var(--text-main, #fff);
     width: fit-content;
 }
@@ -121,225 +132,553 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--accent-cyan, var(--accent-cyan));
-    box-shadow: 0 0 8px var(--accent-cyan, var(--accent-cyan));
+    background: var(--accent-cyan);
 }
 .vols-datos {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
-    margin-top: 8px;
-    max-width: 420px;
+    max-width: 440px;
 }
 .vols-dato {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    padding: 10px 8px;
+    gap: 2px;
+    padding: 9px 12px;
     border-radius: var(--radius-sm, 10px);
-    background: rgba(var(--ink-rgb, 255, 255, 255), 0.04);
-    border: 1px solid rgba(var(--ink-rgb, 255, 255, 255), 0.07);
+    background: var(--vols-surface);
+    border: 1px solid var(--vols-line);
 }
 .vols-dl {
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--text-faint, rgba(255, 255, 255, 0.35));
+    color: var(--text-faint, rgba(255, 255, 255, 0.5));
 }
+/* Rajdhani y no Orbitron: Orbitron dibuja el 0 como una caja tachada. */
 .vols-dv {
-    font-family: var(--font-display, "Orbitron", sans-serif);
-    font-size: 1.05rem;
+    font-family: "Rajdhani", var(--font-body, sans-serif);
+    font-size: 1.2rem;
     font-weight: 700;
-    color: var(--accent-cyan, var(--accent-cyan));
+    color: var(--text-main, #fff);
     font-variant-numeric: tabular-nums;
 }
-.vols-detail-link {
-    display: inline-block;
-    margin-top: 8px;
-    font-family: var(--font-display, "Orbitron", sans-serif);
-    font-size: 0.76rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    text-decoration: none;
-    padding: 9px 16px;
-    border-radius: var(--radius-md, 12px);
-    color: var(--text-main);
-    background: rgba(var(--neon-purple-rgb), 0.2);
-    border: 1px solid rgba(var(--neon-purple-rgb), 0.5);
-    width: fit-content;
-    transition: background 0.15s, box-shadow 0.15s;
+
+/* Barra de progreso */
+.vols-bar { max-width: 440px; }
+.vols-bar[hidden] { display: none; }
+.vols-bar-track {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(var(--ink-rgb, 255, 255, 255), 0.1);
+    overflow: hidden;
 }
-.vols-detail-link:hover {
-    background: rgba(var(--neon-purple-rgb), 0.36);
-    box-shadow: 0 0 16px rgba(var(--neon-purple-rgb), 0.4);
+.vols-bar-fill {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--vols-ok), var(--accent-cyan));
+    transition: width 0.4s ease;
 }
 
-/* ── Encabezado de la lista ── */
+/* Acciones del hero */
+.vols-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+}
+.vols-next,
+.vols-detail-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: var(--radius-md, 12px);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+.vols-next {
+    border: 1px solid transparent;
+    background: var(--neon-purple);
+    color: #fff;
+}
+.vols-next:hover { box-shadow: 0 0 16px rgba(var(--neon-purple-rgb), 0.45); }
+.vols-next[hidden],
+.vols-completo[hidden] { display: none; }
+.vols-detail-link {
+    color: var(--text-main);
+    background: transparent;
+    border: 1px solid rgba(var(--neon-purple-rgb), 0.45);
+}
+.vols-detail-link:hover { background: rgba(var(--neon-purple-rgb), 0.12); }
+.vols-completo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: var(--radius-md, 12px);
+    background: rgba(var(--vols-ok-rgb), 0.14);
+    border: 1px solid rgba(var(--vols-ok-rgb), 0.45);
+    color: var(--vols-ok-text);
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+/* ── Encabezado y barra de herramientas de la lista ── */
 .vols-list-head {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 8px 12px;
-    margin-bottom: 16px;
+    gap: 6px 12px;
+    margin-bottom: 12px;
 }
 .vols-list-head h2 {
     margin: 0;
     font-family: var(--font-display, "Orbitron", sans-serif);
-    font-size: 1.05rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 1.1rem;
+    letter-spacing: 0.04em;
     color: var(--text-main, #fff);
-    white-space: nowrap;
 }
 .vols-contador {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 5px 14px;
-    border-radius: var(--radius-pill, 999px);
-    background: rgba(var(--accent-cyan-rgb), 0.08);
-    border: 1px solid rgba(var(--accent-cyan-rgb), 0.18);
-    font-family: var(--font-display, "Orbitron", sans-serif);
-    font-size: 0.76rem;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
 }
 .vols-dot-ok {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #22c55e;
-    box-shadow: 0 0 6px rgba(34, 197, 94, 0.6);
+    background: var(--vols-ok);
 }
 
-/* ── Lista: una fila por volumen ── */
-.vols-list {
+.vols-toolbar {
     display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-.vols-row {
-    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 16px;
-    width: 100%;
-    min-height: 92px;
-    padding: 14px 18px;
-    border-radius: var(--radius-md, 12px);
-    background: rgba(0, 0, 0, 0.35);
-    border: 2px solid rgba(var(--accent-cyan-rgb), 0.28);
-    transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
 }
-.vols-row--cover { min-height: 108px; }
-.vols-row:hover {
-    transform: translateX(2px);
-    border-color: rgba(var(--accent-cyan-rgb), 0.6);
-    box-shadow: 0 0 16px rgba(var(--accent-cyan-rgb), 0.2);
+.vols-toolbar[hidden],
+.vols-jump[hidden],
+.vols-hint[hidden],
+.vols-more[hidden] { display: none; }
+.vols-filtros {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--radius-pill, 999px);
+    background: var(--vols-surface);
+    border: 1px solid var(--vols-line);
 }
-.vols-row.vista {
-    background: rgba(34, 197, 94, 0.12);
-    border-color: rgba(34, 197, 94, 0.5);
+.vols-filtro {
+    min-height: 36px;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: var(--radius-pill, 999px);
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
 }
-.vols-row.vista:hover {
-    border-color: rgba(34, 197, 94, 0.7);
-    box-shadow: 0 0 16px rgba(34, 197, 94, 0.28);
+.vols-filtro span { opacity: 0.7; font-variant-numeric: tabular-nums; }
+.vols-filtro:hover { color: var(--text-main); }
+.vols-filtro[aria-pressed="true"] {
+    background: rgba(var(--neon-purple-rgb), 0.16);
+    color: var(--text-main);
+    box-shadow: inset 0 0 0 1px rgba(var(--neon-purple-rgb), 0.4);
 }
-.vols-row-num {
-    flex: none;
-    width: 62px;
-    height: 62px;
+.vols-jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+.vols-jump input {
+    width: 76px;
+    min-height: 36px;
+    padding: 4px 10px;
     border-radius: var(--radius-sm, 10px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-display, "Orbitron", sans-serif);
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--text-main, #fff);
-    background: rgba(var(--accent-cyan-rgb), 0.1);
-    border: 1px solid rgba(var(--accent-cyan-rgb), 0.25);
+    border: 1px solid var(--vols-line);
+    background: var(--vols-surface-strong);
+    color: var(--text-main);
+    font: inherit;
     font-variant-numeric: tabular-nums;
 }
-.vols-row.vista .vols-row-num {
-    background: rgba(34, 197, 94, 0.16);
-    border-color: rgba(34, 197, 94, 0.4);
-    color: #86efac;
-}
-.vols-row-cover {
-    flex: none;
-    width: 62px;
-    height: 88px;
-    object-fit: cover;
+.vols-jump input[aria-invalid="true"] { border-color: #ef4444; }
+.vols-jump button {
+    min-height: 36px;
+    padding: 4px 14px;
     border-radius: var(--radius-sm, 10px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(var(--ink-rgb, 255, 255, 255), 0.04);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-}
-.vols-row.vista .vols-row-cover { border-color: rgba(34, 197, 94, 0.5); }
-.vols-row-body {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-.vols-row-name {
-    font-family: var(--font-display, "Orbitron", sans-serif);
-    font-size: 1.08rem;
+    border: 1px solid rgba(var(--neon-purple-rgb), 0.45);
+    background: transparent;
+    color: var(--text-main);
+    font: inherit;
     font-weight: 700;
-    letter-spacing: 0.02em;
-    color: var(--text-main, #fff);
+    cursor: pointer;
+}
+.vols-jump button:hover { background: rgba(var(--neon-purple-rgb), 0.12); }
+.vols-hint {
+    margin: 0 0 14px;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+}
+.vols-hint a { color: var(--accent-cyan); font-weight: 600; }
+
+/* ── Lista ── */
+.vols-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.vols-cell { display: block; min-width: 0; }
+/* Cada ítem es un botón que abre su panel. */
+.vols-item {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.vols-item:focus-visible,
+.vols-item.is-flash {
+    box-shadow: 0 0 0 3px rgba(var(--neon-purple-rgb), 0.6);
+}
+.vols-item-name {
+    font-weight: 700;
+    color: var(--text-main);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
-.vols-row-meta {
-    font-size: 0.84rem;
-    letter-spacing: 0.02em;
-    color: var(--text-muted, rgba(255, 255, 255, 0.72));
+.vols-item-meta {
+    font-size: 0.8rem;
+    color: var(--text-muted);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
-.vols-row.vista .vols-row-name { color: var(--text-muted, rgba(255, 255, 255, 0.72)); }
-.vols-row-status {
-    flex: none;
-    font-family: var(--font-display, "Orbitron", sans-serif);
+.vols-item-meta:empty { display: none; }
+.vols-item-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill, 999px);
     font-size: 0.74rem;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-faint, rgba(255, 255, 255, 0.35));
+    letter-spacing: 0.02em;
 }
-.vols-row.vista .vols-row-status { color: #86efac; }
-.vols-row-chk {
-    flex: none;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    border: 2px solid var(--text-faint, rgba(255, 255, 255, 0.35));
+.vols-item-state.is-done {
+    color: var(--vols-ok-text);
+    background: rgba(var(--vols-ok-rgb), 0.14);
 }
-.vols-row.vista .vols-row-chk {
-    border-color: #22c55e;
-    background: radial-gradient(circle, #22c55e 42%, transparent 44%);
-    box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
-}
-.vols-empty {
-    margin: 8px 0 0;
-    color: var(--text-muted, rgba(255, 255, 255, 0.72));
-    font-size: 0.92rem;
+.vols-item-state.is-next {
+    color: var(--text-main);
+    background: rgba(var(--neon-purple-rgb), 0.16);
 }
 
-@media (max-width: 560px) {
-    .vols-hero-in { flex-direction: column; align-items: stretch; }
-    .vols-portada { width: 120px; }
-    .vols-datos { max-width: none; }
-    .vols-row { gap: 12px; padding: 12px 14px; }
-    .vols-row-status { display: none; }
+/* Volúmenes: grilla de tapas */
+.vols-list--grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 18px 14px;
+}
+.vols-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-radius: var(--radius-md, 12px);
+    width: calc(100% + 12px);
+    padding: 6px;
+    margin: -6px;
+    transition: transform 0.18s;
+}
+.vols-tile-cover {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    border-radius: var(--radius-sm, 10px);
+    overflow: hidden;
+    background: linear-gradient(160deg, rgba(var(--neon-purple-rgb), 0.22), rgba(var(--accent-cyan-rgb), 0.12));
+    border: 1px solid var(--vols-line);
+    box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.5);
+}
+.vols-tile-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.vols-tile-num {
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    min-width: 28px;
+    padding: 2px 7px;
+    border-radius: 8px;
+    background: rgba(10, 8, 20, 0.78);
+    color: #fff;
+    font-family: "Rajdhani", var(--font-body, sans-serif);
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.vols-tile-body {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+.vols-tile-body .vols-item-name { font-size: 0.92rem; }
+.vols-tile.is-done .vols-tile-cover {
+    border-color: rgba(var(--vols-ok-rgb), 0.7);
+    box-shadow: 0 0 0 2px rgba(var(--vols-ok-rgb), 0.35);
+}
+.vols-tile.is-done .vols-tile-num { background: var(--vols-ok); color: #052e16; }
+.vols-tile.is-next .vols-tile-cover {
+    border-color: rgba(var(--neon-purple-rgb), 0.8);
+    box-shadow: 0 0 0 2px rgba(var(--neon-purple-rgb), 0.45), 0 0 18px rgba(var(--neon-purple-rgb), 0.35);
+}
+@media (hover: hover) {
+    .vols-tile:hover { transform: translateY(-3px); }
+}
+
+/* Capítulos y episodios: lista compacta */
+.vols-list--lines {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-md, 12px);
+    border: 1px solid var(--vols-line);
+    background: var(--vols-surface);
+    overflow: hidden;
+}
+.vols-line {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 56px;
+    padding: 8px 16px;
+    border-top: 1px solid var(--vols-line);
+}
+.vols-cell:first-child .vols-line { border-top: 0; }
+@media (hover: hover) {
+    .vols-line:hover { background: rgba(var(--neon-purple-rgb), 0.06); }
+}
+.vols-line-num {
+    flex: none;
+    min-width: 42px;
+    font-family: "Rajdhani", var(--font-body, sans-serif);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+.vols-line-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.vols-line.is-done { background: rgba(var(--vols-ok-rgb), 0.07); }
+.vols-line.is-done .vols-line-num { color: var(--vols-ok-text); }
+.vols-line.is-next {
+    background: rgba(var(--neon-purple-rgb), 0.08);
+    box-shadow: inset 3px 0 0 var(--neon-purple);
+}
+.vols-line .vols-item-state { flex: none; }
+
+.vols-empty {
+    margin: 12px 0 0;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+}
+.vols-empty[hidden] { display: none; }
+.vols-more {
+    display: block;
+    margin: 18px auto 0;
+    min-height: 42px;
+    padding: 8px 20px;
+    border-radius: var(--radius-pill, 999px);
+    border: 1px solid rgba(var(--neon-purple-rgb), 0.45);
+    background: var(--vols-surface);
+    color: var(--text-main);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+.vols-more:hover { background: rgba(var(--neon-purple-rgb), 0.12); }
+
+@media (max-width: 600px) {
+    .vols-hero-in { flex-direction: column; align-items: stretch; gap: 16px; padding: 18px; }
+    .vols-portada { width: 110px; }
+    .vols-datos,
+    .vols-bar { max-width: none; }
+    .vols-acciones > * { flex: 1 1 auto; justify-content: center; }
+    .vols-list--grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 14px 10px; }
+    .vols-toolbar { flex-direction: column; align-items: stretch; }
+    .vols-filtros { justify-content: space-between; }
+    .vols-filtro { flex: 1; padding: 6px 8px; }
+    .vols-jump input { flex: 1; width: auto; }
+    .vols-line { padding: 8px 12px; gap: 10px; }
+    .vols-line-num { min-width: 34px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .vols-row { transition: none; }
+    .vols-tile,
+    .vols-bar-fill { transition: none; }
+    .vols-tile:hover { transform: none; }
+}
+
+/* ── Panel de un ítem (<dialog>) ── */
+.vols-dialog {
+    width: min(440px, calc(100vw - 24px));
+    max-height: calc(100vh - 48px);
+    padding: 0;
+    border: 1px solid rgba(var(--neon-purple-rgb), 0.35);
+    border-radius: var(--radius-lg, 16px);
+    background: rgb(var(--surface-card-rgb, 20, 16, 32));
+    color: var(--text-main);
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.6);
+    overflow: auto;
+}
+.vols-dialog:not([open]) { display: none; }
+.vols-dialog::backdrop {
+    background: rgba(5, 3, 12, 0.6);
+    backdrop-filter: blur(2px);
+}
+.vols-dlg-inner { padding: 18px 18px 16px; }
+.vols-dlg-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.vols-dlg-titles {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.vols-dlg-title {
+    margin: 0;
+    font-family: var(--font-display, "Orbitron", sans-serif);
+    font-size: 1.05rem;
+    letter-spacing: 0.03em;
+    color: var(--text-main);
+}
+.vols-dlg-titles .vols-item-state:not(.is-done) {
+    color: var(--text-muted);
+    background: rgba(var(--ink-rgb, 255, 255, 255), 0.07);
+}
+.vols-dlg-sub {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+.vols-dlg-close {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    margin: -6px -6px 0 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.vols-dlg-close:hover { background: rgba(var(--ink-rgb, 255, 255, 255), 0.08); color: var(--text-main); }
+.vols-dlg-main {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+}
+.vols-dlg-cover {
+    flex: none;
+    width: 84px;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-sm, 10px);
+    border: 1px solid var(--vols-line, rgba(255, 255, 255, 0.1));
+}
+.vols-dlg-text { min-width: 0; font-size: 0.92rem; color: var(--text-main); }
+.vols-dlg-text p { margin: 0 0 8px; }
+.vols-dlg-text a { color: var(--accent-cyan); font-weight: 600; }
+.vols-dlg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+.vols-dlg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill, 999px);
+    border: 1px solid rgba(var(--neon-purple-rgb), 0.45);
+    background: transparent;
+    color: var(--text-main);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+.vols-dlg-btn:hover { background: rgba(var(--neon-purple-rgb), 0.12); }
+.vols-dlg-btn.is-primary {
+    border-color: transparent;
+    background: var(--neon-purple);
+    color: #fff;
+}
+.vols-dlg-btn.is-primary:hover { filter: brightness(1.08); background: var(--neon-purple); }
+.vols-dlg-btn.is-link { border-color: transparent; color: var(--accent-cyan); padding-left: 0; padding-right: 8px; }
+.vols-dlg-btn.is-primary ~ .vols-dlg-btn.is-link { padding-left: 8px; }
+.vols-dlg-btn[disabled] { opacity: 0.55; cursor: progress; }
+.vols-dlg-status {
+    margin: 10px 0 0;
+    min-height: 1.2em;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+}
+.vols-dlg-status:empty { min-height: 0; margin: 0; }
+@media (max-width: 600px) {
+    .vols-dialog {
+        width: 100vw;
+        max-width: 100vw;
+        margin: auto 0 0;
+        border-radius: var(--radius-lg, 16px) var(--radius-lg, 16px) 0 0;
+        border-bottom: 0;
+    }
+    .vols-dlg-inner { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+    .vols-dlg-actions > .vols-dlg-btn:not(.is-link) { flex: 1 1 100%; }
 }
 
 /* Estado "No encontrado" (volumenes.html sin ?id=). */

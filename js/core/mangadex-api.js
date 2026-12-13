@@ -816,6 +816,39 @@
         }
     };
 
+    // Mapa { capítulo → número de volumen } (aggregate, cacheado). Lo usa la
+    // página de volúmenes para decir en qué tomo está cada capítulo y para
+    // pintar como leídos los capítulos de los tomos ya marcados. Best-effort:
+    // devuelve null si el título no resuelve o MangaDex no responde.
+    // Cuántos volúmenes y capítulos tiene la obra según MangaDex (aggregate).
+    // La usa volumenes.html cuando AniList no informa el total (obras en
+    // emisión): devuelve { volumes, chapters } o null si no resuelve.
+    window.resolveMangaDexAggregateCounts = async function (item) {
+        if (!item) return null;
+        var mdId = await resolveMangaDexId(item);
+        if (!mdId) return null;
+        try {
+            var counts = await fetchMangaDexAggregate(mdId);
+            return (counts && (counts.volumes > 0 || counts.chapters > 0)) ? counts : null;
+        } catch (err) {
+            console.warn('resolveMangaDexAggregateCounts error:', err);
+            return null;
+        }
+    };
+
+    window.resolveMangaDexChapterVolumeMap = async function (item) {
+        if (!item) return null;
+        var mdId = await resolveMangaDexId(item);
+        if (!mdId) return null;
+        try {
+            var map = await getChapterVolumeMapCached(mdId);
+            return mapHasEntries(map) ? map : null;
+        } catch (err) {
+            console.warn('resolveMangaDexChapterVolumeMap error:', err);
+            return null;
+        }
+    };
+
     // Pinta sobre las <img data-chap> la portada del volumen que contiene cada
     // capítulo. Mismo contrato best-effort que applyMangaDexVolumeCovers.
     window.applyMangaDexChapterCovers = async function (opts) {
@@ -847,6 +880,9 @@
     function mdThumbUrl(url) {
         return /\.(jpe?g|png|webp)$/i.test(url) ? url + '.256.jpg' : url;
     }
+    // La página de volúmenes también usa la miniatura (antes bajaba la tapa
+    // original de cada tomo, 1-3 MB cada una).
+    window.mangaDexThumbUrl = mdThumbUrl;
 
     // Pinta las tapas de a una, en orden de volumen y con pocas descargas a la
     // vez: cada cuadro cambia apenas su imagen terminó de bajar (sin quedar en

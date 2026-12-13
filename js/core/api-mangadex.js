@@ -86,16 +86,26 @@
         return i < 0 ? { route: path, query: '' } : { route: path.slice(0, i), query: path.slice(i + 1) };
     }
 
-    var MD_ROUTES = [
-        isGitHubPages
-            ? function (path) {
-                var p = mdSplitPath(path);
-                return NETLIFY_ORIGIN + '/.netlify/functions/mdapi-cors?path=' + encodeURIComponent(p.route) + (p.query ? '&' + p.query : '');
-            }
-            : function (path) { return '/mdapi' + path; },
+    // Desde diciembre de 2026 MangaDex responde a /mdapi/* con su página de
+    // verificación anti-bots: la reescritura reenvía el User-Agent del
+    // navegador desde la IP de Netlify y MangaDex la toma como un bot. La
+    // función mdapi-cors pide desde el servidor con un User-Agent propio
+    // ("Mirudoku/1.0") y sí recibe los datos, así que en el sitio va primero.
+    // En el servidor local o en Vercel la función no existe (404) y se pasa a
+    // la siguiente ruta.
+    function mdFunctionRoute(origin) {
+        return function (path) {
+            var p = mdSplitPath(path);
+            return origin + '/.netlify/functions/mdapi-cors?path=' + encodeURIComponent(p.route) + (p.query ? '&' + p.query : '');
+        };
+    }
+    var MD_ROUTES = isGitHubPages
+        ? [mdFunctionRoute(NETLIFY_ORIGIN)]
+        : (isLocalHost ? [] : [mdFunctionRoute('')]).concat([function (path) { return '/mdapi' + path; }]);
+    MD_ROUTES.push(
         function (path) { return MD_API + path; },
         function (path) { return 'https://corsproxy.io/?url=' + encodeURIComponent(MD_API + path); }
-    ];
+    );
     var _mdRoute = 0;
 
     // Portadas: uploads.mangadex.org no sirve sus imágenes a otros sitios (en
