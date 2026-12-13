@@ -670,6 +670,65 @@ $('logoutBtn').addEventListener('click', async () => {
     }
 });
 
+/* ── Eliminar cuenta ──
+   Llama a delete_my_account (migración 019), que borra la cuenta y, en
+   cascada, todo lo que cuelga de ella. Las fotos subidas al bucket avatars
+   se borran antes con la API de Storage: desde SQL Storage no lo permite.
+   Pide escribir BORRAR para que no se dispare con un clic suelto. */
+(function wireDeleteAccount() {
+    const box = $('cfgDelete');
+    const btn = $('deleteAccountBtn');
+    if (!box || !btn) return;
+
+    async function cliente() {
+        try {
+            const sb = typeof window.waitForSupabase === 'function' ? await window.waitForSupabase() : window.AppSupabase;
+            return sb && sb.client && sb.isSignedIn && sb.isSignedIn() ? sb : null;
+        } catch (e) { return null; }
+    }
+
+    function mostrar() { cliente().then((sb) => { box.hidden = !sb; }); }
+    mostrar();
+    window.addEventListener('supabase-auth-changed', mostrar);
+
+    btn.addEventListener('click', async () => {
+        const sb = await cliente();
+        const user = sb && await sb.getCurrentUser();
+        if (!sb || !user) { toast('Iniciá sesión primero', true); return; }
+
+        const texto = prompt('Esto borra tu cuenta, tus listas, tu progreso, tus comentarios y tu foto de perfil. No se puede deshacer.\n\nPara confirmar, escribí BORRAR:');
+        if (texto === null) return;
+        if (texto.trim().toUpperCase() !== 'BORRAR') {
+            toast('No se borró nada: el texto no coincide', true);
+            return;
+        }
+
+        btn.disabled = true;
+        try {
+            try {
+                const bucket = sb.client.storage.from('avatars');
+                const { data: files } = await bucket.list(user.id, { limit: 100 });
+                const paths = (files || []).map((f) => user.id + '/' + f.name);
+                if (paths.length) await bucket.remove(paths);
+            } catch (e) {
+                console.warn('[cuenta] No se pudieron borrar las fotos subidas:', e);
+            }
+
+            const { error } = await sb.client.rpc('delete_my_account');
+            if (error) throw error;
+
+            // La cuenta ya no existe: cerrar solo la sesión local (pedirle al
+            // servidor que cierre la de un usuario borrado da error).
+            try { await sb.client.auth.signOut({ scope: 'local' }); } catch (_) { /* sin sesión */ }
+            toast('✅ Tu cuenta se borró');
+            setTimeout(() => window.location.href = 'index.html', AnimeDestiny.Constants.PROFILE_REDIRECT_DELAY_MS || 1000);
+        } catch (e) {
+            btn.disabled = false;
+            toast('No se pudo borrar la cuenta: ' + (e && e.message ? e.message : e), true);
+        }
+    });
+})();
+
 /* ── Init ── */
 applyCustomColors();
 applyBgToPage();

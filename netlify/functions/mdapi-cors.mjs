@@ -25,6 +25,25 @@ const PATH_RE = /^\/(manga|cover|statistics)(\/[A-Za-z0-9-]+)*\/?$/;
 
 const UA = 'Mirudoku/1.0 (+https://mirudoku.netlify.app)';
 
+// Quién puede usar el proxy desde un navegador: el propio sitio (mismo
+// origen, incluidas las vistas previas de Netlify) y las copias de
+// ALLOWED_ORIGINS. Una página de otro dominio que lo use (por ejemplo para
+// mostrar portadas en su propio sitio) gasta pedidos y ancho de banda de
+// Mirudoku, así que se corta con 403. Los navegadores mandan Sec-Fetch-Site;
+// un pedido sin navegador (curl, un bot) no lo trae y sigue pasando: eso solo
+// se frena con un límite por IP de Netlify.
+function originOf(value) {
+    try { return value ? new URL(value).origin : ''; } catch (e) { return ''; }
+}
+
+function isForeignSite(req) {
+    if ((req.headers.get('sec-fetch-site') || '') !== 'cross-site') return false;
+    const self = new URL(req.url).origin;
+    const from = originOf(req.headers.get('origin')) || originOf(req.headers.get('referer'));
+    if (!from) return false; // sin dato para decidir: se deja pasar
+    return from !== self && !ALLOWED_ORIGINS.has(from);
+}
+
 function corsHeaders(origin) {
     return ALLOWED_ORIGINS.has(origin)
         ? { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin' }
@@ -40,6 +59,7 @@ export default async (req) => {
         });
     }
     if (req.method !== 'GET') return new Response('Method not allowed', { status: 405, headers: corsHeaders(origin) });
+    if (isForeignSite(req)) return new Response('Origen no permitido', { status: 403, headers: { 'Cache-Control': 'no-store' } });
 
     const params = new URL(req.url).searchParams;
 
