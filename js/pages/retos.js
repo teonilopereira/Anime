@@ -470,7 +470,7 @@
             (pending.length ? 'Te quedan ' + pending.length + ' de ' + days.length + '.' : '¡Jugaste todos!') + '</p>';
         if (pending.length) {
             html += '<div class="quiz-actions"><button type="button" class="reto-btn" id="archRandom">' +
-                '<i data-lucide="shuffle"></i> Uno al azar sin jugar</button></div>';
+                'Uno al azar sin jugar</button></div>';
         }
         html += '<ul class="quiz-archive-list">' + days.slice(0, arch.shown).map(function (d) {
             var st = h[d];
