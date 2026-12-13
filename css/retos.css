@@ -268,6 +268,54 @@
 
 .quiz-next { margin: 0; color: var(--text-muted); font-size: 0.9rem; }
 
+/* ── Archivo de retos ─────────────────────────────────────────── */
+.quiz-archive { display: grid; gap: 14px; }
+
+.quiz-archive-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 8px;
+}
+
+.quiz-archive-day {
+    position: relative;
+    width: 100%;
+    display: grid;
+    gap: 2px;
+    padding: 10px 8px;
+    border-radius: var(--radius-sm, 10px);
+    border: 1px solid rgba(var(--ink-rgb), 0.16);
+    background: rgba(var(--ink-rgb), 0.04);
+    color: var(--text-main);
+    font-family: var(--font-body);
+    text-align: center;
+    cursor: pointer;
+}
+
+.quiz-archive-day:hover { border-color: var(--neon-purple); }
+.quiz-archive-day:focus-visible { outline: 2px solid var(--neon-purple); outline-offset: 2px; }
+.quiz-archive-day strong { font-family: var(--font-display); font-size: 1rem; }
+.quiz-archive-day span { font-size: 0.8rem; color: var(--text-muted); }
+
+.quiz-archive-day i {
+    position: absolute;
+    top: 4px;
+    right: 7px;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.quiz-archive-day.is-won { border-color: rgba(22, 163, 74, 0.55); }
+.quiz-archive-day.is-won i { color: #16a34a; }
+.quiz-archive-day.is-lost i,
+.quiz-archive-day.is-playing i { color: var(--text-muted); }
+
+.quiz-archive-more { justify-self: center; }
+
 /* ── Misiones ─────────────────────────────────────────────────── */
 .mission-group {
     margin: 4px 0 10px;

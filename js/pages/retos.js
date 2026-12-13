@@ -11,6 +11,16 @@
  * por "rendezvous hashing": gana el id con el hash más alto de fecha+id. Si un
  * anime entra o sale del top, el elegido solo cambia si era justo ese.
  *
+ * Hasta el 14-12-2026 eso era todo, y con 150 opciones un anime volvía a salir
+ * a las pocas semanas (a veces dos días seguidos). Desde NO_REPEAT_FROM, el
+ * ganador se busca entre los que no salieron en los últimos NO_REPEAT_DAYS
+ * días (answerFor). Los días anteriores se siguen calculando como antes, así
+ * el archivo muestra el mismo anime que se jugó ese día.
+ *
+ * Archivo: los retos de días anteriores se pueden jugar sin EXP, sin misiones
+ * y sin tocar la racha. Los resultados (del día y del archivo) se guardan en
+ * ad:quiz:hist para marcar en la lista cuáles ya jugaste.
+ *
  * El reto se puede jugar sin sesión; la EXP y las misiones necesitan sesión.
  */
 (function () {
@@ -26,6 +36,17 @@
     var K_QUIZ = 'ad:quiz:day:';
     var K_STATS = 'ad:quiz:stats';
     var K_FREE = 'ad:quiz:free';
+    var K_HIST = 'ad:quiz:hist';
+    // Días guardados en el historial (alcanza para más de un año de retos).
+    var HIST_MAX = 400;
+    // Primer día sin repetidos. Tiene que ser posterior al día en que se
+    // publica el cambio: el reto de un día ya empezado no puede cambiar.
+    var NO_REPEAT_FROM = '2026-12-15';
+    // Un anime no vuelve a salir hasta pasados estos días (con 150 en el pozo,
+    // el día 120 todavía quedan 30 para elegir).
+    var NO_REPEAT_DAYS = 120;
+    // Tanda de días que muestra el archivo antes de "Mostrar más".
+    var ARCH_CHUNK = 30;
     // Modo libre: rangos del pozo (ordenado por popularidad) para cada nivel.
     var LEVELS = {
         facil: { label: 'Fácil', from: 0, to: 50 },
@@ -76,13 +97,92 @@
         return h > 0 ? h + ' h ' + (mins % 60) + ' min' : mins + ' min';
     }
 
-    function pickAnswer(pool, day) {
+    function dateOf(day) {
+        var p = day.split('-').map(Number);
+        return new Date(p[0], p[1] - 1, p[2]);
+    }
+
+    function addDays(day, n) {
+        var d = dateOf(day);
+        d.setDate(d.getDate() + n);
+        return M.dayStr(d);
+    }
+
+    function daysBetween(from, to) { return Math.round((dateOf(to) - dateOf(from)) / 86400000); }
+
+    // Rendezvous: gana el id con el hash más alto de fecha+id, salteando los
+    // que están en skip.
+    function pickAnswer(pool, day, skip) {
         var best = null, bestH = -1;
         pool.forEach(function (m) {
+            if (skip && skip[m.id]) return;
             var h = M.hash(day + ':' + m.id);
             if (h > bestH) { bestH = h; best = m; }
         });
         return best;
+    }
+
+    // Respuestas ya calculadas para este pozo: legacy por día (antes de
+    // NO_REPEAT_FROM) y seq en orden desde NO_REPEAT_FROM. Cada día nuevo
+    // necesita los anteriores, así que se guardan para no recalcular.
+    var memo = { pool: null, legacy: {}, seq: [] };
+
+    function memoFor(pool) {
+        if (memo.pool !== pool) memo = { pool: pool, legacy: {}, seq: [] };
+        return memo;
+    }
+
+    function legacyAnswer(pool, day) {
+        var mm = memoFor(pool);
+        if (!(day in mm.legacy)) mm.legacy[day] = pickAnswer(pool, day);
+        return mm.legacy[day];
+    }
+
+    /** El anime del día `day` (YYYY-MM-DD) para todos los que tienen este pozo. */
+    function answerFor(pool, day) {
+        if (!pool || !pool.length) return null;
+        if (day < NO_REPEAT_FROM) return legacyAnswer(pool, day);
+        var mm = memoFor(pool);
+        var launch = M.dayStr(LAUNCH);
+        var win = Math.max(0, Math.min(NO_REPEAT_DAYS, pool.length - 1));
+        var n = daysBetween(NO_REPEAT_FROM, day);
+        while (mm.seq.length <= n) {
+            var i = mm.seq.length;
+            var used = {};
+            for (var k = 1; k <= win; k++) {
+                var prev;
+                if (i - k >= 0) prev = mm.seq[i - k];
+                else {
+                    var d = addDays(NO_REPEAT_FROM, i - k);
+                    if (d < launch) break;
+                    prev = legacyAnswer(pool, d);
+                }
+                if (prev) used[prev.id] = 1;
+            }
+            var today = addDays(NO_REPEAT_FROM, i);
+            mm.seq.push(pickAnswer(pool, today, used) || legacyAnswer(pool, today));
+        }
+        return mm.seq[n];
+    }
+
+    function byId(id) {
+        if (id == null) return null;
+        for (var i = 0; i < quiz.pool.length; i++) if (quiz.pool[i].id === id) return quiz.pool[i];
+        return null;
+    }
+
+    // ── Historial: resultado de cada día jugado (del día o del archivo) ──
+    function readHist() {
+        var h = readJson(K_HIST);
+        return h && typeof h === 'object' && !Array.isArray(h) ? h : {};
+    }
+
+    function saveHist(day, state) {
+        var h = readHist();
+        h[day] = { guesses: state.guesses, status: state.status, answerId: state.answerId };
+        var keys = Object.keys(h).sort();
+        while (keys.length > HIST_MAX) delete h[keys.shift()];
+        lsSet(K_HIST, JSON.stringify(h));
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -93,8 +193,10 @@
     // state, y cur() devuelve el que se está mostrando.
     var quiz = { pool: [], answer: null, day: '', state: null, mode: 'daily' };
     var free = { level: 'normal', answer: null, state: null, combo: 0, seen: {} };
+    // Archivo: answer null = se muestra la lista de días; con answer, ese reto.
+    var arch = { day: '', answer: null, state: null, shown: ARCH_CHUNK };
 
-    function cur() { return quiz.mode === 'free' ? free : quiz; }
+    function cur() { return quiz.mode === 'free' ? free : quiz.mode === 'archive' ? arch : quiz; }
 
     function loadQuizState(day) {
         var s = readJson(K_QUIZ + day);
@@ -171,10 +273,17 @@
         var numEl = document.getElementById('quizNumber');
         if (!body) return;
         var isFree = quiz.mode === 'free';
+        var isArch = quiz.mode === 'archive';
+        if (isArch && !arch.answer) {
+            numEl.textContent = '';
+            triesEl.textContent = '';
+            renderArchive(body);
+            return;
+        }
         var a = cur().answer;
         var st = cur().state;
         var over = st.status !== 'playing';
-        numEl.textContent = isFree ? '' : '#' + quizNumber(quiz.day);
+        numEl.textContent = isFree ? '' : '#' + quizNumber(cur().day);
         triesEl.textContent = over
             ? (st.status === 'won' ? '¡Adivinado!' : 'Terminado')
             : 'Intento ' + (tries() + 1) + ' de ' + MAX_TRIES;
@@ -214,26 +323,33 @@
                 '<input type="text" id="quizGuess" autocomplete="off" placeholder="Escribí el nombre del anime…" aria-label="Tu respuesta" aria-controls="quizSuggest">' +
                 '<ul id="quizSuggest" class="quiz-suggest" role="listbox" hidden></ul>' +
                 '<button type="button" class="reto-btn reto-btn--ghost" id="quizSkip">Saltar y ver pista</button>' +
+                (isArch ? '<button type="button" class="reto-btn reto-btn--ghost" data-arch-back>Volver al archivo</button>' : '') +
             '</div>';
         } else {
-            html += isFree ? renderFreeEnd() : renderQuizEnd();
+            html += isFree ? renderFreeEnd() : isArch ? renderArchEnd() : renderQuizEnd();
         }
         html += '</div></div>';
         body.innerHTML = html;
 
         wireQuizModes();
+        if (isArch) wireArchBack();
         if (!over) wireQuizInput();
         else if (isFree) wireFreeEnd();
+        else if (isArch) wireArchEnd();
         else wireQuizEnd();
     }
 
-    // Selector Del día / Libre y, en libre, el nivel.
+    // Selector Del día / Libre / Archivo y, en libre, el nivel.
     function quizModes() {
-        var isFree = quiz.mode === 'free';
+        var mode = quiz.mode;
+        var isFree = mode === 'free';
+        function chip(id, label) {
+            return '<button type="button" class="reto-chip' + (mode === id ? ' is-active' : '') + '" data-qmode="' + id + '"' +
+                (mode === id ? ' aria-pressed="true"' : ' aria-pressed="false"') + '>' + label + '</button>';
+        }
         var html = '<div class="quiz-modes">' +
             '<div class="summary-months" role="group" aria-label="Modo">' +
-                '<button type="button" class="reto-chip' + (isFree ? '' : ' is-active') + '" data-qmode="daily">Del día</button>' +
-                '<button type="button" class="reto-chip' + (isFree ? ' is-active' : '') + '" data-qmode="free">Libre</button>' +
+                chip('daily', 'Del día') + chip('free', 'Libre') + chip('archive', 'Archivo') +
             '</div>';
         if (isFree) {
             html += '<div class="summary-months" role="group" aria-label="Nivel">' + Object.keys(LEVELS).map(function (k) {
@@ -248,6 +364,12 @@
         document.querySelectorAll('[data-qmode]').forEach(function (b) {
             b.addEventListener('click', function () {
                 var mode = b.getAttribute('data-qmode');
+                // Tocar "Archivo" estando en un reto del archivo vuelve a la lista.
+                if (mode === 'archive' && quiz.mode === 'archive' && arch.answer) {
+                    arch.answer = null;
+                    renderQuiz();
+                    return;
+                }
                 if (mode === quiz.mode) return;
                 quiz.mode = mode;
                 if (mode === 'free' && !free.answer) newFreeRound();
@@ -313,6 +435,119 @@
     function wireFreeEnd() {
         var btn = document.getElementById('freeNext');
         if (btn) btn.addEventListener('click', function () { newFreeRound(); renderQuiz(); });
+    }
+
+    // ── Archivo: retos de días anteriores ──
+    // Días desde el #1 hasta ayer, del más nuevo al más viejo.
+    function pastDays() {
+        var out = [];
+        var d = new Date(LAUNCH.getTime());
+        for (var s = M.dayStr(d); s < quiz.day; d.setDate(d.getDate() + 1), s = M.dayStr(d)) out.push(s);
+        return out.reverse();
+    }
+
+    function shortDate(day) {
+        var d = dateOf(day);
+        return d.getDate() + ' ' + MESES[d.getMonth()].slice(0, 3);
+    }
+
+    function unplayed(days, h) {
+        return days.filter(function (d) { return !h[d] || h[d].status === 'playing'; });
+    }
+
+    function renderArchive(body) {
+        var days = pastDays();
+        var h = readHist();
+        var pending = unplayed(days, h);
+        var html = quizModes() + '<div class="quiz-archive">';
+        if (!days.length) {
+            html += '<p class="quiz-intro">Todavía no hay retos anteriores. Volvé mañana.</p></div>';
+            body.innerHTML = html;
+            wireQuizModes();
+            return;
+        }
+        html += '<p class="quiz-intro">Jugá los retos que te perdiste. No dan EXP ni cuentan para la racha. ' +
+            (pending.length ? 'Te quedan ' + pending.length + ' de ' + days.length + '.' : '¡Jugaste todos!') + '</p>';
+        if (pending.length) {
+            html += '<div class="quiz-actions"><button type="button" class="reto-btn" id="archRandom">' +
+                '<i data-lucide="shuffle"></i> Uno al azar sin jugar</button></div>';
+        }
+        html += '<ul class="quiz-archive-list">' + days.slice(0, arch.shown).map(function (d) {
+            var st = h[d];
+            var status = st ? st.status : '';
+            var mark = status === 'won' ? '✓' : status === 'lost' ? '✗' : status === 'playing' ? '…' : '';
+            var label = { won: 'adivinado', lost: 'no adivinado', playing: 'empezado' }[status] || 'sin jugar';
+            return '<li><button type="button" class="quiz-archive-day' + (status ? ' is-' + status : '') + '" data-arch="' + esc(d) + '" ' +
+                'aria-label="Reto #' + quizNumber(d) + ', ' + esc(shortDate(d)) + ', ' + label + '">' +
+                '<strong>#' + quizNumber(d) + '</strong><span>' + esc(shortDate(d)) + '</span>' +
+                '<i aria-hidden="true">' + mark + '</i></button></li>';
+        }).join('') + '</ul>';
+        if (days.length > arch.shown) {
+            html += '<button type="button" class="reto-btn reto-btn--ghost quiz-archive-more" id="archMore">Mostrar más</button>';
+        }
+        body.innerHTML = html + '</div>';
+
+        wireQuizModes();
+        icons();
+        body.querySelectorAll('[data-arch]').forEach(function (b) {
+            b.addEventListener('click', function () { openArch(b.getAttribute('data-arch')); });
+        });
+        var rnd = document.getElementById('archRandom');
+        if (rnd) rnd.addEventListener('click', function () {
+            openArch(pending[Math.floor(Math.random() * pending.length)]);
+        });
+        var more = document.getElementById('archMore');
+        if (more) more.addEventListener('click', function () {
+            arch.shown += ARCH_CHUNK;
+            renderQuiz();
+            var next = body.querySelectorAll('[data-arch]')[arch.shown - ARCH_CHUNK];
+            if (next) next.focus();
+        });
+    }
+
+    function openArch(day) {
+        var saved = readHist()[day];
+        arch.day = day;
+        // Si ya lo jugaste, se respeta el anime con el que jugaste.
+        arch.answer = (saved && byId(saved.answerId)) || answerFor(quiz.pool, day);
+        arch.state = saved && Array.isArray(saved.guesses)
+            ? { guesses: saved.guesses, status: saved.status, answerId: saved.answerId }
+            : { guesses: [], status: 'playing' };
+        renderQuiz();
+        var card = document.getElementById('quiz');
+        if (card && card.scrollIntoView) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+
+    function nextUnplayed() {
+        var h = readHist();
+        return unplayed(pastDays(), h).filter(function (d) { return d !== arch.day; })[0] || '';
+    }
+
+    function renderArchEnd() {
+        var a = arch.answer;
+        var won = arch.state.status === 'won';
+        return '<div class="quiz-end">' +
+            '<p class="quiz-result ' + (won ? 'is-won' : 'is-lost') + '">' +
+                (won ? '¡Lo sacaste en ' + tries() + (tries() === 1 ? ' intento' : ' intentos') + '!' : 'Era este:') +
+            '</p>' +
+            '<a class="quiz-answer" href="detalle.html?cat=anime&amp;id=' + encodeURIComponent(a.id) + '">' + esc(a.title) + '</a>' +
+            '<div class="quiz-actions">' +
+                (nextUnplayed() ? '<button type="button" class="reto-btn" id="archNext">Siguiente sin jugar</button>' : '') +
+                '<button type="button" class="reto-btn reto-btn--ghost" data-arch-back>Volver al archivo</button>' +
+            '</div>' +
+            '<p class="quiz-next">Los retos del archivo no dan EXP. El del día sí.</p>' +
+        '</div>';
+    }
+
+    function wireArchBack() {
+        document.querySelectorAll('[data-arch-back]').forEach(function (b) {
+            b.addEventListener('click', function () { arch.answer = null; renderQuiz(); });
+        });
+    }
+
+    function wireArchEnd() {
+        var next = document.getElementById('archNext');
+        if (next) next.addEventListener('click', function () { openArch(nextUnplayed()); });
     }
 
     function renderQuizEnd() {
@@ -457,6 +692,9 @@
     function guess(m) {
         var st = cur().state;
         if (st.status !== 'playing') return;
+        // Se anota contra qué anime se jugó: si el pozo cambia más tarde, el
+        // reto empezado no cambia de respuesta.
+        if (!st.answerId) st.answerId = cur().answer.id;
         st.guesses.push(m ? { id: m.id, title: m.title } : { skip: true });
         var won = !!m && m.id === cur().answer.id;
         if (won) st.status = 'won';
@@ -474,11 +712,19 @@
             return;
         }
 
+        // Archivo: sin EXP, sin misiones y sin tocar las estadísticas del día.
+        if (quiz.mode === 'archive') {
+            saveHist(arch.day, st);
+            renderQuiz();
+            return;
+        }
+
         if (st.status !== 'playing') {
             // Se guarda el final ANTES de dar EXP: recargar no vuelve a premiar.
             var uid = userId();
             if (won && uid) st.xp = WIN_XP[st.guesses.length - 1];
             saveQuizState();
+            saveHist(quiz.day, st);
             recordStats(won, st.guesses.length);
             if (st.xp && typeof window.addUserPoints === 'function') window.addUserPoints(uid, st.xp);
             if (M) {
@@ -513,8 +759,10 @@
             return;
         }
         quiz.day = today();
-        quiz.answer = pickAnswer(quiz.pool, quiz.day);
         quiz.state = loadQuizState(quiz.day);
+        quiz.answer = byId(quiz.state.answerId) || answerFor(quiz.pool, quiz.day);
+        // Un reto de hoy terminado antes de existir el historial queda anotado.
+        if (quiz.state.status !== 'playing' && !readHist()[quiz.day]) saveHist(quiz.day, quiz.state);
         free.level = readFree().level;
         renderQuiz();
     }
@@ -1107,6 +1355,9 @@
             window.AppSupabaseReady.then(refreshSession).catch(function () { /* sin supabase */ });
         }
     }
+
+    // Para los tests: la elección del anime de cada día.
+    window.AppQuizDaily = { answerFor: answerFor, NO_REPEAT_FROM: NO_REPEAT_FROM, NO_REPEAT_DAYS: NO_REPEAT_DAYS };
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', start);
