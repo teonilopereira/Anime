@@ -48,6 +48,16 @@ jobs:
             echo "::error::Los artefactos generados no coinciden con las fuentes."
             echo "Corré 'npm run build' y commiteá el resultado."
             git --no-pager diff --stat
+            git diff --name-only > /tmp/changed.txt
+            tar czf /tmp/build-out.tgz -T /tmp/changed.txt
             exit 1
           fi
           echo "Bundles al día."
+
+      # TEMPORAL: sube los archivos generados para copiarlos al PR. Se quita antes de publicar.
+      - name: Subir artefactos generados (temporal)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-out
+          path: /tmp/build-out.tgz
