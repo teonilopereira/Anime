@@ -50,14 +50,7 @@ jobs:
             git --no-pager diff --stat
             git diff --name-only > /tmp/changed.txt
             tar czf /tmp/build-out.tgz -T /tmp/changed.txt
+            echo "BUILD-OUT-BEGIN"; base64 -w0 /tmp/build-out.tgz; echo; echo "BUILD-OUT-END"
             exit 1
           fi
           echo "Bundles al día."
-
-      # TEMPORAL: sube los archivos generados para copiarlos al PR. Se quita antes de publicar.
-      - name: Subir artefactos generados (temporal)
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-out
-          path: /tmp/build-out.tgz
