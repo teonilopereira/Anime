@@ -37,6 +37,8 @@
     var _misLikes = new Set();
     // Guard anti doble-click mientras el like está en vuelo hacia la base.
     var _likesEnVuelo = new Set();
+    // Comentarios que reporté en esta visita (para no ofrecer el botón dos veces).
+    var _reportados = new Set();
 
     // ─── Helpers ──────────────────────────────────────────────────
     function esc(str) {
@@ -358,6 +360,11 @@
         if (isSignedIn()) {
             html += '<button class="comment-action-btn" data-action="reply" data-comment-id="' + esc(comment.id) + '">Responder</button>';
         }
+        if (isSignedIn() && !isOwn) {
+            var reportado = _reportados.has(comment.id);
+            html += '<button class="comment-action-btn comment-action-report" data-action="report" data-comment-id="' + esc(comment.id) + '"' +
+                (reportado ? ' disabled' : '') + '>' + (reportado ? 'Reportado' : 'Reportar') + '</button>';
+        }
         if (isOwn) {
             html += '<button class="comment-action-btn" data-action="edit" data-comment-id="' + esc(comment.id) + '">Editar</button>' +
                     '<button class="comment-action-btn comment-action-delete" data-action="delete" data-comment-id="' + esc(comment.id) + '">Borrar</button>';
@@ -515,6 +522,10 @@
                     startEdit(commentId);
                 } else if (action === "delete") {
                     confirmDelete(commentId);
+                } else if (action === "report") {
+                    toggleReportForm(commentId);
+                } else if (action === "send-report") {
+                    handleReport(commentId, btn);
                 } else if (action === "submit") {
                     handleSubmit(btn);
                 } else if (action === "like") {
@@ -624,6 +635,59 @@
             formContainer.innerHTML = buildFormHtml(commentId, parentRef);
             var textarea = formContainer.querySelector(".comment-input");
             if (textarea) textarea.focus();
+        }
+    }
+
+    // ─── Reportar ─────────────────────────────────────────────────
+    // Usa el mismo hueco que el formulario de respuesta: un select con el
+    // motivo y dos botones. Tres reportes de personas distintas ocultan el
+    // comentario (lo hace la base, migración 021).
+    var MOTIVOS = [
+        ['spoiler', 'Spoiler sin marcar'],
+        ['ofensivo', 'Ofensivo o agresivo'],
+        ['spam', 'Spam o publicidad'],
+        ['otro', 'Otro motivo']
+    ];
+
+    function toggleReportForm(commentId) {
+        if (!_container) return;
+        var hueco = _container.querySelector('[data-reply-to="' + commentId + '"]');
+        if (!hueco) return;
+        if (hueco.querySelector('.comment-report-form')) { hueco.innerHTML = ""; return; }
+        var opciones = MOTIVOS.map(function (m) {
+            return '<option value="' + m[0] + '">' + m[1] + '</option>';
+        }).join('');
+        hueco.innerHTML = '<div class="comment-report-form">' +
+            '<label class="comment-report-label">¿Por qué lo reportás?' +
+            '<select class="comment-report-select">' + opciones + '</select></label>' +
+            '<div class="comment-form-actions">' +
+            '<button class="comment-action-btn" data-action="cancel-reply" data-comment-id="' + esc(commentId) + '">Cancelar</button>' +
+            '<button class="comment-submit-btn" data-action="send-report" data-comment-id="' + esc(commentId) + '">Enviar reporte</button>' +
+            '</div></div>';
+        var sel = hueco.querySelector('.comment-report-select');
+        if (sel) sel.focus();
+    }
+
+    async function handleReport(commentId, btn) {
+        if (!isSignedIn()) {
+            showToast("Iniciá sesión para reportar un comentario.", "info");
+            return;
+        }
+        var hueco = btn.closest('[data-reply-to]');
+        var sel = hueco && hueco.querySelector('.comment-report-select');
+        var motivo = sel ? sel.value : 'otro';
+        btn.disabled = true;
+        try {
+            await window.AppSupabase.reportComment(commentId, motivo);
+            _reportados.add(commentId);
+            if (hueco) hueco.innerHTML = "";
+            var boton = _container.querySelector('[data-action="report"][data-comment-id="' + commentId + '"]');
+            if (boton) { boton.disabled = true; boton.textContent = 'Reportado'; }
+            showToast("Gracias. Lo vamos a revisar.", "success");
+        } catch (err) {
+            console.error("Error reportando comentario:", err);
+            btn.disabled = false;
+            showToast(err.message || "No se pudo enviar el reporte.", "error");
         }
     }
 

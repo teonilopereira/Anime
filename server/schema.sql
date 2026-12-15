@@ -16,6 +16,10 @@
 --   OJO: 001 y 002 NO son re-ejecutables sobre una base al día (001 choca
 --   con el RETURNS de get_ranking_profiles; 002 hace ADD CONSTRAINT sin
 --   IF NOT EXISTS). 003-016 sí se pueden volver a correr.
+--   PENDIENTE: 017 a 021 todavía no están volcadas en este archivo. En un
+--   proyecto nuevo, correr este archivo y después 017, 018, 019, 020 y 021
+--   en ese orden (todas son idempotentes). 020 trae user_game_state y el
+--   límite de comentarios, que existían en la base pero no en el repo.
 -- ────────────────────────────────────────────────────────────────
 -- Este script reemplaza TODAS las versiones anteriores de SQL.
 -- Ejecutar en SQL Editor de Supabase (proyecto nuevo o existente).
