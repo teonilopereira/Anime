@@ -99,6 +99,7 @@ const JS_SOURCES = [
     'js/core/user-store.js',
     'js/core/storage.js',
     'js/core/streak.js',
+    'js/core/game-sync.js',
     'js/core/auth.js',
     'js/security/sanitizer.js',
     'js/security/validator.js',

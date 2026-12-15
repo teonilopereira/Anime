@@ -46,15 +46,15 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
 
-        <link rel="stylesheet" href="css/bundle.min.css?v=0205e341">
-    <link rel="stylesheet" href="css/inicio.css?v=0205e341">
+        <link rel="stylesheet" href="css/bundle.min.css?v=677ca3d2">
+    <link rel="stylesheet" href="css/inicio.css?v=677ca3d2">
 
     <link rel="preload" href="fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/rajdhani-500-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/fonts.css?v=0205e341">
+    <link rel="stylesheet" href="css/fonts.css?v=677ca3d2">
 
-    <script src="js/vendor/lucide.min.js?v=0205e341" defer></script>
-    <script src="js/core/theme.js?v=0205e341"></script>
+    <script src="js/vendor/lucide.min.js?v=677ca3d2" defer></script>
+    <script src="js/core/theme.js?v=677ca3d2"></script>
     <meta name="google-site-verification" content="x6Ye451jPznGAmYSkuq4o_Q50Bn_wR8mI1nRVHGq2F0">
     <script defer data-website-id="acc5c2ad-fe55-460d-99e5-5d214040799b" data-do-not-track="true" src="https://cloud.umami.is/script.js"></script>
 </head>
@@ -71,7 +71,17 @@
     </nav>
 
     <main id="main-content" class="home">
-    <h1 class="home-sr" data-i18n="index.h1">Mirudoku: anime, manga y novelas con tu progreso guardado</h1>
+    <!-- Presentación para quien entra por primera vez: qué es y qué hacer.
+         Con sesión, inicio.js le agrega .is-member y queda solo el h1 para
+         lectores de pantalla. -->
+    <header class="home-hero" id="homeHero">
+        <h1 class="home-hero-title" data-i18n="index.h1">Mirudoku: anime, manga y novelas con tu progreso guardado</h1>
+        <p class="home-hero-sub" data-i18n="index.hero.sub">Anotá por qué episodio vas, mirá cuándo sale el próximo y adiviná el anime del día.</p>
+        <div class="home-hero-actions">
+            <a class="home-hero-btn home-hero-btn--main" href="retos.html#anime" data-i18n="index.hero.reto">Jugar el reto del día</a>
+            <a class="home-hero-btn" href="anime.html" data-i18n="index.hero.explorar">Explorar el catálogo</a>
+        </div>
+    </header>
 
     <!-- Escenario "Seguí donde lo dejaste": solo con sesión y algo en curso
          (se rellena en js/pages/inicio.js). Sin datos queda oculto y la
@@ -132,13 +142,13 @@
 
     <div id="footer-container"></div>
 
-    <script src="js/core/config.js?v=0205e341"></script>
-    <script src="js/core/i18n.min.js?v=0205e341"></script>
-    <script src="js/core/namespace.js?v=0205e341"></script>
-    <script type="module" src="api/supabase-config.js?v=0205e341" async></script>
-    <script src="js/core-bundle.min.js?v=0205e341" defer></script>
-    <script src="js/pages/script.js?v=0205e341" defer></script>
-    <script src="js/pages/inicio.js?v=0205e341" defer></script>
+    <script src="js/core/config.js?v=677ca3d2"></script>
+    <script src="js/core/i18n.min.js?v=677ca3d2"></script>
+    <script src="js/core/namespace.js?v=677ca3d2"></script>
+    <script type="module" src="api/supabase-config.js?v=677ca3d2" async></script>
+    <script src="js/core-bundle.min.js?v=677ca3d2" defer></script>
+    <script src="js/pages/script.js?v=677ca3d2" defer></script>
+    <script src="js/pages/inicio.js?v=677ca3d2" defer></script>
 </body>
 </html>
 

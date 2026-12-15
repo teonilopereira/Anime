@@ -575,8 +575,8 @@ body.reduce-motion .destiny-navbar {
     }
 
     /* ── Dock flotante ──
-       Cápsula de vidrio separada de los bordes. Las pestañas son solo ícono;
-       la de la página actual se estira en una píldora violeta con su nombre. */
+       Cápsula de vidrio separada de los bordes. Cada pestaña lleva ícono y
+       nombre; la de la página actual se pinta como píldora violeta. */
     .mobile-bottom-nav {
         display: flex;
         position: fixed;
@@ -602,13 +602,13 @@ body.reduce-motion .destiny-navbar {
         position: relative;
         flex: 0 0 auto;
         display: flex;
-        flex-direction: row;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 0;
-        height: 46px;
-        min-width: 46px;
-        padding: 0 12px;
+        height: 50px;
+        min-width: 54px;
+        padding: 0 8px;
         border: 0;
         border-radius: 20px;
         background: none;
@@ -636,14 +636,18 @@ body.reduce-motion .destiny-navbar {
         height: 21px;
     }
 
-    /* El nombre solo se ve en la pestaña activa. */
+    /* El nombre se ve en todas las pestañas, chico y debajo del ícono: antes
+       solo aparecía en la activa y quien entraba por primera vez veía cuatro
+       íconos sin saber qué era cada uno. */
     .mobile-bottom-nav .bottom-tab > span:not(.bottom-tab-icon),
     .mobile-bottom-nav .bottom-tab-more > span:not(.bottom-tab-icon) {
-        max-width: 0;
         overflow: hidden;
-        opacity: 0;
+        max-width: 72px;
         white-space: nowrap;
-        transition: max-width 0.3s ease, opacity 0.3s ease, margin 0.3s ease;
+        text-overflow: ellipsis;
+        font-size: 0.68rem;
+        line-height: 1;
+        margin-top: 3px;
     }
 
     /* `active` en "Más" marca que la pagina actual vive detras de ese boton
@@ -651,7 +655,7 @@ body.reduce-motion .destiny-navbar {
        pestaña y no hay forma de saber donde uno esta parado. */
     .mobile-bottom-nav .bottom-tab.active,
     .mobile-bottom-nav .bottom-tab-more.active {
-        padding: 0 16px;
+        padding: 0 10px;
         color: #fff;
         background: linear-gradient(135deg, var(--neon-purple), #5b2cff);
         box-shadow: 0 0 18px rgba(var(--neon-purple-rgb), 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.18);
@@ -659,9 +663,7 @@ body.reduce-motion .destiny-navbar {
 
     .mobile-bottom-nav .bottom-tab.active > span:not(.bottom-tab-icon),
     .mobile-bottom-nav .bottom-tab-more.active > span:not(.bottom-tab-icon) {
-        max-width: 96px;
-        opacity: 1;
-        margin-left: 8px;
+        color: #fff;
     }
 
     .mobile-bottom-nav .bottom-tab-more.is-open {
@@ -679,13 +681,13 @@ body.reduce-motion .destiny-navbar {
 @media (max-width: 360px) {
     .mobile-bottom-nav .bottom-tab,
     .mobile-bottom-nav .bottom-tab-more {
-        min-width: 42px;
-        padding: 0 10px;
+        min-width: 48px;
+        padding: 0 4px;
     }
 
     .mobile-bottom-nav .bottom-tab.active,
     .mobile-bottom-nav .bottom-tab-more.active {
-        padding: 0 12px;
+        padding: 0 6px;
     }
 }
 

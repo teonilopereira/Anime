@@ -594,6 +594,13 @@
     var JOIN_FALLBACK_MS = 1500;
     var _joinTimer = null;
 
+    // La presentación de arriba es para quien no tiene cuenta: con sesión se
+    // achica a solo el h1 (oculto) y la portada arranca en lo suyo.
+    function setMember(isMember) {
+        var hero = document.getElementById('homeHero');
+        if (hero) hero.classList.toggle('is-member', !!isMember);
+    }
+
     function syncJoin() {
         var join = document.getElementById('homeJoin');
         if (!join) return;
@@ -604,11 +611,13 @@
             // "invitado" mientras se restaura el token guardado).
             Promise.resolve(client.getCurrentUser()).then(function (user) {
                 join.hidden = !!user;
-            }).catch(function () { join.hidden = false; });
+                setMember(!!user);
+            }).catch(function () { join.hidden = false; setMember(false); });
             return;
         }
         if (client && typeof client.isSignedIn === 'function') {
             join.hidden = !!client.isSignedIn();
+            setMember(client.isSignedIn());
             return;
         }
         if (!_joinTimer) {

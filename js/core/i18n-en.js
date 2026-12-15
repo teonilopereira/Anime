@@ -59,6 +59,9 @@
         "index.join.title":    "Keep your place",
         "index.join.body":     "With an account, Mirudoku remembers the episode you’re on and puts it first when you come back.",
         "index.join.cta":      "Create account",
+        "index.hero.sub":      "Track which episode you are on, see when the next one airs and guess the anime of the day.",
+        "index.hero.reto":     "Play the daily challenge",
+        "index.hero.explorar": "Browse the catalog",
 
         // ── Catalog ──────────────────────────────────────────────────────
         "catalog.title.anime":    "ANIME CATALOG",
