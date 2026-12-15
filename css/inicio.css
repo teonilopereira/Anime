@@ -448,7 +448,7 @@ body.menu-page #main-content {
     grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
     grid-template-rows: repeat(4, minmax(0, 1fr));
     gap: 10px 18px;
-    height: clamp(420px, 44vw, 600px);
+    height: clamp(400px, 38vw, 520px);
     margin: 0;
     padding: 0;
     list-style: none;
