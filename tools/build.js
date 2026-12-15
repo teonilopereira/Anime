@@ -131,7 +131,7 @@ const JS_SOURCES = [
 // disponible al arrancar. configuracion.html y personajes.html lo cargan con
 // <script>/<link> propios (necesitan window.Mascot aunque este apagada).
 const MASCOT = {
-    js: ['js/ui/mascots.js', 'js/ui/characters.js', 'js/ui/mascot.js'],
+    js: ['js/ui/mascots.js', 'js/ui/characters.js', 'js/ui/mascot-progress.js', 'js/ui/mascot-lines.js', 'js/ui/mascot.js'],
     css: ['css/mascot.css'],
     jsOut: 'js/mascot.min.js',
     cssOut: 'css/mascot.min.css',

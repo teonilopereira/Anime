@@ -199,6 +199,21 @@
     font-weight: 700;
 }
 .perfil-apodo[hidden] { display: none; }
+.perfil-mascota {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: rgba(var(--ink-rgb), 0.7);
+}
+.perfil-mascota img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    image-rendering: auto;
+}
 .perfil-edit-icon {
     font-size: 0.9rem;
     color: var(--accent-cyan);

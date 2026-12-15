@@ -500,6 +500,46 @@ async function saveApodo(apodo) {
 
     await saveUserProfile(user, { apodo: value });
 }
+// ─── Mascota elegida (profiles.mascot, migración 022) ─────────────
+// Resiliente como el apodo: si la columna o la función todavía no existen,
+// avisa por consola y el sitio sigue igual (la mascota vive en el dispositivo).
+const MASCOT_ID_RE = /^[a-z]{2,20}$/;
+
+async function saveMascot(mascotId) {
+    const id = String(mascotId || '');
+    if (!MASCOT_ID_RE.test(id)) return;
+    const user = await getCurrentUserAsync();
+    if (!user) return;
+    const { error } = await supabase
+        .from('profiles')
+        .update({ mascot: id, updated_at: new Date().toISOString() })
+        .eq('id', user.id);
+    if (error) console.warn("saveMascot:", error.message);
+}
+
+// Devuelve { [profileId]: mascotId } para hasta 100 perfiles. De un perfil
+// privado solo viene la del propio usuario (lo filtra la función en la base).
+async function loadProfileMascots(ids) {
+    const list = Array.from(new Set((ids || []).filter(Boolean).map(String))).slice(0, 100);
+    if (!list.length) return {};
+    const { data, error } = await supabase.rpc('get_profile_mascots', { p_ids: list });
+    if (error) { console.warn("loadProfileMascots:", error.message); return {}; }
+    const out = {};
+    (data || []).forEach((r) => {
+        if (r && r.id && MASCOT_ID_RE.test(String(r.mascot || ''))) out[r.id] = r.mascot;
+    });
+    return out;
+}
+
+// Mascota de un perfil público (null si es privado, no existe o no eligió).
+async function loadPublicMascot(username) {
+    const uname = String(username || '').trim();
+    if (!uname) return null;
+    const { data, error } = await supabase.rpc('get_public_mascot', { p_username: uname });
+    if (error) { console.warn("loadPublicMascot:", error.message); return null; }
+    return MASCOT_ID_RE.test(String(data || '')) ? data : null;
+}
+
 // ─── Progreso (episodios / capítulos) ─────────────────────────────
 async function setProgress({ category, itemId, key, value }) {
     const user = await getCurrentUserAsync();
@@ -866,6 +906,9 @@ const AppSupabase = Object.freeze({
     loadProfile,
     loadApodo,
     saveApodo,
+    saveMascot,
+    loadProfileMascots,
+    loadPublicMascot,
     loadProgress,
     loadAllProgress,
     saveItemState,
