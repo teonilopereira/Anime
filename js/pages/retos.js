@@ -731,6 +731,9 @@
                 M.track('quiz_play');
                 if (won) M.track('quiz_win');
             }
+            if (won) {
+                try { window.dispatchEvent(new CustomEvent('mirudoku:mascot-celebrate', { detail: { kind: 'quiz' } })); } catch (_) { /* navegador viejo */ }
+            }
         } else {
             saveQuizState();
         }

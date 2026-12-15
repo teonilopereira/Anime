@@ -427,6 +427,27 @@
     100% { opacity: 0; transform: translate(-50%, -150%) scale(1); }
 }
 
+/* ── Festejo: salto con giro al acertar, cumplir misiones o subir de nivel ──
+   mascot.js pone .mascot-cheer en .mascot-pet un instante. Lleva más
+   especificidad en modo paseo, igual que hablar/aterrizar. */
+.mascot-pet.mascot-cheer,
+.mascot-root.mascot-roaming .mascot-pet.mascot-cheer {
+    animation: mascot-cheer 0.85s cubic-bezier(0.3, 0.1, 0.3, 1);
+}
+@keyframes mascot-cheer {
+    0%   { transform: translateY(0) rotate(0) scale(1); }
+    25%  { transform: translateY(-22px) rotate(-12deg) scale(1.06); }
+    50%  { transform: translateY(-30px) rotate(180deg) scale(1.08); }
+    75%  { transform: translateY(-10px) rotate(350deg) scale(1.02); }
+    100% { transform: translateY(0) rotate(360deg) scale(1); }
+}
+
+/* Durante el duelo se puede tocar al rival para ayudar a la mascota. */
+.mascot-rival.mascot-rival-duel {
+    pointer-events: auto;
+    cursor: pointer;
+}
+
 /* ── Accesibilidad / rendimiento: sin movimiento ── */
 .mascot-reduced .mascot-pet,
 .mascot-reduced .mascot-pet.mascot-talking {

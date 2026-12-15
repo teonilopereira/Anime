@@ -143,6 +143,32 @@ function armarPerfilPublico(row) {
     };
 }
 
+/* ── Mascota elegida (chip junto al apodo) ── */
+var NOMBRES_MASCOTA = { ichigo: 'Ichigo Kurosaki', kenpachi: 'Kenpachi Zaraki' };
+
+/** Pone o saca el chip de mascota debajo del elemento `ancla`. */
+function pintarMascota(ancla, chipId, mascotId) {
+    if (!ancla || !ancla.parentNode) return;
+    var chip = document.getElementById(chipId);
+    var id = String(mascotId || '');
+    if (!/^[a-z]{2,20}$/.test(id)) { if (chip) chip.remove(); return; }
+    if (!chip) {
+        chip = document.createElement('div');
+        chip.id = chipId;
+        chip.className = 'perfil-mascota';
+        ancla.parentNode.insertBefore(chip, ancla.nextSibling);
+    }
+    chip.textContent = '';
+    var nombre = NOMBRES_MASCOTA[id] || (id.charAt(0).toUpperCase() + id.slice(1));
+    var img = document.createElement('img');
+    img.src = 'images/mascots/' + id + '/idle-0.png';
+    img.alt = '';
+    img.width = 28; img.height = 28;
+    img.onerror = function () { img.remove(); };
+    chip.appendChild(img);
+    chip.appendChild(document.createTextNode('Mascota: ' + nombre));
+}
+
 function tiempoRelativo(iso, ahora) {
     var t = new Date(iso).getTime();
     if (!isFinite(t)) return '';
@@ -334,6 +360,10 @@ function renderProfile(user, profile) {
         } else {
             apodoEl.hidden = true;
         }
+        // La mascota propia se lee del dispositivo (la elige Personajes).
+        var propia = null;
+        try { propia = localStorage.getItem('pref:mascotChar') || 'rimuru'; } catch (_) { propia = null; }
+        pintarMascota(apodoEl, 'perfilMascota', propia);
     }
 
     var avatarInner = document.getElementById('avatarInner');
@@ -744,6 +774,12 @@ async function initPerfilPublico() {
     document.getElementById('ppubVistos').textContent = String(perfil.vistos);
     pintarAvatar(document.getElementById('ppubAvatar'), document.getElementById('ppubIniciales'), perfil.foto, perfil.nombre);
     mostrarSolo('perfilPublico');
+    // La mascota llega aparte (migración 022); sin ella, no se muestra nada.
+    if (sb && typeof sb.loadPublicMascot === 'function') {
+        sb.loadPublicMascot(perfil.username)
+            .then(function (m) { pintarMascota(apodo, 'ppubMascota', m); })
+            .catch(function () { /* sin mascota */ });
+    }
 }
 
 /* ── Muro de actividad paginado ── */

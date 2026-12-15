@@ -122,6 +122,24 @@
         return RIMURU;
     }
 
+    // Texto para lectores de pantalla: el nombre del personaje activo.
+    function petLabel(id) {
+        var c = findChar(id);
+        return (c.name || "Mascota") + ", tu mascota. Tocá para saludar.";
+    }
+
+    // Frases del personaje activo (js/ui/mascot-lines.js). Si ese archivo no
+    // está, usa `fallback`.
+    function charLines(group, fallback) {
+        var ML = window.MascotLines;
+        var l = ML && ML.linesFor ? ML.linesFor(readChar(), group) : null;
+        return (l && l.length) ? l : (fallback || []);
+    }
+
+    // Progreso de las mascotas (js/ui/mascot-progress.js): cariño, desbloqueo
+    // por nivel y duelos. Todo es opcional: sin ese archivo, nada cambia.
+    function MP() { return window.MascotProgress || null; }
+
     // Modo de render y, en modo 'frames', las listas de imágenes por animación.
     var MASCOT_MODE = "sheet";
     var FRAME_IMGS = null;
@@ -159,6 +177,7 @@
             SHEET_ROWS = c.rows || 5;
             ANIMS = c.anims || RIMURU.anims;
         }
+        if (pet) pet.setAttribute("aria-label", petLabel(c.id));
         if (sprite) {
             if (MASCOT_MODE === "frames") {
                 sprite.style.backgroundSize = "100% 100%";
@@ -344,7 +363,7 @@
         pet.type = "button";
         // Una onda rectangular sobre el sprite queda mal (ver js/ui/ripple.js).
         pet.setAttribute("data-no-ripple", "");
-        pet.setAttribute("aria-label", "Rimuru — tu mascota slime. Tocá para saludar.");
+        pet.setAttribute("aria-label", petLabel(readChar()));
         sprite = document.createElement("div");
         sprite.className = "mascot-sprite";
         sprite.setAttribute("aria-hidden", "true");
@@ -817,6 +836,7 @@
     function hitElement(t) {
         if (!t || !t.el || t.el.isConnected === false) return; // el rival ya se fue
         var el = t.el;
+        if (el === rivalEl) { hurtRival(DMG_MASCOT); return; }
         el.classList.remove("mascot-hit");
         void el.offsetWidth;             // reinicia la animación de sacudida
         el.classList.add("mascot-hit");
@@ -1191,13 +1211,14 @@
     }
 
     // ── Interacción: tocar la mascota ──────────────────────────────────────
+    // Saludos genéricos de respaldo (sin nombre de personaje). Cada mascota
+    // trae los suyos en js/ui/mascot-lines.js.
     var GREETINGS = [
-        "¡Hola! Soy Rimuru. ¿Qué vas a ver hoy?",
-        "¡Blop! Estoy aquí si me necesitás.",
+        "¡Hola! ¿Qué vas a ver hoy?",
+        "Estoy acá si me necesitás.",
         "¿Sumamos algo a tus listas?",
         "¡Ánimo con tu maratón! ✨",
-        "Toca una noti y te la leo.",
-        "¡Soy Rimuru, tu slime de confianza!"
+        "Tocá una noti y te la leo."
     ];
 
     // Saludos según la página: el slime "sabe" dónde estás y lo comenta.
@@ -1226,12 +1247,28 @@
     // Pool de saludos: los de la página + los genéricos, sin repetir.
     function greetingPool() {
         var page = PAGE_GREETINGS[currentPage()] || [];
-        return page.concat(GREETINGS);
+        var pool = page.concat(charLines("hi", GREETINGS));
+        // Con cariño de "Amigos" en adelante se suman frases nuevas.
+        var mp = MP();
+        if (mp && mp.bondInfo(readChar()).level >= 2) pool = pool.concat(charLines("friend"));
+        return pool;
     }
     var greetIdx = 0;
 
     // Frases de cariño cuando lo miman varias veces seguidas.
-    var LOVE_LINES = ["¡Me hacés cosquillas! 😆", "¡Te quiero! ❤", "¡Blop blop! 💕", "¡Más mimos, más! 🥰"];
+    var LOVE_LINES = ["¡Me hacés cosquillas! 😆", "¡Te quiero! ❤", "¡Más mimos, más! 🥰"];
+
+    // Suma cariño por un mimo y, si sube de nivel, lo festeja.
+    function petBond() {
+        var mp = MP();
+        if (!mp) return false;
+        var r = mp.addBond(readChar(), "pat");
+        if (!r || !r.leveledUp) return false;
+        setExpr("love");
+        emitHearts(7);
+        showBubble("¡Ahora somos " + r.info.name.toLowerCase() + "! 💕", DURATION());
+        return true;
+    }
 
     function onPetClick() {
         // Si el click viene de terminar un arrastre, no saludar.
@@ -1242,11 +1279,13 @@
         // Mimos encadenados: si tocás rápido varias veces, el slime se enamora.
         petStreak = (now - lastPetAt < 1600) ? petStreak + 1 : 1;
         lastPetAt = now;
+        syncLevel();
+        if (petBond()) return;
 
         if (petStreak >= 3) {
             setExpr("love");
             emitHearts(Math.min(3 + petStreak, 7));
-            showBubble(pick(LOVE_LINES), DURATION());
+            showBubble(pick(charLines("love", LOVE_LINES)), DURATION());
             clearTimeout(loveTimer);
             loveTimer = setTimeout(function () {
                 if (currentExpr === "love") setExpr("normal");
@@ -1347,10 +1386,94 @@
     }
 
     // Cambia el personaje activo, lo persiste y repinta al vuelo si está en pantalla.
+    // Si el personaje todavía está bloqueado por nivel, no lo cambia y
+    // devuelve el que sigue elegido.
     function setCharacter(id) {
+        var mp = MP(), cur = readChar();
+        if (mp && !mp.isUnlocked(id, mp.knownLevel(currentUid()), cur)) return cur;
         try { localStorage.setItem(CHAR_KEY, id); } catch (_) { /* storage bloqueado */ }
         applyChar(id);
+        // Perfil público y ranking: se guarda en segundo plano si hay sesión.
+        // Si la base todavía no tiene la columna, falla en silencio.
+        try {
+            var api = window.AppSupabase;
+            if (id !== cur && api && typeof api.saveMascot === "function") {
+                Promise.resolve(api.saveMascot(id)).catch(function () {});
+            }
+        } catch (_) { /* sin cliente */ }
         return id;
+    }
+
+    // ── Nivel de la cuenta → desbloqueos ───────────────────────────────────
+    // El nivel guardado se asocia al id de la cuenta de Supabase, que está en
+    // todas las páginas (getCurrentUserIdSafe no se carga en Personajes).
+    function currentUid() {
+        try {
+            var api = window.AppSupabase;
+            var u = api && typeof api.getCurrentUserSync === "function" ? api.getCurrentUserSync() : null;
+            return u && u.id ? String(u.id) : null;
+        } catch (_) { return null; }
+    }
+    function nameOf(id) { return findChar(id).name || id; }
+
+    // Lee el nivel (si la página lo sabe calcular), lo guarda y anuncia los
+    // personajes que se acaban de abrir.
+    function syncLevel(forced) {
+        var mp = MP(), uid = currentUid();
+        if (!mp || !uid) return;
+        var lv = forced;
+        if (lv == null) {
+            if (typeof window.resolveUserLevel !== "function" || typeof window.getCurrentUserIdSafe !== "function") return;
+            try { lv = window.resolveUserLevel(window.getCurrentUserIdSafe()); } catch (_) { return; }
+            if (lv && typeof lv === "object") lv = lv.level;
+        }
+        var opened = mp.rememberLevel(uid, lv);
+        if (opened && opened.length && root) {
+            var names = opened.map(nameOf);
+            var msg = names.length === 1
+                ? "¡Desbloqueaste a " + names[0] + "! Elegila en Personajes ✨"
+                : "¡Desbloqueaste a " + names.slice(0, -1).join(", ") + " y " + names[names.length - 1] + "! ✨";
+            // Si hay otro mensaje en pantalla (p. ej. "subiste de nivel"), espera.
+            setTimeout(function () { if (root) { setExpr("happy"); showBubble(msg, DURATION() + 1500); } }, 2600);
+        }
+    }
+
+    // ── Festejos ───────────────────────────────────────────────────────────
+    // kind: "quiz" | "mission" | "level" | "achievement" | "duel".
+    // Salta y tira corazones. Solo habla si no hay otro mensaje en pantalla
+    // (subir de nivel y misiones ya muestran el suyo).
+    function celebrate(kind) {
+        if (!isEnabled() || !root || !pet) return;
+        wakeUp();
+        setExpr("happy");
+        if (!reducedMotion()) {
+            pet.classList.remove("mascot-cheer"); void pet.offsetWidth;
+            pet.classList.add("mascot-cheer");
+            setTimeout(function () { if (pet) pet.classList.remove("mascot-cheer"); }, 900);
+        }
+        emitHearts(kind === "level" ? 7 : 4);
+        var group = kind === "level" ? "level" : "win";
+        setTimeout(function () { speak(pick(charLines(group, ["¡Bien ahí! 🎉"])), "happy"); }, 350);
+        setTimeout(function () { if (currentExpr === "happy" && !sleeping) setExpr("normal"); }, 1600);
+    }
+
+    var eventsWired = false;
+    function wireEvents() {
+        if (eventsWired) return;
+        eventsWired = true;
+        window.addEventListener("mirudoku:mascot-celebrate", function (e) {
+            celebrate((e && e.detail && e.detail.kind) || "win");
+        });
+        window.addEventListener("mirudoku:levelup", function (e) {
+            // El nivel "de verdad" lo da resolveUserLevel (el del evento puede
+            // venir del sobrante de EXP); se relee ahora y tras sincronizar.
+            celebrate("level");
+            syncLevel();
+            setTimeout(function () { syncLevel(); }, 5000);
+        });
+        window.addEventListener("supabase-auth-changed", function () {
+            setTimeout(function () { syncLevel(); }, 1500);
+        });
     }
 
     // Lista para el selector: datos mínimos + una miniatura utilizable.
@@ -1379,9 +1502,9 @@
     // si sabe atacar, también contraataca; si no, esquiva y acusa los golpes.
     // Al terminar el duelo, el rival se va y la mascota vuelve a su paseo.
     //
-    // REGLA PEDIDA: si el personaje elegido NO tiene habilidades de ataque (sin
-    // animación 'attack'), no hay pelea — ni siquiera aparece. Así "si el
-    // personaje no tiene habilidades de ataque, no se pelean".
+    // Solo aparecen como rivales los personajes que saben atacar. Si la mascota
+    // elegida no sabe (Rimuru, Hikari, Luna), esquiva y vos podés ayudarla
+    // tocando al rival. Cada duelo tiene vida y ganador (ver endDuel).
     var RIVAL_MIN_MS = 45000;   // espera mínima entre apariciones (tras un duelo)
     var RIVAL_MAX_MS = 90000;   // espera máxima
     var RIVAL_DUEL_MIN = 120000; // duración mínima del duelo (~2 min)
@@ -1495,8 +1618,9 @@
     }
 
     // La mascota fija acusa el golpe: se sacude, pone cara triste y se queja.
-    var RIVAL_HURT_LINES = ["¡Auch! 😖", "¡Ey! 😵", "¡Blop! 💥", "¡No vale! 😤"];
+    var RIVAL_HURT_LINES = ["¡Auch! 😖", "¡Ey! 😵", "¡No vale! 😤"];
     function mascotTakeHit() {
+        duelDamage("mascot", DMG_RIVAL);
         if (pet) {
             pet.classList.remove("mascot-flinch"); void pet.offsetWidth;
             pet.classList.add("mascot-flinch");
@@ -1505,7 +1629,7 @@
         slashOverMascot();
         setExpr("sad");
         setTimeout(function () { if (currentExpr === "sad" && !sleeping) setExpr("normal"); }, 1100);
-        if (Math.random() < 0.6) speak(pick(RIVAL_HURT_LINES), "sad");
+        if (Math.random() < 0.6) speak(pick(charLines("hurt", RIVAL_HURT_LINES)), "sad");
     }
 
     function rivalBeginAttack(ts) {
@@ -1523,7 +1647,12 @@
     // o desplazarse a un punto al azar (para "moverse por la pantalla"). Cuando
     // se acaba el tiempo del duelo, se retira.
     function rivalChooseGoal(ts) {
-        if (ts >= rivalDuelUntil) { rivalState = "leave"; rivalLastKey = ""; return; }
+        // Si el duelo ya terminó por vida (endDuel), el rival solo se va.
+        if (duelOver) { rivalState = "leave"; rivalLastKey = ""; return; }
+        if (ts >= rivalDuelUntil) {
+            endDuel(MP() ? MP().duelWinner(duelHp.mascot, duelHp.rival) : "draw");
+            return;
+        }
         if (Math.random() < 0.68) {
             rivalGoalKind = "chase";
         } else {
@@ -1541,6 +1670,7 @@
     // repisas). Al vencer el tiempo del duelo, se va por el borde más cercano.
     function rivalTick(ts) {
         if (!rivalEl) { rivalRAF = null; return; }
+        placeHpBars();
         rivalRAF = requestAnimationFrame(rivalTick);
         if (!rivalLastT) rivalLastT = ts;
         var dt = Math.min(0.05, (ts - rivalLastT) / 1000);
@@ -1637,6 +1767,7 @@
         rivalHitDone = false;
         rivalAnimName = ""; rivalLastKey = ""; rivalLastT = 0;
         rivalPlace();
+        startDuelUi();
         if (rivalRAF == null) rivalRAF = requestAnimationFrame(rivalTick);
     }
 
@@ -1645,10 +1776,142 @@
         if (rivalRAF != null) { cancelAnimationFrame(rivalRAF); rivalRAF = null; }
         if (rivalEl) rivalEl.remove();
         rivalEl = rivalSprite = null;
+        removeHpBars();
         rivalChar = rivalAnims = rivalFrames = null;
         rivalState = ""; rivalActive = false;
         attentionUntil = 0;
         if (phys) nextDecision = performance.now() + 500;
+    }
+
+    // ── Vida, daño y resultado del duelo ───────────────────────────────────
+    // Los dos arrancan con 100 de vida. Gana el que deja al otro en 0; si se
+    // acaba el tiempo, el que tenga más. Vos podés ayudar tocando al rival
+    // (así también ganan las mascotas que no saben atacar).
+    var DMG_RIVAL = 9;          // golpe del rival a la mascota
+    var DMG_MASCOT = 14;        // golpe de la mascota al rival
+    var DMG_TAP = 5;            // toque tuyo sobre el rival
+    var TAP_COOLDOWN = 350;
+    var duelHp = { mascot: 100, rival: 100 };
+    var duelOver = false, lastTap = 0;
+    var hpBars = null;
+
+    function startDuelUi() {
+        var full = (MP() && MP().DUEL_HP) || 100;
+        duelHp.mascot = duelHp.rival = full;
+        duelOver = false;
+        removeHpBars();
+        hpBars = { mascot: makeHpBar(), rival: makeHpBar() };
+        updateHpBars();
+        placeHpBars();
+        if (rivalEl) {
+            rivalEl.classList.add("mascot-rival-duel");
+            rivalEl.title = "Tocá para ayudar a tu mascota";
+            rivalEl.addEventListener("click", onRivalTap);
+        }
+    }
+    function makeHpBar() {
+        var b = document.createElement("div");
+        b.className = "mascot-hpbar";
+        b.setAttribute("aria-hidden", "true");
+        var f = document.createElement("div");
+        f.className = "mascot-hpbar-fill";
+        b.appendChild(f);
+        document.body.appendChild(b);
+        return b;
+    }
+    function removeHpBars() {
+        if (!hpBars) return;
+        if (hpBars.mascot) hpBars.mascot.remove();
+        if (hpBars.rival) hpBars.rival.remove();
+        hpBars = null;
+    }
+    function hpColor(pct) { return pct > 50 ? "#39d98a" : pct > 25 ? "#ffb020" : "#ff4d4f"; }
+    function updateHpBars() {
+        if (!hpBars) return;
+        ["mascot", "rival"].forEach(function (k) {
+            var f = hpBars[k] && hpBars[k].firstChild;
+            if (!f) return;
+            var pct = Math.max(0, Math.min(100, duelHp[k]));
+            f.style.width = pct + "%";
+            f.style.background = hpColor(pct);
+        });
+    }
+    function placeHpBars() {
+        if (!hpBars) return;
+        var put = function (bar, r) {
+            if (!bar || !r) return;
+            var w = Math.max(40, Math.min(r.width * 0.8, 90));
+            bar.style.width = w + "px";
+            bar.style.left = (r.left + r.width / 2 - w / 2) + "px";
+            bar.style.top = (r.top - 10) + "px";
+        };
+        if (root) put(hpBars.mascot, root.getBoundingClientRect());
+        if (rivalEl) put(hpBars.rival, rivalEl.getBoundingClientRect());
+    }
+    function dmgNumber(r, n) {
+        if (!r || reducedMotion()) return;
+        var d = document.createElement("span");
+        d.className = "mascot-dmg";
+        d.setAttribute("aria-hidden", "true");
+        d.textContent = "-" + n;
+        d.style.left = (r.left + r.width / 2) + "px";
+        d.style.top = (r.top + r.height * 0.3) + "px";
+        d.addEventListener("animationend", function () { d.remove(); });
+        document.body.appendChild(d);
+    }
+    // Resta vida a "mascot" o "rival" y termina el duelo si alguno llega a 0.
+    function duelDamage(who, n) {
+        if (!rivalActive || duelOver || rivalState === "leave") return;
+        duelHp[who] = Math.max(0, duelHp[who] - n);
+        updateHpBars();
+        var el = who === "mascot" ? root : rivalEl;
+        if (el) dmgNumber(el.getBoundingClientRect(), n);
+        if (duelHp[who] <= 0) endDuel(who === "mascot" ? "rival" : "mascot");
+    }
+    function hurtRival(n) {
+        if (!rivalEl) return;
+        rivalEl.classList.remove("mascot-rival-hurt"); void rivalEl.offsetWidth;
+        rivalEl.classList.add("mascot-rival-hurt");
+        var el = rivalEl;
+        setTimeout(function () { el.classList.remove("mascot-rival-hurt"); }, 460);
+        duelDamage("rival", n);
+    }
+    function onRivalTap(e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        var now = performance.now();
+        if (now - lastTap < TAP_COOLDOWN) return;
+        lastTap = now;
+        hurtRival(DMG_TAP);
+    }
+    // Cierra el duelo: guarda el resultado, la mascota reacciona y el rival se va.
+    function endDuel(result) {
+        if (duelOver) return;
+        duelOver = true;
+        var mp = MP();
+        if (mp) mp.recordDuel(result);
+        if (rivalEl) {
+            rivalEl.classList.remove("mascot-rival-duel");
+            rivalEl.removeEventListener("click", onRivalTap);
+        }
+        rivalState = "leave"; rivalLastKey = "";
+        var rname = rivalChar ? (rivalChar.name || "el rival") : "el rival";
+        setTimeout(removeHpBars, 900);
+        if (result === "mascot") {
+            if (mp) mp.addBond(readChar(), "duel");
+            celebrate("duel");
+            if (bubble && !bubble.classList.contains("is-visible")) {
+                setExpr("happy");
+                showBubble(pick(charLines("win", ["¡Gané!"])) + " (" + rname + " se fue)", DURATION());
+            }
+        } else if (result === "rival") {
+            setExpr("sad");
+            showBubble(pick(charLines("lose", ["La próxima gano yo 😤"])), DURATION());
+        } else {
+            showBubble("Empate con " + rname + ". ¡Revancha otro día!", DURATION());
+        }
+        try {
+            window.dispatchEvent(new CustomEvent("mirudoku:mascot-duel", { detail: { result: result } }));
+        } catch (_) { /* navegador viejo */ }
     }
 
     // Elige un personaje al azar (distinto del activo) y, SOLO si sabe atacar,
@@ -1683,13 +1946,20 @@
         isRoaming: roamPref,
         setCharacter: setCharacter,
         getCharacter: readChar,
-        listCharacters: listCharacters
+        listCharacters: listCharacters,
+        celebrate: celebrate
     });
 
     // Mostrar la mascota al cargar si está activada (es una mascota que "vive"
     // en pantalla, no solo aparece con las notificaciones).
     function init() {
-        if (isEnabled()) ensureDom();
+        wireEvents();
+        if (!isEnabled()) return;
+        ensureDom();
+        var mp = MP();
+        if (mp) mp.addBond(readChar(), "visit");
+        // El nivel llega desde Supabase un rato después de cargar.
+        setTimeout(function () { syncLevel(); }, 4000);
     }
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", init, { once: true });
