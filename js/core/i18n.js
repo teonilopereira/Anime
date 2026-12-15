@@ -52,6 +52,9 @@
             "index.join.title":    "Guardá por dónde vas",
             "index.join.body":     "Con una cuenta, Mirudoku recuerda el episodio que te toca y lo pone primero cuando volvés.",
             "index.join.cta":      "Crear cuenta",
+            "index.hero.sub":      "Anotá por qué episodio vas, mirá cuándo sale el próximo y adiviná el anime del día.",
+            "index.hero.reto":     "Jugar el reto del día",
+            "index.hero.explorar": "Explorar el catálogo",
 
             // ── Catálogo (anime / manga / novelas) ───────────────────────────
             "catalog.title.anime":    "CATÁLOGO DE ANIME",

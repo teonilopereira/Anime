@@ -589,6 +589,52 @@ a.season-chain-item:hover {
 .comment-action-delete:hover {
     color: #ef4444;
 }
+/* ── Reportar un comentario ── */
+.comment-action-report:hover {
+    color: #f59e0b;
+}
+.comment-action-report:disabled {
+    cursor: default;
+    color: rgba(var(--ink-rgb), 0.3);
+}
+.comment-report-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(var(--ink-rgb), 0.1);
+    background: rgba(0, 0, 0, 0.2);
+}
+.comment-report-label {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-right: auto;
+    font-size: 0.78rem;
+    color: var(--text-muted, #888);
+}
+.comment-report-select {
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(var(--ink-rgb), 0.1);
+    background: rgba(0, 0, 0, 0.3);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.78rem;
+}
+.comment-report-select option {
+    background: #1a1a2e;
+    color: #fff;
+}
+.comment-report-form .comment-form-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
 /* ── Like (me gusta) en comentarios ── */
 .comment-like-btn {
     display: inline-flex;

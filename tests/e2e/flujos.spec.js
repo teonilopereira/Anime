@@ -111,6 +111,51 @@ for (const [nombre, viewport] of Object.entries(VIEWPORTS)) {
       await comprobar();
     });
 
+    test('home sin sesión: bienvenida con título y dos caminos', async ({ page }) => {
+      const comprobar = await vigilar(page);
+      await page.goto('/index.html');
+      const hero = page.locator('#homeHero');
+      await expect(hero.locator('h1')).toBeVisible();
+      await expect(hero.locator('a[href="retos.html#anime"]')).toBeVisible();
+      await expect(hero.locator('a[href="anime.html"]')).toBeVisible();
+      await comprobar();
+    });
+
+    test('home: los populares salen de /api/populares sin tocar AniList', async ({ page }) => {
+      const comprobar = await vigilar(page);
+      let pedidosAniList = 0;
+      await page.route('https://graphql.anilist.co/**', (route) => { pedidosAniList++; return route.abort(); });
+      await page.route('**/api/populares?**', (route) => route.fulfill({
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ items: [
+          { id: 1, title: 'Obra popular de prueba', status: 'FINISHED', format: 'TV', episodes: 12, images: { jpg: { large_image_url: '', image_url: '' } } },
+        ] }),
+      }));
+      await page.goto('/index.html');
+      await expect(page.locator('#homeTopStrip .home-top-title').first()).toHaveText('Obra popular de prueba', { timeout: 10_000 });
+      expect(pedidosAniList, 'la tira no le pidió nada a AniList').toBe(0);
+      await comprobar();
+    });
+
+    if (nombre === 'movil') {
+      test('barra del celular: cada pestaña muestra su nombre', async ({ page }) => {
+        const comprobar = await vigilar(page);
+        await page.goto('/anime.html');
+        const tabs = page.locator('.mobile-bottom-nav .bottom-tab');
+        await expect(tabs.first()).toBeVisible();
+        const n = await tabs.count();
+        expect(n).toBeGreaterThan(0);
+        for (let i = 0; i < n; i++) {
+          const etiqueta = tabs.nth(i).locator('span[data-i18n]');
+          await expect(etiqueta).toBeVisible();
+          const caja = await etiqueta.boundingBox();
+          expect(caja && caja.width, `nombre de la pestaña ${i} con ancho`).toBeGreaterThan(10);
+        }
+        await comprobar();
+      });
+    }
+
     test('home con Supabase caído y AniList mock: carga sin excepciones', async ({ page }) => {
       const comprobar = await vigilar(page);
       await mockAniList(page);

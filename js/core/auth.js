@@ -231,6 +231,16 @@ async function waitForSupabase() {
         if (localStorage.getItem(key) === today) return;
         localStorage.setItem(key, today);
 
+        // Antes de contar el día, traer la racha guardada en la cuenta: en un
+        // aparato nuevo la racha local está en cero y se reiniciaría a 1.
+        if (window.AppGameSync && typeof window.AppGameSync.restoreQuick === 'function') {
+            window.AppGameSync.restoreQuick(user.id).then(function () { applyDailyBonus(client, user); });
+            return;
+        }
+        applyDailyBonus(client, user);
+    }
+
+    function applyDailyBonus(client, user) {
         // Racha diaria: sube el contador de días seguidos y agrega un bonus de
         // EXP que crece con la racha (además del login base). Se registra antes
         // de sumar puntos para poder incluir el bonus en una sola operación.

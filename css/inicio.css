@@ -36,6 +36,77 @@ body.menu-page #main-content {
     box-sizing: border-box;
 }
 
+/* ── Presentación (quien entra por primera vez) ──
+   Antes el h1 estaba oculto y lo primero visible era "Lo más popular en":
+   quien llegaba no sabía qué era el sitio. Con sesión (.is-member) queda
+   solo el h1, oculto, para lectores de pantalla. */
+.home-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.home-hero-title {
+    margin: 0;
+    font-size: clamp(1.45rem, 4.2vw, 2.3rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--text-main);
+    max-width: 24ch;
+}
+
+.home-hero-sub {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: clamp(0.98rem, 2.4vw, 1.1rem);
+    max-width: 52ch;
+}
+
+.home-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.home-hero-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 22px;
+    border: 1px solid var(--home-line);
+    color: var(--text-main);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.home-hero-btn--main {
+    border-color: transparent;
+    background: var(--home-btn);
+    color: #fff;
+}
+
+.home-hero-btn:hover { border-color: var(--accent-cyan); }
+.home-hero-btn--main:hover { color: #fff; }
+
+.home-hero.is-member .home-hero-sub,
+.home-hero.is-member .home-hero-actions { display: none; }
+
+.home-hero.is-member { padding: 0; margin: 0; }
+
+.home-hero.is-member .home-hero-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 /* Solo para lectores de pantalla. */
 .home-sr {
     position: absolute;

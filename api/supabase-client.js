@@ -794,6 +794,26 @@ async function deleteComment(commentId) {
     }
 }
 
+// Reportar un comentario ajeno (migración 021). Un mismo usuario reporta
+// cada comentario una sola vez: si ya lo había hecho, se toma como enviado.
+const MOTIVOS_REPORTE = ["spam", "ofensivo", "spoiler", "otro"];
+
+async function reportComment(commentId, reason) {
+    const user = await getCurrentUserAsync();
+    if (!user) throw new Error("Debés iniciar sesión");
+    const motivo = MOTIVOS_REPORTE.includes(reason) ? reason : "otro";
+
+    const { error } = await supabase
+        .from("comment_reports")
+        .insert({ comment_id: commentId, reporter_id: user.id, reason: motivo });
+
+    if (error && error.code !== "23505") {
+        console.error("reportComment:", error);
+        throw new Error("No se pudo enviar el reporte");
+    }
+    return { already: !!error };
+}
+
 // ─── API pública ──────────────────────────────────────────────────
 const AppSupabase = Object.freeze({
     client: supabase,
@@ -820,6 +840,7 @@ const AppSupabase = Object.freeze({
     addComment,
     editComment,
     deleteComment,
+    reportComment,
     likeComment,
     unlikeComment,
     loadMyCommentLikes,

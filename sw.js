@@ -1,5 +1,5 @@
 /* sw.js - Service Worker for Mirudoku */
-const CACHE_NAME = 'anime-destiny-0205e341';
+const CACHE_NAME = 'anime-destiny-b92c73ad';
 // v2: descarta las respuestas de error opacas que guardaba la v1.
 const IMG_CACHE_NAME = 'anime-destiny-img-v2';
 const IMG_CACHE_MAX = 120;
@@ -157,6 +157,7 @@ self.addEventListener('fetch', (event) => {
     event.request.url.includes('graphql.anilist.co') ||
     event.request.url.includes('api.mangadex.org') ||
     event.request.url.includes('/mdapi/') ||
+    event.request.url.includes('/api/populares') ||
     event.request.url.includes('animethemes.moe') ||
     event.request.url.includes('/__reload')
   ) {

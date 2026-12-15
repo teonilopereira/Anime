@@ -102,18 +102,44 @@
         tira.scrollLeft = 0;
     }
 
+    // En GitHub Pages no hay funciones de Netlify: ahí se va directo a AniList.
+    const HAY_SERVIDOR = !/github\.io$/.test(location.hostname) && location.protocol !== 'file:';
+
+    async function desdeServidor(cat) {
+        if (!HAY_SERVIDOR || typeof fetch !== 'function') return null;
+        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 5000) : null;
+        try {
+            const res = await fetch('/api/populares?cat=' + encodeURIComponent(cat), {
+                headers: { Accept: 'application/json' },
+                signal: ctrl ? ctrl.signal : undefined
+            });
+            if (!res.ok) return null;
+            const json = await res.json();
+            return json && Array.isArray(json.items) && json.items.length ? json.items : null;
+        } catch (e) {
+            return null;
+        } finally {
+            if (timer) clearTimeout(timer);
+        }
+    }
+
     async function cargar(cat) {
         if (cache[cat]) { pintar(cat, cache[cat]); return; }
         tira.setAttribute('aria-busy', 'true');
         tira.innerHTML = esqueleto();
 
+        // Primero la copia guardada en la CDN de Netlify (netlify/functions/
+        // populares.mjs): no depende de que AniList atienda a este visitante.
+        // Si falla, se pide a AniList directo como antes.
+        let lista = await desdeServidor(cat);
         const fn = window[CATEGORIAS[cat].api];
-        if (typeof fn !== 'function') {
+        if (!lista && typeof fn !== 'function') {
             pintar(cat, fallo('No se pudo cargar el catálogo.'));
             return;
         }
         try {
-            const lista = await fn(1, {});
+            if (!lista) lista = await fn(1, {});
             const items = (Array.isArray(lista) ? lista : []).slice(0, POR_TIRA);
             if (!items.length) {
                 pintar(cat, vacio('Sin resultados por ahora.'));
