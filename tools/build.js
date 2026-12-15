@@ -519,11 +519,11 @@ for (const file of htmlFiles) {
         // El script va al final del <head>, con defer: no bloquea el render.
         src = src.replace(
             /(\s*)<\/head>/,
-            `$1    <script defer ${ANALYTICS.attr}="${ANALYTICS.id}" data-do-not-track="true" src="${ANALYTICS.src}"><\/script>$1</head>`,
+            `$1    <script defer ${ANALYTICS.attr}="${ANALYTICS.id}" src="${ANALYTICS.src}"><\/script>$1</head>`,
         );
         // El host ya quedo abierto en el CSP de netlify.toml (ver arriba), y el
-        // <meta> de abajo sale de ahi. data-do-not-track: respeta a quien pidio
-        // en su navegador que no lo midan.
+        // <meta> de abajo sale de ahi. Sin data-do-not-track: Umami no guarda
+        // cookies ni IP, asi que se cuentan tambien los navegadores con DNT.
     }
 
     // ── CSP en <meta> ──
