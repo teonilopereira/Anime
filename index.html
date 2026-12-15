@@ -46,15 +46,15 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
 
-        <link rel="stylesheet" href="css/bundle.min.css?v=2a23745d">
-    <link rel="stylesheet" href="css/inicio.css?v=2a23745d">
+        <link rel="stylesheet" href="css/bundle.min.css?v=352662a5">
+    <link rel="stylesheet" href="css/inicio.css?v=352662a5">
 
     <link rel="preload" href="fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/rajdhani-500-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/fonts.css?v=2a23745d">
+    <link rel="stylesheet" href="css/fonts.css?v=352662a5">
 
-    <script src="js/vendor/lucide.min.js?v=2a23745d" defer></script>
-    <script src="js/core/theme.js?v=2a23745d"></script>
+    <script src="js/vendor/lucide.min.js?v=352662a5" defer></script>
+    <script src="js/core/theme.js?v=352662a5"></script>
     <meta name="google-site-verification" content="x6Ye451jPznGAmYSkuq4o_Q50Bn_wR8mI1nRVHGq2F0">
     <script defer data-website-id="acc5c2ad-fe55-460d-99e5-5d214040799b" src="https://cloud.umami.is/script.js"></script>
 </head>
@@ -94,13 +94,16 @@
     <!-- Racha diaria (se rellena en js/pages/inicio.js; oculto sin sesión) -->
     <section id="streakWidget" class="streak-widget" aria-label="Racha diaria" hidden></section>
 
-    <!-- Más populares: una tira por categoría con pestañas (js/pages/script.js) -->
+    <!-- Cartelera de lo más popular: el puesto 1 en grande y del 2 al 5 al
+         costado, con pestañas por categoría (js/pages/script.js) -->
     <section class="home-top" aria-labelledby="homeTopLabel">
-        <p class="home-top-label" id="homeTopLabel" data-i18n="index.populares_en">Lo más popular en</p>
-        <div class="home-top-tabs q-tabs" role="tablist" aria-labelledby="homeTopLabel">
-            <button class="q-tab home-top-tab is-active" type="button" role="tab" data-cat="anime" aria-controls="homeTopStrip">Anime</button>
-            <button class="q-tab home-top-tab" type="button" role="tab" data-cat="manga" aria-controls="homeTopStrip">Manga</button>
-            <button class="q-tab home-top-tab" type="button" role="tab" data-cat="novelas" aria-controls="homeTopStrip">Novelas</button>
+        <div class="home-top-head">
+            <p class="home-top-label" id="homeTopLabel" data-i18n="index.populares_en">Lo más popular en</p>
+            <div class="home-top-tabs q-tabs" role="tablist" aria-labelledby="homeTopLabel">
+                <button class="q-tab home-top-tab is-active" type="button" role="tab" data-cat="anime" aria-controls="homeTopStrip">Anime</button>
+                <button class="q-tab home-top-tab" type="button" role="tab" data-cat="manga" aria-controls="homeTopStrip">Manga</button>
+                <button class="q-tab home-top-tab" type="button" role="tab" data-cat="novelas" aria-controls="homeTopStrip">Novelas</button>
+            </div>
         </div>
         <ol class="home-top-strip" id="homeTopStrip" role="tabpanel" aria-labelledby="homeTopLabel" aria-busy="true"></ol>
         <a class="home-top-more" id="homeTopMore" href="anime.html">Ver todo el anime</a>
@@ -142,13 +145,13 @@
 
     <div id="footer-container"></div>
 
-    <script src="js/core/config.js?v=2a23745d"></script>
-    <script src="js/core/i18n.min.js?v=2a23745d"></script>
-    <script src="js/core/namespace.js?v=2a23745d"></script>
-    <script type="module" src="api/supabase-config.js?v=2a23745d" async></script>
-    <script src="js/core-bundle.min.js?v=2a23745d" defer></script>
-    <script src="js/pages/script.js?v=2a23745d" defer></script>
-    <script src="js/pages/inicio.js?v=2a23745d" defer></script>
+    <script src="js/core/config.js?v=352662a5"></script>
+    <script src="js/core/i18n.min.js?v=352662a5"></script>
+    <script src="js/core/namespace.js?v=352662a5"></script>
+    <script type="module" src="api/supabase-config.js?v=352662a5" async></script>
+    <script src="js/core-bundle.min.js?v=352662a5" defer></script>
+    <script src="js/pages/script.js?v=352662a5" defer></script>
+    <script src="js/pages/inicio.js?v=352662a5" defer></script>
 </body>
 </html>
 

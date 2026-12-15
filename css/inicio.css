@@ -38,35 +38,41 @@ body.menu-page #main-content {
 
 /* ── Presentación (quien entra por primera vez) ──
    Antes el h1 estaba oculto y lo primero visible era "Lo más popular en":
-   quien llegaba no sabía qué era el sitio. Con sesión (.is-member) queda
-   solo el h1, oculto, para lectores de pantalla. */
+   quien llegaba no sabía qué era el sitio. Ahora es un renglón compacto
+   arriba de la cartelera: qué es Mirudoku a la izquierda y los dos caminos a
+   la derecha. Con sesión (.is-member) queda solo el h1, oculto, para
+   lectores de pantalla. */
 .home-hero {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 24px;
 }
 
 .home-hero-title {
     margin: 0;
-    font-size: clamp(1.45rem, 4.2vw, 2.3rem);
+    font-size: clamp(1.2rem, 2.4vw, 1.55rem);
     font-weight: 700;
-    line-height: 1.15;
+    line-height: 1.2;
     color: var(--text-main);
-    max-width: 24ch;
+    max-width: 34ch;
 }
 
 .home-hero-sub {
+    grid-column: 1;
     margin: 0;
     color: var(--text-muted);
-    font-size: clamp(0.98rem, 2.4vw, 1.1rem);
-    max-width: 52ch;
+    font-size: clamp(0.95rem, 2vw, 1.05rem);
+    max-width: 60ch;
 }
 
 .home-hero-actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 10px;
-    margin-top: 6px;
 }
 
 .home-hero-btn {
@@ -376,12 +382,21 @@ body.menu-page #main-content {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   Más populares: pestañas grandes + tira de pósters inclinados
+   Cartelera de lo más popular: el puesto 1 en grande, del 2 al 5 al
+   costado y pestañas en forma de pastilla arriba a la derecha.
    ══════════════════════════════════════════════════════════════ */
 .home-top {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
+}
+
+.home-top-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
 }
 
 .home-top-label {
@@ -391,173 +406,252 @@ body.menu-page #main-content {
     color: var(--text-muted);
 }
 
-/* Las pestañas son la misma .q-tabs de js/ui/tabs.js (indicador, teclado y
-   aria-selected), con otra escala: acá son el titular de la sección. */
+/* Las pestañas son la misma .q-tabs de js/ui/tabs.js (teclado y
+   aria-selected), dibujadas como pastillas: la elegida va rellena. */
 .home-top-tabs.q-tabs {
     margin-inline: 0;
-    gap: clamp(14px, 3vw, 32px);
+    gap: 8px;
     border-bottom: 0;
-    padding-bottom: 6px;
+    padding: 2px;
 }
 
 .home-top-tabs .q-tab {
-    min-height: 0;
-    padding: 0;
+    min-height: 40px;
+    padding: 0 18px;
+    border: 1px solid var(--home-line);
+    border-radius: 999px;
     font-family: var(--font-body);
-    font-size: clamp(1.9rem, 8.5vw, 4.4rem);
+    font-size: 1rem;
     font-weight: 700;
-    line-height: 1;
     letter-spacing: 0;
     text-transform: none;
-    color: rgba(var(--ink-rgb), 0.45);
+    color: var(--text-muted);
 }
 
 .home-top-tabs .q-tab:hover {
     background: transparent;
-    color: rgba(var(--ink-rgb), 0.7);
-}
-
-.home-top-tabs .q-tab.is-active {
+    border-color: var(--accent-cyan);
     color: var(--text-main);
-    text-shadow: 0 0 22px rgba(var(--neon-purple-rgb), 0.6);
 }
 
-.home-top-tabs .q-tabs__indicator {
-    height: 2px;
-    background: var(--neon-purple);
-    box-shadow: 0 0 10px var(--neon-purple);
+/* Más específica que los ajustes del tema claro de .q-tab.is-active. */
+.home .home-top-tabs .q-tab.home-top-tab.is-active {
+    border-color: transparent;
+    background: var(--home-btn);
+    color: #fff;
 }
+
+.home-top-tabs .q-tabs__indicator { display: none; }
 
 .home-top-strip {
-    display: flex;
-    gap: 10px;
-    height: clamp(300px, 34vw, 430px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 10px 18px;
+    height: clamp(420px, 44vw, 600px);
     margin: 0;
-    /* El costado extra cubre lo que sobresale el paralelogramo (skew de 5°). */
-    padding: 8px 24px 10px;
+    padding: 0;
     list-style: none;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
 }
 
-.home-top-strip::-webkit-scrollbar { display: none; }
-
 .home-top-item {
-    flex: 1 1 110px;
-    min-width: 96px;
     display: flex;
-    scroll-snap-align: start;
+    min-width: 0;
 }
 
 .home-top-item.is-feature {
-    flex: 3 1 340px;
-    min-width: min(300px, 72vw);
+    grid-column: 1;
+    grid-row: 1 / -1;
 }
 
-/* Póster inclinado. La imagen se inclina al revés y se agranda un poco para
-   que el recorte del paralelogramo no deje huecos en las esquinas. */
 .home-top-slat {
-    position: relative;
     flex: 1 1 auto;
+    min-width: 0;
+    color: var(--text-main);
+    text-decoration: none;
+}
+
+.home-top-slat.home-carousel-skeleton {
+    border: 1px solid var(--home-line);
+    border-radius: 14px;
+}
+
+.home-top-item.is-feature .home-top-slat.home-carousel-skeleton { border-radius: 22px; }
+
+/* ── El cartel ──
+   El degradé de fondo es el respaldo: si la imagen no carga (o no hay),
+   el cartel sigue teniendo color y el título se lee igual. */
+.home-top-item.is-feature a.home-top-slat {
+    position: relative;
     display: flex;
     align-items: flex-end;
     overflow: hidden;
-    transform: skewX(-5deg);
-    border-radius: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.10);
-    background: #130f24;
+    border-radius: 22px;
+    border: 1px solid rgba(var(--neon-purple-rgb), 0.55);
+    background:
+        radial-gradient(circle at 78% 22%, rgba(188, 19, 254, 0.55), transparent 55%),
+        radial-gradient(circle at 12% 100%, rgba(0, 242, 255, 0.22), transparent 50%),
+        linear-gradient(135deg, #1a0b2e 0%, #0a0614 100%);
+    box-shadow: 0 0 30px rgba(var(--neon-purple-rgb), 0.22);
     color: #fff;
-    text-decoration: none;
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.home-top-img {
+.home-top-item.is-feature .home-top-img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transform: skewX(5deg) scale(1.12);
+    object-position: center 25%;
 }
 
-.home-top-slat::after {
+.home-top-item.is-feature .home-top-img.is-banner { object-position: center; }
+
+/* Oscurece la izquierda y la base para que el texto se lea sobre cualquier
+   imagen, en tema claro u oscuro. */
+.home-top-item.is-feature a.home-top-slat::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(0deg, rgba(6, 5, 11, 0.92) 0%, rgba(6, 5, 11, 0.35) 45%, transparent 70%);
+    background:
+        linear-gradient(90deg, rgba(6, 5, 11, 0.94) 0%, rgba(6, 5, 11, 0.6) 45%, rgba(6, 5, 11, 0.05) 100%),
+        linear-gradient(0deg, rgba(6, 5, 11, 0.85), transparent 55%);
 }
 
-a.home-top-slat:hover {
-    border-color: rgba(var(--accent-cyan-rgb), 0.8);
+.home-top-item.is-feature a.home-top-slat:hover {
+    border-color: rgba(0, 242, 255, 0.8);
+    box-shadow: 0 0 34px rgba(var(--neon-purple-rgb), 0.35);
     color: #fff;
 }
 
-.home-top-item.is-feature .home-top-slat {
-    border-color: var(--neon-purple, var(--neon-purple));
-    box-shadow: 0 0 0 1px var(--neon-purple, var(--neon-purple)), 0 0 30px rgba(var(--neon-purple-rgb), 0.4);
-}
-
-.home-top-copy {
+.home-top-item.is-feature .home-top-copy {
     position: relative;
     z-index: 1;
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 600px;
     min-width: 0;
-    padding: 14px 12px;
-    transform: skewX(5deg);
+    padding: clamp(22px, 4vw, 44px);
 }
 
-.home-top-item.is-feature .home-top-copy {
-    gap: 4px;
-    padding: clamp(18px, 3vw, 28px) clamp(20px, 3vw, 34px);
+.home-top-kicker {
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #00f2ff;
+}
+
+.home-top-kicker .home-top-rank {
+    font-size: inherit;
+    color: inherit;
+    text-shadow: none;
+}
+
+.home-top-item.is-feature .home-top-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4.2vw, 3.25rem);
+    line-height: 1.05;
+    -webkit-line-clamp: 3;
+}
+
+.home-top-meta {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1.02rem;
+}
+
+.home-top-cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 0 22px;
+    border-radius: 22px;
+    background: var(--home-btn);
+    color: #fff;
+    font-weight: 700;
+}
+
+.home-top-item.is-feature a.home-top-slat:hover .home-top-cta {
+    box-shadow: 0 0 18px rgba(var(--neon-purple-rgb), 0.55);
+}
+
+/* ── Lista del costado (puestos 2 a 5) ── */
+.home-top-item:not(.is-feature) a.home-top-slat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 14px 8px 8px;
+    border-radius: 14px;
+    border: 1px solid var(--home-line);
+    background: var(--home-surface);
+    transition: border-color 0.2s;
+}
+
+.home-top-item:not(.is-feature) a.home-top-slat:hover {
+    border-color: var(--accent-cyan);
+    color: var(--text-main);
+}
+
+.home-top-thumb {
+    position: relative;
+    flex: 0 0 auto;
+    width: 54px;
+    height: 74px;
+    max-height: 100%;
+    overflow: hidden;
+    border-radius: 8px;
+    background: linear-gradient(160deg, #2b0a55, #130f24);
+}
+
+.home-top-thumb .home-top-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .home-top-rank {
+    flex: 0 0 auto;
+    min-width: 1.4ch;
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     font-weight: 700;
     line-height: 1;
     color: var(--accent-cyan);
-    text-shadow: 0 0 10px rgba(var(--accent-cyan-rgb), 0.6);
+}
+
+.home-top-item:not(.is-feature) .home-top-copy {
+    min-width: 0;
 }
 
 .home-top-title {
     font-weight: 700;
-    font-size: 0.98rem;
+    font-size: 1rem;
     line-height: 1.2;
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
-.home-top-item.is-feature .home-top-rank { font-size: 1.1rem; }
-
-.home-top-item.is-feature .home-top-title {
-    font-family: var(--font-display);
-    font-size: clamp(1.5rem, 3.2vw, 2.4rem);
-    line-height: 1.05;
-}
-
-.home-top-meta {
-    color: rgba(255, 255, 255, 0.78);
-    font-size: 0.95rem;
-}
-
-.home-top-slat.home-carousel-skeleton {
-    border-color: var(--home-line);
+/* Sin resultados o con error, el aviso ocupa todo el ancho y la cartelera
+   no reserva el alto del cartel. */
+.home-top-strip:has(.home-top-empty) {
+    display: block;
+    height: auto;
 }
 
 .home-top-empty {
-    align-self: center;
     padding: 28px 4px;
     color: var(--text-muted);
 }
 
 .home-top-error {
-    flex: 1 1 100%;
     width: 100%;
     padding: 12px 0;
 }
@@ -571,6 +665,33 @@ a.home-top-slat:hover {
 }
 
 .home-top-more:hover { color: var(--text-main); }
+
+/* En teléfono: el renglón de presentación se apila, el cartel va arriba a
+   todo el ancho y la lista abajo. */
+@media (max-width: 700px) {
+    .home-hero { grid-template-columns: 1fr; }
+
+    .home-hero-actions {
+        grid-column: 1;
+        grid-row: auto;
+        justify-content: flex-start;
+        margin-top: 6px;
+    }
+
+    .home-top-strip {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        height: auto;
+    }
+
+    .home-top-item.is-feature {
+        grid-row: auto;
+        min-height: clamp(340px, 92vw, 440px);
+    }
+
+    .home-top-item:not(.is-feature) { min-height: 90px; }
+
+}
 
 /* ══════════════════════════════════════════════════════════════
    Dock de secciones

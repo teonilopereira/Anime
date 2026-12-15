@@ -32,6 +32,12 @@ describe('populares: datos', () => {
         expect(aItem(MEDIA[2], 'anime')).toBeNull();
     });
 
+    it('suma la imagen ancha para la cartelera', () => {
+        expect(queryPara('anime')).toContain('bannerImage');
+        expect(aItem({ ...MEDIA[0], bannerImage: 'https://s4.anilist.co/banner.jpg' }, 'anime').banner).toBe('https://s4.anilist.co/banner.jpg');
+        expect(aItem(MEDIA[1], 'anime').banner).toBe('');
+    });
+
     it('descarta lo que no sirve y devuelve null si AniList falla', async () => {
         expect(await pedirPopulares('anime', { fetchImpl: respuesta(MEDIA) })).toHaveLength(2);
         expect(await pedirPopulares('anime', { fetchImpl: respuesta(MEDIA, false) })).toBeNull();
