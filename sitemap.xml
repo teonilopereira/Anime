@@ -49,6 +49,10 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://mirudoku.netlify.app/proximo-tomo.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://mirudoku.netlify.app/ranking.html</loc>
     <priority>0.6</priority>
   </url>

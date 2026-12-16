@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://gateway.umami.is https://cloud.umami.is https://llytokoztnjuczuppzgs.supabase.co wss://llytokoztnjuczuppzgs.supabase.co https://graphql.anilist.co https://api.mangadex.org https://corsproxy.io https://api.mymemory.translated.net https://api.animethemes.moe https://api.jikan.moe https://kitsu.app https://api.trace.moe https://s4.anilist.co https://uploads.mangadex.org https://media.kitsu.io https://media.kitsu.app; media-src 'self' https://a.animethemes.moe https://media.trace.moe; font-src 'self' data:; frame-src https://www.youtube-nocookie.com; base-uri 'self'; form-action 'self'; object-src 'none';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cuándo sale el próximo tomo de cada novela ligera: fecha en Japón y por qué tomo va la edición en inglés y en español.">
+    <meta name="keywords" content="cuándo sale, próximo tomo, novela ligera, light novel, volumen, fecha de salida">
+    <meta name="robots" content="index,follow">
+    <meta property="og:title" content="¿Cuándo sale el próximo tomo? | Mirudoku">
+    <meta property="og:description" content="Cuándo sale el próximo tomo de cada novela ligera: fecha en Japón y por qué tomo va la edición en inglés y en español.">
+    <meta name="twitter:title" content="¿Cuándo sale el próximo tomo? | Mirudoku">
+    <meta name="twitter:description" content="Cuándo sale el próximo tomo de cada novela ligera: fecha en Japón y por qué tomo va la edición en inglés y en español.">
+    <link rel="canonical" href="https://mirudoku.netlify.app/proximo-tomo.html">
+    <title>¿Cuándo sale el próximo tomo? | Mirudoku</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="images/brand/mirudoku-icon-192.png">
+    <link rel="apple-touch-icon" href="images/brand/mirudoku-icon-192.png">
+    <meta name="theme-color" content="#bc13fe">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://mirudoku.netlify.app/proximo-tomo.html">
+    <meta property="og:site_name" content="Mirudoku">
+    <meta property="og:image" content="https://mirudoku.netlify.app/images/brand/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="stylesheet" href="css/bundle.min.css?v=7440b9c5">
+    <link rel="stylesheet" href="css/proximo.css?v=7440b9c5">
+
+    <link rel="preconnect" href="https://s4.anilist.co">
+    <link rel="preload" href="fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/rajdhani-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/fonts.css?v=7440b9c5">
+
+    <script src="js/vendor/lucide.min.js?v=7440b9c5" defer></script>
+    <script src="js/core/theme.js?v=7440b9c5"></script>
+    <meta name="google-site-verification" content="x6Ye451jPznGAmYSkuq4o_Q50Bn_wR8mI1nRVHGq2F0">
+    <script defer data-website-id="acc5c2ad-fe55-460d-99e5-5d214040799b" src="https://cloud.umami.is/script.js"></script>
+</head>
+<body data-page="proximo">
+    <nav class="destiny-navbar">
+        <div id="nav-brand-container"></div>
+        <div id="nav-links-container"></div>
+        <div class="nav-actions">
+            <div id="nav-login-container"></div>
+        </div>
+    </nav>
+
+    <!--proximo-cabecera--><header class="page-header proximo-header">
+        <h1 class="page-title">¿CUÁNDO SALE EL PRÓXIMO TOMO?</h1>
+        <p class="page-subtitle">Las novelas ligeras en curso más seguidas. Tocá una para ver cuándo sale el próximo tomo en Japón y por cuál va la edición en inglés y en español.</p>
+    </header><!--/proximo-cabecera-->
+
+    <main class="proximo-page" id="main-content">
+        <!--proximo--><p class="proximo-vacio">Las fechas se cargan desde el servidor. Si no aparecen, mirá el <a href="novelas.html">catálogo de novelas</a>.</p><!--/proximo-->
+    </main>
+
+    <div id="footer-container"></div>
+    <script src="js/core/config.js?v=7440b9c5"></script>
+    <script src="js/core/i18n.min.js?v=7440b9c5"></script>
+    <script src="js/core/namespace.js?v=7440b9c5"></script>
+    <script type="module" src="api/supabase-config.js?v=7440b9c5" async></script>
+    <script src="js/core-bundle.min.js?v=7440b9c5" defer></script>
+</body>
+</html>
