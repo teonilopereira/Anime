@@ -143,6 +143,21 @@ function renderDetalle(item, nombreUrl, categoria) {
         `;
     }
 
+    // Novela en curso: tarjeta hacia la página "¿Cuándo sale el próximo tomo?"
+    // (la arma el servidor con las fechas de RanobeDB). Solo con id de AniList.
+    if (isNovela && isAiring && /^\d{1,9}$/.test(String(item.id || ''))) {
+        nextEpHtml = `
+            <div class="next-episode-card next-vol-card">
+                <span class="next-ep-dot" aria-hidden="true"></span>
+                <div class="next-ep-body">
+                    <span class="next-ep-label">Próximo tomo</span>
+                    <strong class="next-ep-num">¿Cuándo sale?</strong>
+                    <a class="next-ep-link" href="proximo-tomo.html?id=${encodeURIComponent(item.id)}">Ver la fecha en Japón, inglés y español</a>
+                </div>
+            </div>
+        `;
+    }
+
     // Cuadraditos en emisión: si conocemos el próximo episodio sabemos cuántos
     // salieron, aunque AniList no publique el total (episodes: null en emisión).
     // Solo aplica con una única temporada: la numeración de nextAiringEpisode
