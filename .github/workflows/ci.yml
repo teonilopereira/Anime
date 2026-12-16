@@ -21,6 +21,17 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      - name: TEMPORAL build para copiar
+        run: |
+          npm run build
+          git status --porcelain
+          git ls-files -m -o --exclude-standard -z | tar --null -T - -czf /tmp/build.tgz
+          echo "===TAR-INICIO==="
+          base64 -w0 /tmp/build.tgz
+          echo
+          echo "===TAR-FIN==="
+          git stash -u
+
       - name: Tests
         run: npm test
 
