@@ -536,7 +536,8 @@ document.addEventListener('DOMContentLoaded', () => {
             } else if (typeof window.buscarEnApi === 'function') {
                 resultados = await window.buscarEnApi(query, cat);
             }
-            if ((cat === 'manga' || cat === 'novelas') && typeof window.fetchMangaDexPage === 'function') {
+            // Solo manga: MangaDex no tiene novelas ligeras.
+            if (cat === 'manga' && typeof window.fetchMangaDexPage === 'function') {
                 try {
                     const md = await window.fetchMangaDexPage(1, 5, [], query);
                     if (md.length) resultados = window.mergeAnilistAndMd(Array.isArray(resultados) ? resultados : [], md);

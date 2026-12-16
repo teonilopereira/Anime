@@ -13,16 +13,16 @@
     <link rel="apple-touch-icon" href="images/brand/mirudoku-icon-192.png">
     <meta name="theme-color" content="#bc13fe">
 
-    <link rel="stylesheet" href="css/bundle.min.css?v=c3dce4db">
-    <link rel="stylesheet" href="css/volumenes.css?v=c3dce4db">
+    <link rel="stylesheet" href="css/bundle.min.css?v=e09826ba">
+    <link rel="stylesheet" href="css/volumenes.css?v=e09826ba">
     <link rel="preconnect" href="https://api.mangadex.org" crossorigin>
     <link rel="preconnect" href="https://uploads.mangadex.org">
     <link rel="preload" href="fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/rajdhani-500-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/fonts.css?v=c3dce4db">
+    <link rel="stylesheet" href="css/fonts.css?v=e09826ba">
 
-    <script src="js/vendor/lucide.min.js?v=c3dce4db" defer></script>
-    <script src="js/core/theme.js?v=c3dce4db"></script>
+    <script src="js/vendor/lucide.min.js?v=e09826ba" defer></script>
+    <script src="js/core/theme.js?v=e09826ba"></script>
     <meta name="google-site-verification" content="x6Ye451jPznGAmYSkuq4o_Q50Bn_wR8mI1nRVHGq2F0">
     <script defer data-website-id="acc5c2ad-fe55-460d-99e5-5d214040799b" src="https://cloud.umami.is/script.js"></script>
 </head>
@@ -94,6 +94,15 @@
                     <button type="submit">Ir</button>
                 </form>
             </div>
+            <form class="vols-open" data-open-form hidden novalidate>
+                <p class="vols-open-help">Ninguna fuente informa cuántos tomos tiene esta novela. Marcá por cuál vas y la lista crece sola.</p>
+                <div class="vols-jump">
+                    <label for="volsOpen">¿Por qué tomo vas?</label>
+                    <input id="volsOpen" type="number" min="1" max="300" inputmode="numeric" placeholder="#" data-open-input>
+                    <button type="submit">Marcar hasta acá</button>
+                </div>
+                <p class="vols-open-status" data-open-status role="status" aria-live="polite"></p>
+            </form>
             <p class="vols-hint" data-hint hidden></p>
 
             <ol class="vols-list" data-caps-list></ol>
@@ -105,12 +114,12 @@
     <dialog class="vols-dialog" data-dialog aria-labelledby="volsDlgTitle"></dialog>
 
     <div id="footer-container"></div>
-    <script src="js/core/config.js?v=c3dce4db"></script>
-    <script src="js/core/i18n.min.js?v=c3dce4db"></script>
-    <script src="js/core/namespace.js?v=c3dce4db"></script>
-    <script type="module" src="api/supabase-config.js?v=c3dce4db" async></script>
-    <script src="js/core-bundle.min.js?v=c3dce4db" defer></script>
-    <script src="js/core/mangadex-api.js?v=c3dce4db" defer></script>
-    <script src="js/pages/volumenes.js?v=c3dce4db" defer></script>
+    <script src="js/core/config.js?v=e09826ba"></script>
+    <script src="js/core/i18n.min.js?v=e09826ba"></script>
+    <script src="js/core/namespace.js?v=e09826ba"></script>
+    <script type="module" src="api/supabase-config.js?v=e09826ba" async></script>
+    <script src="js/core-bundle.min.js?v=e09826ba" defer></script>
+    <script src="js/core/mangadex-api.js?v=e09826ba" defer></script>
+    <script src="js/pages/volumenes.js?v=e09826ba" defer></script>
 </body>
 </html>

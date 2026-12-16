@@ -187,6 +187,8 @@
             "card.empty.titulo":        "La API no devolvió {tipo} para esta página.",
             "card.empty.detalle":       "Posible límite de velocidad (rate limit). Esperá unos segundos y recargá.",
             "card.err.titulo":          "No se pudo cargar el catálogo de {tipo}.",
+            "card.respaldo.kicker":     "AniList no responde",
+            "card.respaldo.detalle":    "Te mostramos las {tipo} más populares mientras tanto. Tocá Reintentar para ver el catálogo completo.",
 
             // ── Detalle ──────────────────────────────────────────────────────
             "detail.cargando":        "Buscando detalle en la API...",

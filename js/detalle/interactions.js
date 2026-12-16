@@ -299,17 +299,19 @@ const DETALLE_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-
 // Yaiba" da la obra principal. MangaDex devolvía como primer resultado un
 // spin-off (otro género, un solo tomo) y la ficha mostraba la obra equivocada.
 // Las portadas por tomo salen igual de MangaDex a partir del id de AniList.
-// MangaDex queda de respaldo para manga/novelas si AniList no responde.
+// MangaDex queda de respaldo para manga si AniList no responde (no tiene
+// novelas ligeras: para una novela devolvía su adaptación a manga).
 async function buscarDetallePorTitulo(nombre, categoria) {
     const titulo = String(nombre || '').trim();
     if (titulo.length < 2) return null;
 
-    const esBiblioteca = categoria === 'manga' || categoria === 'novelas';
+    // Solo manga: buscar una novela por título en MangaDex abría su manga.
+    const usaMangaDex = categoria === 'manga';
     const fuentes = [];
     if (typeof window.buscarEnApi === 'function') {
         fuentes.push({ nombre: 'anilist', buscar: () => window.buscarEnApi(titulo, categoria) });
     }
-    if (esBiblioteca && typeof window.searchMangaDex === 'function') {
+    if (usaMangaDex && typeof window.searchMangaDex === 'function') {
         fuentes.push({ nombre: 'mangadex', buscar: () => window.searchMangaDex(titulo, 1) });
     }
 
