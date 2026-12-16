@@ -6,8 +6,8 @@
 /* ──────────────────────────────────────────────────────────────
    Tira de "Más populares" (solo en index.html)
 
-   Una sola tira con pestañas Anime / Manga / Novelas: el puesto 1 va grande y
-   los siguientes como pósters angostos. Cada categoría se pide recién cuando
+   Cartelera con pestañas Anime / Manga / Novelas: el puesto 1 ocupa el cartel
+   grande y del 2 al 5 van en la lista del costado. Cada categoría se pide recién cuando
    se elige su pestaña y queda en memoria, así cambiar de pestaña no vuelve a
    llamar a la API (AniList/MangaDex limitan con HTTP 429).
 ────────────────────────────────────────────────────────────── */
@@ -15,7 +15,7 @@
     const tira = document.getElementById('homeTopStrip');
     if (!tira) return; // Este script tambien corre en otras paginas.
 
-    const POR_TIRA = 7;
+    const POR_TIRA = 5;
 
     const CATEGORIAS = {
         anime:   { href: 'anime.html',   api: 'getTopAnimes',  verTodo: 'Ver todo el anime' },
@@ -40,32 +40,69 @@
         return html;
     }
 
+    const ESTADOS = {
+        FINISHED: 'Terminado',
+        RELEASING: 'En emisión',
+        NOT_YET_RELEASED: 'Próximamente',
+        HIATUS: 'En pausa'
+    };
+
     function detalle(cat, item) {
+        const partes = [];
         if (cat === 'anime') {
-            return item.episodes ? item.episodes + ' episodios' : '';
+            if (item.episodes) partes.push(item.episodes + ' episodios');
+        } else if (item.volumes) {
+            partes.push(item.volumes + ' volúmenes');
+        } else if (item.chapters) {
+            partes.push(item.chapters + ' capítulos');
         }
-        if (item.volumes) return item.volumes + ' volúmenes';
-        if (item.chapters) return item.chapters + ' capítulos';
-        return '';
+        const estado = ESTADOS[String(item.status || '').toUpperCase()];
+        if (estado) partes.push(cat !== 'anime' && estado === 'En emisión' ? 'En publicación' : estado);
+        return partes.join(' · ');
+    }
+
+    // Puesto 1: la cartelera grande. De fondo va la imagen ancha de AniList
+    // (banner) y, si no hay, la portada. Si la imagen no carga, quitarSiFalla
+    // la saca y queda el degradé de la marca con el título encima: nunca un
+    // recuadro vacío.
+    function carteleraHtml(cat, item, href) {
+        const title = item.title || 'Sin título';
+        const banner = item.banner || item.bannerImage || '';
+        const img = banner || (window.getApiPoster ? window.getApiPoster(item) : '');
+        const extra = detalle(cat, item);
+        const media = img
+            ? '<img class="home-top-img' + (banner ? ' is-banner' : '') + '" src="' + esc(img) + '" alt="" loading="eager" fetchpriority="high">'
+            : '';
+        return '<li class="home-top-item is-feature">' +
+                    '<a class="home-top-slat" href="' + esc(href) + '">' +
+                        media +
+                        '<span class="home-top-copy">' +
+                            '<span class="home-top-kicker"><span class="home-top-rank">#1</span> más popular hoy</span>' +
+                            '<span class="home-top-title">' + esc(title) + '</span>' +
+                            (extra ? '<span class="home-top-meta">' + esc(extra) + '</span>' : '') +
+                            '<span class="home-top-cta" aria-hidden="true">Ver ficha</span>' +
+                        '</span>' +
+                    '</a>' +
+                '</li>';
     }
 
     function itemHtml(cat, item, i) {
         const id = item.id != null ? item.id : item.mal_id;
+        const href = 'detalle.html?cat=' + encodeURIComponent(cat) + '&id=' + encodeURIComponent(id);
+        if (i === 0) return carteleraHtml(cat, item, href);
+
         const title = item.title || 'Sin título';
         const img = window.getApiPoster ? window.getApiPoster(item) : '';
-        const href = 'detalle.html?cat=' + encodeURIComponent(cat) + '&id=' + encodeURIComponent(id);
         const media = img
-            ? '<img class="home-top-img" src="' + esc(img) + '" alt="" loading="' + (i < 3 ? 'eager' : 'lazy') + '">'
+            ? '<img class="home-top-img" src="' + esc(img) + '" alt="" loading="eager">'
             : '';
-        const extra = i === 0 ? detalle(cat, item) : '';
 
-        return '<li class="home-top-item' + (i === 0 ? ' is-feature' : '') + '">' +
+        return '<li class="home-top-item">' +
                     '<a class="home-top-slat" href="' + esc(href) + '">' +
-                        media +
+                        '<span class="home-top-thumb">' + media + '</span>' +
+                        '<span class="home-top-rank"><span class="home-sr">Puesto </span>' + (i + 1) + '</span>' +
                         '<span class="home-top-copy">' +
-                            '<span class="home-top-rank"><span class="home-sr">Puesto </span>' + (i + 1) + '</span>' +
                             '<span class="home-top-title">' + esc(title) + '</span>' +
-                            (extra ? '<span class="home-top-meta">' + esc(extra) + '</span>' : '') +
                         '</span>' +
                     '</a>' +
                 '</li>';
@@ -88,8 +125,8 @@
                 '</li>';
     }
 
-    // Una portada que no carga se saca: el póster queda con su color de fondo
-    // y el título encima, en vez del ícono de imagen rota.
+    // Una imagen que no carga se saca: el cartel queda con el degradé de la
+    // marca y la miniatura con su color de fondo, en vez del ícono roto.
     function quitarSiFalla(img) {
         img.addEventListener('error', function () { img.remove(); }, { once: true });
     }

@@ -25,7 +25,7 @@ export function queryPara(cat) {
     return `query ($perPage: Int) {
         Page(page: 1, perPage: $perPage) {
             media(${FILTROS[cat]}, sort: [POPULARITY_DESC], isAdult: false) {
-                id title { romaji english } coverImage { extraLarge large }
+                id title { romaji english } coverImage { extraLarge large } bannerImage
                 episodes chapters volumes status format countryOfOrigin
             }
         }
@@ -33,7 +33,8 @@ export function queryPara(cat) {
 }
 
 // Mismo formato que anilistItemToLocal (js/core/api.js) en los campos que usa
-// la tira de la portada: id, title, episodes/chapters/volumes e images.
+// la tira de la portada: id, title, episodes/chapters/volumes, images y banner
+// (la imagen ancha de AniList, de fondo en la cartelera del puesto 1).
 export function aItem(m, cat) {
     if (!m || m.id == null) return null;
     const image = (m.coverImage && (m.coverImage.extraLarge || m.coverImage.large)) || '';
@@ -46,7 +47,8 @@ export function aItem(m, cat) {
         episodes: esAnime ? (m.episodes || 0) : 0,
         chapters: esAnime ? 0 : (m.chapters || 0),
         volumes: esAnime ? 0 : (m.volumes || 0),
-        images: { jpg: { large_image_url: image, image_url: image } }
+        images: { jpg: { large_image_url: image, image_url: image } },
+        banner: m.bannerImage || ''
     };
 }
 
