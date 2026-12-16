@@ -561,7 +561,8 @@ function inicializarBusquedaCatalogo() {
             } else if (typeof window.buscarEnApi === 'function') {
                 resultados = await window.buscarEnApi(rawQuery, categoria);
             }
-            if ((categoria === 'manga' || categoria === 'novelas') && typeof window.fetchMangaDexPage === 'function') {
+            // Solo manga: MangaDex no tiene novelas ligeras y colaba mangas en Novelas.
+            if (categoria === 'manga' && typeof window.fetchMangaDexPage === 'function') {
                 try {
                     var mdResults = await window.fetchMangaDexPage(1, 5, [], rawQuery);
                     if (mdResults.length) {

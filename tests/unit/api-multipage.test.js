@@ -216,6 +216,17 @@ describe('getTopAnimes / getTopNovelas: siguen con un Page suelto', () => {
     expect(peticiones[0].query).toContain('format_in: [NOVEL]');
   });
 
+  it('getTopNovelas no mezcla resultados de MangaDex (solo tiene mangas)', async () => {
+    stubFetch({ data: { Page: { media: media([1]) } } });
+    const md = vi.spyOn(window, 'fetchMangaDexPage');
+
+    await window.getTopNovelas(114, { search: 'overlord' });
+
+    expect(md).not.toHaveBeenCalled();
+    expect(peticiones).toHaveLength(1);
+    md.mockRestore();
+  });
+
   it('browse "puntuados" ordena por SCORE_DESC en las tres categorías', async () => {
     stubFetch((n) => (n === 1
       ? { data: { Page: { media: [] } } }

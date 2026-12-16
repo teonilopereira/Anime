@@ -142,7 +142,9 @@ function buildCatalogProgressHtml(categoria, total, volCount, chCount) {
     if (categoria === 'anime') {
         prefix = 'EP';
         label = catTr('card.label.capitulos', 'capítulos');
-    } else if (volCount > 0) {
+    } else if (volCount > 0 || categoria === 'novelas') {
+        // Las novelas se marcan siempre por tomo (vol:N): mostrar capítulos
+        // daba un total que no coincide con lo que se marca.
         prefix = 'VOL';
         label = catTr('card.label.volumenes', 'volúmenes');
     } else {
@@ -518,7 +520,7 @@ function buildCatalogCardHtml(options) {
     const chaptersLabel = categoria === 'anime' ? catTr('card.btn.ver_episodios', 'Ver episodios') : catTr('card.btn.ver_vols', 'Ver volúmenes y capítulos');
     // Prefijo (EP/VOL/CH) coherente con buildCatalogProgressHtml, para que la
     // página muestre el mismo tipo de unidad que la card.
-    const volsPrefix = categoria === 'anime' ? 'EP' : (volCount > 0 ? 'VOL' : 'CH');
+    const volsPrefix = categoria === 'anime' ? 'EP' : ((volCount > 0 || categoria === 'novelas') ? 'VOL' : 'CH');
     const volsUrl = 'volumenes.html?cat=' + encodeURIComponent(categoria)
         + '&id=' + encodeURIComponent(String(id))
         + '&nombre=' + encodeURIComponent(title)
@@ -720,7 +722,7 @@ function renderCatalogItems(categoria, mainContainer, items, append) {
             synopsis: item.synopsis || '',
             year: item.startYear || null,
             genreList: (Array.isArray(item.genres) ? item.genres : []).map((g) => typeof g === 'string' ? g : g?.name),
-            progressTotal: categoria === 'anime' ? airedEpisodes(item) : (volCount || chCount || 0),
+            progressTotal: categoria === 'anime' ? airedEpisodes(item) : (categoria === 'novelas' ? volCount : (volCount || chCount || 0)),
             volCount: volCount,
             chCount: chCount,
             imageExtraAttrs: ' data-title="' + escapeHtml(title) + '" data-fallback-catalog="1"'
@@ -762,6 +764,41 @@ async function buscarCatalogoLiviano(categoria, search) {
         return Array.isArray(alt) ? alt : [];
     } catch (_) {
         return [];
+    }
+}
+
+// Respaldo del catálogo sin filtros cuando AniList no responde: la lista de
+// populares que la CDN de Netlify guarda (netlify/functions/populares.mjs, la
+// misma que usa la portada). No depende de que AniList atienda a este
+// visitante. Por ahora solo en Novelas; sumar 'anime' o 'manga' acá lo activa
+// también en esos catálogos.
+const RESPALDO_POPULARES = new Set(['novelas']);
+
+function catalogoSinFiltros(f) {
+    return !f.search && !(f.genres && f.genres.length) && !f.year && !f.sort && !f.isAdult && !f.browse;
+}
+
+async function popularesDelServidor(categoria) {
+    if (!RESPALDO_POPULARES.has(categoria) || typeof fetch !== 'function') return [];
+    // En GitHub Pages o abriendo el archivo no hay funciones de Netlify.
+    if (typeof location === 'undefined' || /github\.io$/.test(location.hostname) || location.protocol === 'file:') return [];
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 5000) : null;
+    try {
+        const res = await fetch('/api/populares?cat=' + encodeURIComponent(categoria), {
+            headers: { Accept: 'application/json' },
+            signal: ctrl ? ctrl.signal : undefined
+        });
+        if (!res.ok) return [];
+        const json = await res.json();
+        const items = json && Array.isArray(json.items) ? json.items : [];
+        return items.map(function (it) {
+            return Object.assign({}, it, { type: it.type || (categoria === 'novelas' ? 'Novela' : it.format) });
+        });
+    } catch (e) {
+        return [];
+    } finally {
+        if (timer) clearTimeout(timer);
     }
 }
 
@@ -834,6 +871,35 @@ async function cargarCatalogoDesdeApi(categoria, mainContainer, page = 1, append
             if (!vigente()) return false;
             if (alt.length) return renderCatalogItems(categoria, mainContainer, alt.slice(0, perPage), false);
         }
+        // Sin filtros: mostrar al menos las más populares, con un aviso arriba.
+        if (!append && page === 1 && catalogoSinFiltros(filters)) {
+            const populares = await popularesDelServidor(categoria);
+            if (!vigente()) return false;
+            if (populares.length) {
+                const ok = renderCatalogItems(categoria, mainContainer, populares.slice(0, perPage), false);
+                mainContainer.insertAdjacentHTML('afterbegin', `
+                    <section class="q-banner q-banner--warning catalog-error catalog-respaldo" role="status">
+                        <span class="q-banner__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5h.01"/></svg></span>
+                        <div class="q-banner__content">
+                            <span class="q-banner__kicker">${escapeHtml(catTr('card.respaldo.kicker', 'AniList no responde'))}</span>
+                            <p>${escapeHtml(catTr('card.respaldo.detalle', 'Te mostramos las ' + loaderLabel + ' más populares mientras tanto. Tocá Reintentar para ver el catálogo completo.', { tipo: loaderLabel }))}</p>
+                        </div>
+                        <div class="q-banner__actions">
+                            <button type="button" class="q-btn q-btn--unelevated empty-state-retry">${escapeHtml(catTr('card.err.reintentar', 'Reintentar'))}</button>
+                        </div>
+                    </section>
+                `);
+                const retryPop = mainContainer.querySelector('.catalog-respaldo .empty-state-retry');
+                if (retryPop) {
+                    retryPop.addEventListener('click', function () {
+                        retryPop.disabled = true;
+                        retryPop.textContent = catTr('card.err.reintentando', 'Cargando…');
+                        cargarCatalogoDesdeApi(categoria, mainContainer, page, false);
+                    });
+                }
+                return ok;
+            }
+        }
         if (!append) {
             const causa = describirErrorDeApi(error);
             mainContainer.removeAttribute('aria-busy');
@@ -903,7 +969,7 @@ function renderCatalogCardsFromLocalData(categoria, mainContainer, items, append
             info: item.info || genres.join(' / '),
             titleAlt: item.title_english || '',
             year: item.startYear || item.year || null,
-            progressTotal: volCount || chCount || airedEpisodes(item),
+            progressTotal: categoria === 'novelas' ? volCount : (volCount || chCount || airedEpisodes(item)),
             volCount: volCount,
             chCount: chCount,
             imageExtraAttrs: ' data-title="' + escapeHtml(title) + '" data-fallback-catalog="1"'

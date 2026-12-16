@@ -301,7 +301,8 @@
      */
     function paraCategoria(categoria, adulto) {
         var extra = EXTRA[categoria] || EXTRA.manga;
-        var usaMangaDex = categoria === 'manga' || categoria === 'novelas';
+        // Novelas ya no mezcla MangaDex: sus chips son solo los de AniList.
+        var usaMangaDex = categoria === 'manga';
         var vistos = new Set();
         var lista = [];
 

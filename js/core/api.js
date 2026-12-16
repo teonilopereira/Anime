@@ -728,7 +728,7 @@
         var split = splitGenresAndTags(filters.genres);
         var browse = filters.browse || '';
         var hasFilters = !!(filters.search || (filters.genres && filters.genres.length) || filters.isAdult || browse || filters.year || filters.sort);
-        var cacheKey = 'novonly_p' + (page || 1) + (hasFilters ? '_f' + stableStringify(filters) : '');
+        var cacheKey = 'novonly2_p' + (page || 1) + (hasFilters ? '_f' + stableStringify(filters) : '');
 
         return fetchCached(cacheKey, hasFilters ? 300000 : 3600000, async function () {
             // Ver getTopAnimes: al buscar por texto priorizamos relevancia y no
@@ -754,13 +754,8 @@
             var media = json?.data?.Page?.media || [];
             var mapped = media.map(function (m) { return anilistItemToLocal(m, 'novelas'); });
 
-            // Supplement with MangaDex (omitido con filtro de año: ver getTopMangas).
-            var mdTagUuids = window.mdTagUuidsFromKeys(filters.genres);
-            if ((mdTagUuids.length || filters.search) && !filters.year) {
-                var pg = page || 1;
-                var mdPage = await window.fetchMangaDexPage(pg, PER_PAGE, mdTagUuids, filters.search);
-                if (mdPage.length) mapped = window.mergeAnilistAndMd(mapped, mdPage);
-            }
+            // Sin MangaDex: su ruta /manga solo devuelve mangas, y mezclarlos acá
+            // colaba mangas en el catálogo de novelas (y en sus búsquedas).
 
             return mapped;
         });

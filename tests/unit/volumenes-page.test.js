@@ -11,6 +11,8 @@
  *  - obras sin total en AniList: la lista sale del conteo de MangaDex
  *  - animes en emisión: se cuentan los episodios ya emitidos
  *  - tocar un ítem abre su panel y desde ahí se marca (progress_keys)
+ *  - novelas sin total: nunca usa MangaDex (son tomos del manga) y la lista
+ *    crece con lo marcado ("¿Por qué tomo vas?")
  */
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
@@ -75,6 +77,12 @@ describe('helpers', () => {
     expect(P.nextUnread(2, new Set([1, 2]), false)).toBe(null);
     expect(P.visibleNumbers(4, new Set([2]), false, 'pendientes')).toEqual([1, 3, 4]);
     expect(P.visibleNumbers(4, new Set([2]), false, 'hechos')).toEqual([2]);
+  });
+
+  it('openTotal llega al tomo siguiente al último marcado', () => {
+    const P = window.VolumenesPage;
+    expect(P.openTotal(new Set())).toBe(1);
+    expect(P.openTotal(new Set([1, 2, 5]))).toBe(6);
   });
 
   it('progressKey, pendingUpTo y modeFromCounts', () => {
@@ -259,5 +267,59 @@ describe('página', () => {
     expect(dlg.textContent).toContain('Ingresá');
     dlg.querySelector('[data-close]').click();
     expect(dlg.hasAttribute('open')).toBe(false);
+  });
+});
+
+describe('novelas sin total', () => {
+  it('no usa MangaDex y arma la lista con lo marcado', async () => {
+    const md = vi.fn(async () => ({ volumes: 12, chapters: 64 }));
+    const client = {
+      isSignedIn: () => true,
+      loadProgress: vi.fn(async () => [{ pkey: 'vol:1', value: 1 }, { pkey: 'vol:2', value: 1 }]),
+      loadItemStates: async () => [],
+    };
+    // Enlace viejo: la card mandaba prefix=CH cuando AniList no daba tomos.
+    await loadPage('cat=novelas&id=85737&nombre=ReZero&total=0&prefix=CH&estado=RELEASING', client, md);
+    expect(md).not.toHaveBeenCalled();
+    expect($('[data-dl1]').textContent).toBe('Volúmenes');
+    expect($('[data-dv1]').textContent).toBe('En emisión (sin total)');
+    expect($('[data-dv2]').textContent).toBe('2');
+    expect($('[data-dv3]').textContent).toBe('—');
+    expect($$('.vols-tile').length).toBe(3);
+    expect($('[data-next]').textContent).toBe('Seguir con el volumen 3');
+    expect($('[data-open-form]').hidden).toBe(false);
+    expect($('[data-caps-empty]').hidden).toBe(true);
+  });
+
+  it('"¿Por qué tomo vas?" marca del 1 al N y la lista crece', async () => {
+    const client = {
+      isSignedIn: () => true,
+      loadProgress: async () => [{ pkey: 'vol:2', value: 1 }],
+      loadItemStates: async () => [],
+      setProgress: vi.fn(async () => {}),
+    };
+    await loadPage('cat=novelas&id=9&nombre=N&total=0&prefix=VOL', client);
+    $('[data-open-input]').value = '4';
+    $('[data-open-form]').dispatchEvent(new Event('submit', { cancelable: true }));
+    for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
+    const keys = client.setProgress.mock.calls.map((c) => c[0].key).sort();
+    expect(keys).toEqual(['vol:1', 'vol:3', 'vol:4']);
+    expect(client.setProgress.mock.calls[0][0].category).toBe('novelas');
+    expect($('[data-dv2]').textContent).toBe('4');
+    expect($$('.vols-tile').length).toBe(5);
+    expect($('[data-open-status]').textContent).toContain('del 1 al 4');
+  });
+
+  it('invitado: pide ingresar y no guarda', async () => {
+    await loadPage('cat=novelas&id=10&nombre=N&total=0&prefix=VOL');
+    $('[data-open-input]').value = '3';
+    $('[data-open-form]').dispatchEvent(new Event('submit', { cancelable: true }));
+    expect($('[data-open-status]').textContent).toContain('Ingresá');
+  });
+
+  it('novela con total: la lista normal, sin el formulario', async () => {
+    await loadPage('cat=novelas&id=11&nombre=N&total=18&prefix=VOL', null);
+    expect($$('.vols-tile').length).toBe(18);
+    expect($('[data-open-form]').hidden).toBe(true);
   });
 });

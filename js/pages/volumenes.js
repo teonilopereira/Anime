@@ -145,6 +145,14 @@
         return out;
     }
 
+    // Novela sin total conocido (modo abierto): la lista llega hasta el tomo
+    // siguiente al último marcado, así siempre hay uno más para marcar.
+    function openTotal(done) {
+        var max = 0;
+        if (done) done.forEach(function (n) { if (n > max) max = n; });
+        return max + 1;
+    }
+
     // Modo de la lista cuando AniList no da el total: con volúmenes en
     // MangaDex, grilla de tomos; si solo hay capítulos, lista de capítulos.
     function modeFromCounts(counts) {
@@ -173,7 +181,10 @@
 
     function readParams() {
         var category = param('cat') || 'manga';
-        var prefix = param('prefix') || (category === 'anime' ? 'EP' : 'VOL');
+        var isNovela = category === 'novelas';
+        // Las novelas se marcan siempre por tomo (vol:N). Los enlaces viejos
+        // mandaban CH cuando AniList no daba tomos.
+        var prefix = isNovela ? 'VOL' : (param('prefix') || (category === 'anime' ? 'EP' : 'VOL'));
         var isAnime = category === 'anime';
         return {
             id: param('id'),
@@ -186,6 +197,8 @@
             estado: param('estado'),
             tipo: param('tipo'),
             isAnime: isAnime,
+            isNovela: isNovela,
+            open: false,          // novela sin total: la lista crece con lo marcado
             isChapter: !isAnime && prefix === 'CH',
             isVolume: !isAnime && prefix !== 'CH',
             labels: unitLabels(category, prefix),
@@ -273,6 +286,10 @@
 
     // ─── Render ──────────────────────────────────────────────────────────────
 
+    function syncOpenTotal() {
+        if (S.open) S.total = openTotal(S.done);
+    }
+
     function renderHero() {
         var L = S.labels;
         var total = S.total;
@@ -280,6 +297,33 @@
         var pct = total ? Math.round((doneCount / total) * 100) : 0;
         var sinTotal = totalDesconocido(S.estado);
         var doneTxt = L.doneMany.toLowerCase();
+
+        if (S.open) {
+            // Sin total: no hay porcentaje ni "completo"; sí lo leído y el
+            // tomo siguiente.
+            var nextOpen = nextUnread(total, S.done, false);
+            if (els.dl1) els.dl1.textContent = L.many;
+            if (els.dv1) els.dv1.textContent = sinTotal;
+            if (els.dl2) els.dl2.textContent = L.doneMany;
+            if (els.dv2) els.dv2.textContent = String(doneCount);
+            if (els.dv3) els.dv3.textContent = '—';
+            if (els.capsCount) els.capsCount.textContent = doneCount + ' ' + doneTxt + ' · total sin informar';
+            if (els.bar) els.bar.hidden = true;
+            if (els.next) {
+                els.next.hidden = !nextOpen;
+                if (nextOpen) {
+                    els.next.textContent = (doneCount > 0 ? 'Seguir con el ' : 'Empezar por el ') + L.one.toLowerCase() + ' ' + nextOpen;
+                    els.next.setAttribute('data-target', String(nextOpen));
+                }
+            }
+            if (els.complete) els.complete.hidden = true;
+            var openCounts = { todos: total, hechos: doneCount, pendientes: total - doneCount };
+            Object.keys(openCounts).forEach(function (k) {
+                var c = document.querySelector('[data-filter-count="' + k + '"]');
+                if (c) c.textContent = String(openCounts[k]);
+            });
+            return;
+        }
 
         if (els.dl1) els.dl1.textContent = L.many + (S.source === 'mangadex' ? ' (MangaDex)' : (S.source === 'aired' ? ' (emitidos)' : ''));
         if (els.dv1) els.dv1.textContent = total > 0 ? String(total) : sinTotal;
@@ -416,6 +460,7 @@
     }
 
     function renderAll() {
+        syncOpenTotal();
         renderHero();
         renderList();
     }
@@ -690,7 +735,9 @@
 
     // AniList no informó el total: se arma la lista con el conteo de MangaDex.
     function loadCountsFromMangaDex() {
-        if (S.isAnime || S.total > 0 || typeof window.resolveMangaDexAggregateCounts !== 'function') return false;
+        // Novelas no: MangaDex solo tiene la adaptación a manga y sus tomos no
+        // son los de la novela.
+        if (S.isAnime || S.isNovela || S.total > 0 || typeof window.resolveMangaDexAggregateCounts !== 'function') return false;
         if (els.empty) {
             els.empty.textContent = 'Buscando ' + S.labels.many.toLowerCase() + ' en MangaDex…';
             els.empty.hidden = false;
@@ -776,12 +823,34 @@
             if (els.empty) els.empty.hidden = true;
             if (els.toolbar) els.toolbar.hidden = false;
             if (els.jump) {
-                els.jump.hidden = !(S.total > 24);
+                els.jump.hidden = S.open || !(S.total > 24);
                 if (els.jumpInput) els.jumpInput.max = String(S.total);
                 var jl = q('[data-jump-label]');
                 if (jl) jl.textContent = 'Ir al ' + L.one.toLowerCase();
             }
         }
+        if (els.openForm) els.openForm.hidden = !S.open;
+    }
+
+    // "Voy por el tomo N": marca del 1 al N lo que falte.
+    function onOpenFormSubmit(e) {
+        e.preventDefault();
+        var input = els.openInput;
+        var n = Math.floor(Number(input ? input.value : ''));
+        var setMsg = function (t) { if (els.openStatus) els.openStatus.textContent = t || ''; };
+        if (!(n >= 1 && n <= MAX_BULK)) {
+            if (input) input.setAttribute('aria-invalid', 'true');
+            setMsg('Escribí un número del 1 al ' + MAX_BULK + '.');
+            return;
+        }
+        if (input) input.setAttribute('aria-invalid', 'false');
+        if (!liveSignedIn()) { setMsg('Ingresá para guardar por qué tomo vas.'); return; }
+        var pend = pendingUpTo(n, S.done);
+        if (!pend.length) { setMsg('Ya tenías marcados del 1 al ' + n + '.'); return; }
+        setMsg('Guardando…');
+        markNumbers(pend, true).then(function (ok) {
+            setMsg(ok ? 'Listo: marcados del 1 al ' + n + '.' : 'No se pudo guardar. Probá de nuevo.');
+        });
     }
 
     // ─── Datos externos (best-effort) ────────────────────────────────────────
@@ -848,7 +917,7 @@
     }
 
     function loadVolumeDetails() {
-        if (typeof window.resolveMangaDexVolumeDetails !== 'function') return;
+        if (S.isNovela || typeof window.resolveMangaDexVolumeDetails !== 'function') return;
         try {
             Promise.resolve(window.resolveMangaDexVolumeDetails({ id: S.id, title: S.title, title_english: S.titleAlt }))
                 .then(function (details) {
@@ -861,7 +930,7 @@
     }
 
     function loadChapterVolumes() {
-        if (typeof window.resolveMangaDexChapterVolumeMap !== 'function') return;
+        if (S.isNovela || typeof window.resolveMangaDexChapterVolumeMap !== 'function') return;
         try {
             Promise.resolve(window.resolveMangaDexChapterVolumeMap({ id: S.id, title: S.title, title_english: S.titleAlt }))
                 .then(function (map) {
@@ -909,7 +978,8 @@
             more: q('[data-more]'), bar: q('[data-progress-bar]'), fill: q('[data-progress-fill]'),
             track: q('[data-progress-track]'), next: q('[data-next]'), complete: q('[data-complete]'),
             toolbar: q('[data-toolbar]'), jump: q('[data-jump]'), jumpInput: q('[data-jump-input]'),
-            hint: q('[data-hint]'), dialog: q('[data-dialog]'), detailHref: ''
+            hint: q('[data-hint]'), dialog: q('[data-dialog]'), detailHref: '',
+            openForm: q('[data-open-form]'), openInput: q('[data-open-input]'), openStatus: q('[data-open-status]')
         };
 
         document.title = 'Mirudoku | ' + S.title;
@@ -954,6 +1024,10 @@
         if (dl) dl.setAttribute('href', els.detailHref);
 
         readLocalProgress();
+        if (S.isNovela && !(S.total > 0)) {
+            S.open = true;
+            syncOpenTotal();
+        }
         applyMode();
         var buscando = loadCountsFromMangaDex() || loadAiredEpisodes();
         if (!(S.total > 0) && !buscando && els.empty) {
@@ -991,6 +1065,7 @@
                 if (e.key === 'Escape' && els.dialog.hasAttribute('open') && typeof els.dialog.showModal !== 'function') closeItem();
             });
         }
+        if (els.openForm) els.openForm.addEventListener('submit', onOpenFormSubmit);
         if (els.jump) els.jump.addEventListener('submit', function (e) {
             e.preventDefault();
             var ok = goTo(els.jumpInput ? els.jumpInput.value : '');
@@ -1019,6 +1094,7 @@
         progressKey: progressKey,
         pendingUpTo: pendingUpTo,
         modeFromCounts: modeFromCounts,
+        openTotal: openTotal,
         airedFromAnime: airedFromAnime,
         goTo: function (n) { return S ? goTo(n) : false; },
         openItem: function (n) { if (S) openItem(n); },
