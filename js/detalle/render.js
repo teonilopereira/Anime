@@ -829,6 +829,9 @@ function renderDetalle(item, nombreUrl, categoria) {
             // principal. Se vuelve a llamar tras "Mostrar más" para cubrir los
             // cuadros recién agregados (el mapa ya queda cacheado, es barato).
             const loadDetailVolCovers = () => {
+                // Solo manga: MangaDex no tiene novelas ligeras y le ponía a
+                // cada tomo de la novela la tapa del tomo del manga.
+                if (categoria !== 'manga') return;
                 if (typeof window.applyMangaDexVolumeCovers !== 'function') return;
                 try {
                     window.applyMangaDexVolumeCovers({
@@ -932,7 +935,21 @@ function renderDetalle(item, nombreUrl, categoria) {
                 const loadingEl = localLayout.querySelector('[data-vol-loading]');
                 const emptyEl = localLayout.querySelector('[data-vol-empty]');
                 if (loadingEl) loadingEl.hidden = true;
-                if (emptyEl) emptyEl.hidden = false;
+                if (emptyEl) {
+                    // Novela sin total: la página de volúmenes deja marcar
+                    // "voy por el tomo N" aunque nadie informe cuántos hay.
+                    if (isNovela && item.id) {
+                        const volsUrl = 'volumenes.html?cat=novelas'
+                            + '&id=' + encodeURIComponent(String(item.id))
+                            + '&nombre=' + encodeURIComponent(item.titulo || '')
+                            + '&img=' + encodeURIComponent(item.img || '')
+                            + '&total=0&prefix=VOL'
+                            + '&estado=' + encodeURIComponent(rawStatus);
+                        emptyEl.innerHTML = 'Ninguna fuente informa cuántos tomos tiene. '
+                            + `<a href="${escapeHtml(volsUrl)}">Marcá por cuál vas</a> y la lista crece sola.`;
+                    }
+                    emptyEl.hidden = false;
+                }
                 focusVolGrid();
             }
 

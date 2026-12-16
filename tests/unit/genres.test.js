@@ -94,6 +94,10 @@ describe('con la colección de AniList', () => {
     expect(nombres(G.paraCategoria('anime', false))).not.toContain('Long Strip');
   });
 
+  it('en novelas no ofrece tags que solo cubre MangaDex (darían cero resultados)', () => {
+    expect(nombres(G.paraCategoria('novelas', false))).not.toContain('Long Strip');
+  });
+
   it('oculta los tags +18 de AniList sin el filtro NSFW', () => {
     expect(nombres(G.paraCategoria('anime', false))).not.toContain('Incest');
     expect(nombres(G.paraCategoria('anime', true))).toContain('Incest');

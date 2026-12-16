@@ -138,6 +138,22 @@ for (const [nombre, viewport] of Object.entries(VIEWPORTS)) {
       await comprobar();
     });
 
+    test('novelas: si AniList no responde, muestra las populares con un aviso', async ({ page }) => {
+      const comprobar = await vigilar(page);
+      await page.route('https://graphql.anilist.co/**', (route) => route.abort());
+      await page.route('**/api/populares?**', (route) => route.fulfill({
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ items: [
+          { id: 5, title: 'Novela popular de prueba', status: 'RELEASING', format: 'NOVEL', volumes: 0, chapters: 0, images: { jpg: { large_image_url: '', image_url: '' } } },
+        ] }),
+      }));
+      await page.goto('/novelas.html');
+      await expect(page.locator('.catalog-respaldo')).toBeVisible({ timeout: 20_000 });
+      await expect(page.locator('.catalog-neon-card').first()).toContainText('Novela popular de prueba');
+      await comprobar();
+    });
+
     if (nombre === 'movil') {
       test('barra del celular: cada pestaña muestra su nombre', async ({ page }) => {
         const comprobar = await vigilar(page);

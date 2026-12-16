@@ -194,6 +194,8 @@
         "card.empty.titulo":        "The API returned no {tipo} for this page.",
         "card.empty.detalle":       "Possible rate limit. Wait a few seconds and reload.",
         "card.err.titulo":          "Couldn't load the {tipo} catalog.",
+        "card.respaldo.kicker":     "AniList isn't responding",
+        "card.respaldo.detalle":    "Here are the most popular {tipo} for now. Tap Retry to see the full catalog.",
 
         // ── Detail ───────────────────────────────────────────────────────
         "detail.cargando":        "Fetching detail from the API...",
