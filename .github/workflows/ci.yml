@@ -21,18 +21,6 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      # TEMPORAL: imprime los artefactos del build para copiarlos al commit.
-      - name: Artefactos temporales
-        run: |
-          npm run build
-          git status --porcelain | awk '{print $2}' > /tmp/cambios.txt
-          cat /tmp/cambios.txt
-          echo "===TAR-INICIO==="
-          tar czf - -T /tmp/cambios.txt | base64 -w0
-          echo
-          echo "===TAR-FIN==="
-          git stash -u
-
       - name: Tests
         run: npm test
 
