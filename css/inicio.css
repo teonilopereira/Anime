@@ -666,31 +666,110 @@ body.menu-page #main-content {
 
 .home-top-more:hover { color: var(--text-main); }
 
-/* En teléfono: el renglón de presentación se apila, el cartel va arriba a
-   todo el ancho y la lista abajo. */
+/* En teléfono todo lo de arriba entra en una pantalla: presentación de dos
+   renglones con los botones en fila, el cartel más bajo y del 2 al 5 como
+   cuatro pósters chicos en una fila debajo, en vez de cuatro renglones. */
 @media (max-width: 700px) {
-    .home-hero { grid-template-columns: 1fr; }
+    .home-hero {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
+    .home-hero-title { font-size: 1.15rem; }
+
+    .home-hero-sub { font-size: 0.95rem; }
 
     .home-hero-actions {
         grid-column: 1;
         grid-row: auto;
+        flex-wrap: nowrap;
         justify-content: flex-start;
-        margin-top: 6px;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    .home-hero-btn {
+        flex: 1 1 0;
+        justify-content: center;
+        padding: 0 12px;
+        font-size: 0.95rem;
+        text-align: center;
+    }
+
+    .home-top { gap: 12px; }
+
+    .home-top-head { gap: 8px; }
+
+    .home-top-label { font-size: 0.95rem; }
+
+    .home-top-tabs .q-tab {
+        padding: 0 14px;
+        font-size: 0.95rem;
     }
 
     .home-top-strip {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         grid-template-rows: none;
+        gap: 12px 8px;
         height: auto;
     }
 
     .home-top-item.is-feature {
+        grid-column: 1 / -1;
         grid-row: auto;
-        min-height: clamp(340px, 92vw, 440px);
+        min-height: clamp(280px, 78vw, 360px);
     }
 
-    .home-top-item:not(.is-feature) { min-height: 90px; }
+    .home-top-item.is-feature .home-top-copy {
+        gap: 8px;
+        padding: 20px;
+    }
 
+    .home-top-item.is-feature .home-top-title { font-size: clamp(1.5rem, 7vw, 2rem); }
+
+    /* Puestos 2 a 5: póster con el número encima y el título abajo. */
+    .home-top-item:not(.is-feature) a.home-top-slat {
+        position: relative;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    .home-top-thumb {
+        width: 100%;
+        height: auto;
+        max-height: none;
+        aspect-ratio: 2 / 3;
+        border: 1px solid var(--home-line);
+    }
+
+    .home-top-item:not(.is-feature) a.home-top-slat:hover .home-top-thumb {
+        border-color: var(--accent-cyan);
+    }
+
+    .home-top-item:not(.is-feature) .home-top-rank {
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        min-width: 0;
+        padding: 3px 7px;
+        border-radius: 8px;
+        background: rgba(6, 5, 11, 0.78);
+        color: #00f2ff;
+        font-size: 0.95rem;
+    }
+
+    .home-top-item:not(.is-feature) .home-top-title {
+        font-size: 0.82rem;
+        line-height: 1.15;
+    }
+
+    .home-top-slat.home-carousel-skeleton { aspect-ratio: 2 / 3; }
+
+    .home-top-item.is-feature .home-top-slat.home-carousel-skeleton { aspect-ratio: auto; }
 }
 
 /* ══════════════════════════════════════════════════════════════
