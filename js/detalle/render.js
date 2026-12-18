@@ -166,7 +166,7 @@ function renderDetalle(item, nombreUrl, categoria) {
         ? (Number(nextEp.episode) || 0)
         : 0;
     const airedCount = nextEpNum > 0 ? nextEpNum - 1 : 0;
-    const score = item.score ?? item.puntaje ?? item.calificacion ?? 'N/A';
+    const score = item.score ?? item.puntaje ?? item.calificacion ?? 'Sin dato';
     // Puntaje de AniList (0–10) también en estrellas, estilo QRating de solo
     // lectura: cinco estrellas rellenas en proporción (9,1 → 4,55 estrellas).
     const scoreNum = Number(score);
@@ -181,8 +181,8 @@ function renderDetalle(item, nombreUrl, categoria) {
     // manga muestra sus capítulos y el anime sus temporadas.
     const secondStatLabel = isMangaOrNovela ? 'Capítulos' : 'Temporadas';
     const secondStatValue = isMangaOrNovela
-        ? (Number(item.chapters ?? item.capitulos) || '—')
-        : (isAnime ? (getAnimeStructure(item).temporadasCount || '—') : '—');
+        ? (Number(item.chapters ?? item.capitulos) || missingTotal)
+        : (isAnime ? (getAnimeStructure(item).temporadasCount || 'Sin dato') : 'No aplica');
 
     const summaryText = resumen || item.sinopsis || item.descripcion || item.info || 'Sin sinopsis disponible.';
 

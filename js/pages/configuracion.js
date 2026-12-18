@@ -758,6 +758,29 @@ window.addEventListener('supabase-ready', () => {
         return m && typeof m.get === 'function' && typeof m.pending === 'function' ? m : null;
     }
 
+    // Episodios y capítulos marcados sin conexión van a otra cola
+    // (progressSyncQueue, js/core/progreso.js). Se suman acá para que
+    // "Todo sincronizado" no aparezca mientras queda progreso por guardar.
+    function progreso() {
+        const p = window.AppProgreso;
+        return p && typeof p.readQueue === 'function' ? p : null;
+    }
+
+    function progresoPendiente() {
+        const p = progreso();
+        if (!p) return 0;
+        try {
+            const owner = p.queueOwner(window.AppSupabase);
+            return p.readQueue().filter(function (op) { return op && p.ownsOp(op, owner); }).length;
+        } catch (e) { return 0; }
+    }
+
+    function pendientes(m) {
+        let n = 0;
+        try { n = Number(m.pending()) || 0; } catch (e) { n = 0; }
+        return n + progresoPendiente();
+    }
+
     function signedIn() {
         try { return !!(window.AppSupabase && window.AppSupabase.isSignedIn && window.AppSupabase.isSignedIn()); }
         catch (e) { return false; }
@@ -775,9 +798,8 @@ window.addEventListener('supabase-ready', () => {
         if (!m || !signedIn()) { box.hidden = true; return; }
         box.hidden = false;
 
-        let n = 0;
+        const n = pendientes(m);
         let data = null;
-        try { n = Number(m.pending()) || 0; } catch (e) { n = 0; }
         try { data = m.get(); } catch (e) { data = null; }
 
         pendingEl.textContent = n === 0
@@ -808,11 +830,15 @@ window.addEventListener('supabase-ready', () => {
         btn.setAttribute('aria-busy', 'true');
         try { await m.drain(); }
         catch (e) { console.warn('[config] sync drain:', e); }
+        const p = progreso();
+        if (p && typeof p.drain === 'function') {
+            try { await p.drain(); }
+            catch (e) { console.warn('[config] progreso drain:', e); }
+        }
         draining = false;
         btn.removeAttribute('aria-busy');
         render();
-        let left = 0;
-        try { left = Number(m.pending()) || 0; } catch (e) { left = 0; }
+        const left = pendientes(m);
         if (left === 0) toast(notifT('config.sync.ok', '✅ Todo sincronizado'));
         else toast(notifT('config.sync.quedan', 'Quedan {n} cambios pendientes. Se reintentan solos.', { n: left }), true);
     });
@@ -821,8 +847,9 @@ window.addEventListener('supabase-ready', () => {
     window.addEventListener('supabase-auth-changed', render);
     window.addEventListener('online', function () { setTimeout(render, 1500); });
     window.addEventListener('i18n:changed', render);
+    window.addEventListener('progress-updated', render);
     window.addEventListener('storage', function (e) {
-        if (!e.key || e.key === 'syncQueue' || e.key === 'ad:metrics:sync') render();
+        if (!e.key || e.key === 'syncQueue' || e.key === 'progressSyncQueue' || e.key === 'ad:metrics:sync') render();
     });
     // states.js y supabase-config cargan defer/async: repintar cuando ya estén.
     window.addEventListener('load', render);

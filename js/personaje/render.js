@@ -147,10 +147,15 @@
         if (error) {
             error.hidden = state !== 'error';
             if (state === 'error') {
+                // La etiqueta corta (No encontrado, No se pudo cargar...) va
+                // arriba y la explicación es el título: antes un fallo de red
+                // decía "No encontrado" arriba y "Error" como título.
+                var k = document.getElementById('persona-error-kicker');
                 var t = document.getElementById('persona-error-title');
                 var m = document.getElementById('persona-error-msg');
-                if (t && title) t.textContent = title;
-                if (m) m.textContent = msg || '';
+                if (k && title) k.textContent = title;
+                if (t && msg) t.textContent = msg;
+                if (m) { m.textContent = ''; m.hidden = true; }
             }
         }
     }
@@ -373,7 +378,7 @@
         var params = getParams();
         var numId = Number(params.id);
         if (!params.id || !Number.isFinite(numId) || numId <= 0) {
-            setState('error', 'Faltan parámetros', 'Abrí una ficha desde el reparto de un anime o manga.');
+            setState('error', 'Enlace incompleto', 'Abrí una ficha desde el reparto de un anime o manga.');
             return;
         }
         var fetcher = params.tipo === 'staff' ? window.getStaffById : window.getCharacterById;
@@ -391,7 +396,7 @@
             paint(data);
         } catch (err) {
             console.warn('personaje init error:', err);
-            setState('error', 'Error', 'Hubo un problema al cargar la ficha. Probá de nuevo.');
+            setState('error', 'No se pudo cargar', 'No pudimos traer los datos de la ficha. Revisá tu conexión y recargá la página.');
         }
     }
 

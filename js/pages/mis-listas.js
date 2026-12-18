@@ -373,7 +373,7 @@ async function renderCalendario() {
         `).join('');
     } catch (e) {
         console.warn('renderCalendario error:', e);
-        renderEmpty(host, 'Error', 'No se pudo cargar el calendario. Probá de nuevo en unos segundos.');
+        renderEmpty(host, 'No se pudo cargar el calendario', 'Puede ser la conexión. Probá de nuevo en unos segundos.');
     } finally {
         _calendarLoading = false;
     }

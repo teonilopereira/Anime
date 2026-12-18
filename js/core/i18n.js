@@ -437,7 +437,7 @@
             "config.motion.titulo":  "Reducir animaciones",
             "config.motion.desc":     "Menos efectos visuales para navegación más suave.",
             "config.public.titulo":  "Perfil público",
-            "config.public.desc":    "Permitir que otros usuarios vean tu perfil.",
+            "config.public.desc":    "Si lo activás, otras personas ven tu nombre, tu foto, tu nivel, tu apodo y cuántos títulos viste, y lo que marcás aparece en el muro de la comunidad. Tu email nunca se muestra. Con el perfil privado, en el ranking solo figuran tu usuario, tu nivel y tu apodo.",
             "config.nsfw.titulo":    "Mostrar contenido NSFW",
             "config.nsfw.desc":      "Activar para ver contenido para adultos en el catálogo.",
             "config.fondo":          "FONDO DE PANTALLA",

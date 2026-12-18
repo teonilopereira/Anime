@@ -593,6 +593,25 @@
     background: rgba(var(--neon-purple-rgb),0.06);
     transform: translateY(-2px);
 }
+.perfil-activity-empty {
+    grid-column: 1 / -1;
+    padding: 18px 16px;
+    border: 1px dashed var(--border-subtle);
+    border-radius: 10px;
+    text-align: center;
+}
+.perfil-activity-empty-title {
+    margin: 0 0 4px;
+    font-weight: 700;
+    color: var(--text-main);
+}
+.perfil-activity-empty-text {
+    margin: 0;
+    font-family: var(--font-reading);
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
 .perfil-activity-icon-wrap {
     width: 36px;
     height: 36px;

@@ -444,7 +444,7 @@
         "config.motion.titulo":   "Reduce animations",
         "config.motion.desc":     "Fewer visual effects for smoother navigation.",
         "config.public.titulo":   "Public profile",
-        "config.public.desc":     "Allow other users to view your profile.",
+        "config.public.desc":     "When it's on, other people see your name, photo, level, nickname and how many titles you've watched, and what you mark shows up on the community wall. Your email is never shown. With a private profile, the ranking only shows your username, level and nickname.",
         "config.nsfw.titulo":     "Show NSFW content",
         "config.nsfw.desc":       "Enable to see adult content in the catalog.",
         "config.fondo":           "BACKGROUND",

@@ -103,4 +103,31 @@ describe('Configuración · bloque Sincronización', () => {
     window.dispatchEvent(new Event('supabase-auth-changed'));
     expect(document.getElementById('cfgSync').hidden).toBe(false);
   });
+
+  it('suma los episodios marcados sin conexión (progressSyncQueue) de esta cuenta', async () => {
+    const m = fakeMetrics({ pending: 1 });
+    vi.resetModules();
+    localStorage.clear();
+    document.body.innerHTML = BODY;
+    const setProgress = vi.fn(async () => true);
+    window.AppSupabase = { isSignedIn: () => true, getCurrentUserSync: () => ({ id: 'u1' }), setProgress };
+    delete window.waitForSupabase;
+    delete window.DetalleProgress;
+    window.AppSyncMetrics = m;
+    localStorage.setItem('progressSyncQueue', JSON.stringify([
+      { category: 'anime', itemId: '1', key: 's:1|ep:3', value: true, ts: 1, owner: 'u1' },
+      { category: 'anime', itemId: '1', key: 's:1|ep:4', value: true, ts: 2, owner: 'u1' },
+      { category: 'anime', itemId: '9', key: 's:1|ep:1', value: true, ts: 3, owner: 'otra' }
+    ]));
+    await import('../../js/core/progreso.js?t=' + Math.random());
+    await import('../../js/pages/configuracion.js?t=' + Math.random());
+    await flush();
+    expect(document.getElementById('cfgSyncPending').textContent).toContain('3 cambios pendientes');
+    m.state.pending = 0;
+    document.getElementById('cfgSyncRetry').click();
+    await flush();
+    expect(setProgress).toHaveBeenCalledTimes(2);
+    expect(document.getElementById('cfgSyncPending').textContent).toBe('Todo sincronizado.');
+    delete window.AppProgreso;
+  });
 });

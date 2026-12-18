@@ -28,10 +28,15 @@
         if (error) {
             error.hidden = state !== 'error';
             if (state === 'error') {
+                // La etiqueta corta (No encontrado, No se pudo cargar...) va
+                // arriba y la explicación es el título: antes un fallo de red
+                // decía "No encontrado" arriba y "Error" como título.
+                var k = document.getElementById('estudio-error-kicker');
                 var t = document.getElementById('estudio-error-title');
                 var m = document.getElementById('estudio-error-msg');
-                if (t && title) t.textContent = title;
-                if (m) m.textContent = msg || '';
+                if (k && title) k.textContent = title;
+                if (t && msg) t.textContent = msg;
+                if (m) { m.textContent = ''; m.hidden = true; }
             }
         }
     }
@@ -164,7 +169,7 @@
         }
 
         if (!Number.isFinite(numId) || numId <= 0) {
-            setState('error', name ? 'No encontrado' : 'Faltan parámetros',
+            setState('error', name ? 'No encontrado' : 'Enlace incompleto',
                 name ? 'No se encontró el estudio "' + name + '" en AniList.'
                      : 'Abrí una ficha de estudio desde la página de un anime.');
             return;
@@ -178,7 +183,7 @@
             paint(data);
         } catch (err) {
             console.warn('estudio init error:', err);
-            setState('error', 'Error', 'Hubo un problema al cargar el estudio. Probá de nuevo.');
+            setState('error', 'No se pudo cargar', 'No pudimos traer los datos del estudio. Revisá tu conexión y recargá la página.');
         }
     }
 
