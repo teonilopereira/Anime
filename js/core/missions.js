@@ -173,6 +173,11 @@
         viewed: 'visto'
     };
 
+    // La mascota (si está encendida) salta y festeja.
+    function celebrate(kind) {
+        try { window.dispatchEvent(new CustomEvent('mirudoku:mascot-celebrate', { detail: { kind: kind } })); } catch (_) { /* navegador viejo */ }
+    }
+
     function notify() {
         try { window.dispatchEvent(new CustomEvent('missions-updated')); } catch (_) { /* navegador viejo */ }
     }
@@ -234,6 +239,7 @@
 
         completed.forEach(function (m) { grant(uid, m.xp, 'Misión cumplida: ' + m.label); });
         if (bonus) grant(uid, DAILY_BONUS_XP, '¡Completaste todas las misiones de hoy!');
+        if (completed.length || bonus) celebrate('mission');
         notify();
         return completed;
     }

@@ -399,7 +399,7 @@
         "config.mascota.elegir":     "🐾 Choose your character",
         "personajes.titulo":         "CHOOSE YOUR CHARACTER",
         "personajes.subtitulo":      "Tap a character to have it follow you around the app.",
-        "personajes.nota":           "The change applies instantly and is saved on this device.",
+        "personajes.nota":           "The change applies instantly. Some characters unlock as you level up, and affection grows with pets.",
         "personajes.volver":         "← Back to settings",
         "config.idioma":          "Language",
         "config.tema":            "Theme",
@@ -433,10 +433,10 @@
         "config.notif.toast_pausa7": "⏸ Alerts paused for 7 days",
         "config.notif.toast_reanudar": "🔔 Alerts resumed",
         // ── fin retencion-notificaciones ──
-        "config.mascota.titulo":  "Rimuru character",
-        "config.mascota.desc":    "Rimuru the slime announces notifications by speaking on-screen.",
-        "config.roam.titulo":     "Roaming Rimuru",
-        "config.roam.desc":       "Rimuru wanders the screen and perches on cards and the bar.",
+        "config.mascota.titulo":  "Pet",
+        "config.mascota.desc":    "Your pet announces notifications by speaking on-screen.",
+        "config.roam.titulo":     "Roaming pet",
+        "config.roam.desc":       "Your pet wanders the screen and perches on cards and the bar.",
         "config.sugerido.titulo": "Personalized suggested content",
         "config.sugerido.desc":   "Recommendations based on your taste.",
         "config.compact.titulo":  "Compact cards",
@@ -525,6 +525,8 @@
         "retos.mes_pasado":        "Last month",
         "retos.push":              "Want a heads-up when a new episode of what you’re watching comes out?",
         "retos.push_btn":          "Turn on alerts",
+        "retos.mascotas":          "Missions and challenges give you EXP. Level up to unlock new pets.",
+        "retos.mascotas_btn":      "See pets",
 
         "compare.titulo": "COMPARE",
         "compare.desc":   "Compare two titles side by side.",
@@ -637,7 +639,7 @@
         "privacy.s6.p":     "If you have any questions about our privacy policy, you can contact us at:",
         // ── mejora-comunidad: public profile and wall (privacidad.html) ──
         "privacy.social.h":  "Public profile and community wall",
-        "privacy.social.p1": "Your profile is private by default. Only if you turn on “Public profile” in Settings → Privacy can other people see, at usuario.html?u=your-username, your name, photo, title, level and how many favorites and watched items you have, and your “Likes” and “Watched” show up on the community wall.",
+        "privacy.social.p1": "Your profile is private by default. Only if you turn on “Public profile” in Settings → Privacy can other people see, at usuario.html?u=your-username, your name, photo, title, pet, level and how many favorites and watched items you have, and your “Likes” and “Watched” show up on the community wall.",
         "privacy.social.p2": "Your email and sign-in provider are never shown. You can switch back to private at any time: from then on your profile and activity stop being shown, because the filter is applied in the database.",
         // ── end mejora-comunidad ──
         // ── retencion-engagement: privacy (#3), sync in Settings (#6), public profile and wall (#19) ──
