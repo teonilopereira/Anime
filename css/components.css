@@ -2478,10 +2478,12 @@ body.reduce-motion .q-linear--indeterminate .q-linear__bar {
     white-space: nowrap;
 }
 
-.q-badge--viendo     { --q-badge-color: #0e7490; }
-.q-badge--pendiente  { --q-badge-color: #9333ea; }
-.q-badge--pausado    { --q-badge-color: #b45309; }
-.q-badge--abandonado { --q-badge-color: #e11d48; }
+/* Colores de estado compartidos (css/base.css, --estado-*-fondo). */
+.q-badge--viendo     { --q-badge-color: var(--estado-viendo-fondo); }
+.q-badge--pendiente  { --q-badge-color: var(--estado-pendiente-fondo); }
+.q-badge--pausado    { --q-badge-color: var(--estado-pausado-fondo); }
+.q-badge--abandonado { --q-badge-color: var(--estado-abandonado-fondo); }
+.q-badge--visto      { --q-badge-color: var(--estado-visto-fondo); }
 
 .q-badge--outline {
     --q-badge-color: var(--accent-cyan);

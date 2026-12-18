@@ -7,11 +7,13 @@ const LIST_FILTERS = Object.freeze({
     DROPPED: 'abandonado'
 });
 
+// Estados de seguimiento: mismos nombres que la ficha y mismos colores en toda
+// la app (variables --estado-* de css/base.css).
 const WSTATUS_BADGES = Object.freeze({
-    viendo:     { label: '▶ Viendo',     color: '#4d86ff' },
-    pendiente:  { label: '🕒 Pendiente',  color: '#f59e0b' },
-    pausado:    { label: '⏸ En pausa',   color: '#94a3b8' },
-    abandonado: { label: '✕ Abandonado', color: '#ef4444' }
+    viendo:     { label: '▶ Viendo',     color: 'var(--estado-viendo)' },
+    pendiente:  { label: '🕒 Pendiente',  color: 'var(--estado-pendiente)' },
+    pausado:    { label: '⏸ En pausa',   color: 'var(--estado-pausado)' },
+    abandonado: { label: '✕ Abandonado', color: 'var(--estado-abandonado)' }
 });
 
 const CATEGORY_LABELS = Object.freeze({
@@ -111,7 +113,10 @@ function getAllItems() {
                 titulo: state.meta?.titulo || state.titulo || '',
                 img: state.meta?.img || state.img || '',
                 info: state.meta?.info || state.info || '',
-                status: state.meta?.status || state.status || ''
+                status: state.meta?.status || state.status || '',
+                // Total de episodios/volúmenes (migración 016): sin esto,
+                // "Ep. N de M" quedaba sin la M en lo que viene del servidor.
+                total: Number(state.meta?.total || state.total || 0) || undefined
             }, state.category);
         });
     }
@@ -382,11 +387,11 @@ let currentView = (function () {
 })();
 
 const STATUS_COLORS = Object.freeze({
-    viendo: 'var(--accent-cyan)',
-    pendiente: '#f59e0b',
-    pausado: '#94a3b8',
-    abandonado: '#ef4444',
-    visto: '#c77dff'
+    viendo: 'var(--estado-viendo)',
+    pendiente: 'var(--estado-pendiente)',
+    pausado: 'var(--estado-pausado)',
+    abandonado: 'var(--estado-abandonado)',
+    visto: 'var(--estado-visto)'
 });
 
 const CATEGORY_ACCENTS = Object.freeze({ anime: 'var(--accent-cyan)', manga: '#22c55e', novelas: '#f43f5e' });
@@ -394,26 +399,17 @@ const CATEGORY_ACCENTS = Object.freeze({ anime: 'var(--accent-cyan)', manga: '#2
 const HEART_SVG = '<svg viewBox="0 0 24 24" fill="#ff5fa2" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.3C1 8 3.4 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.6 0 6 3.5 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>';
 
 // Progreso marcado por ítem, recorriendo UserStore UNA sola vez por render.
-// Clave del mapa: "<categoria>:<id>" → { count, unit }.
+// La regla (qué claves cuentan, qué unidad gana) es la de js/core/progreso.js,
+// la misma que usa la portada. Clave del mapa: "<categoria>:<id>" →
+// { count, unit, keys }. También lo usa mis-listas-logros.js.
 function buildProgressIndex(userId) {
     const index = new Map();
-    const prefix = 'u:' + userId + '|';
-    const add = (key, unit) => {
-        const prev = index.get(key);
-        // Si un manga tiene capítulos y volúmenes marcados, cuentan los capítulos
-        if (prev && prev.unit === 'cap' && unit === 'vol') return;
-        if (prev && prev.unit === unit) prev.count++;
-        else index.set(key, { count: 1, unit });
-    };
-    try {
-        UserStore.keys().forEach((key) => {
-            if (!key.startsWith(prefix) || !UserStore.getItem(key)) return;
-            let m = key.match(/\|anime:([^|]+)\|s:\d+\|ep:\d+$/);
-            if (m) { add('anime:' + m[1], 'ep'); return; }
-            m = key.match(/\|(manga|novela):([^|]+)\|(vol|ch):\d+$/);
-            if (m) add((m[1] === 'novela' ? 'novelas' : 'manga') + ':' + m[2], m[3] === 'ch' ? 'cap' : 'vol');
-        });
-    } catch (e) { console.warn('buildProgressIndex failed:', e); }
+    const P = window.AppProgreso;
+    if (!P) return index;
+    P.storeIndex(userId).forEach((keys, key) => {
+        const r = P.resumen(key.split(':')[0], keys, 0);
+        if (r.count) index.set(key, { count: r.count, unit: r.unit, keys });
+    });
     return index;
 }
 
@@ -445,7 +441,8 @@ function renderTile(entry, progress) {
     const total = itemTotal(item);
     const prog = progress.get(item.__category + ':' + item.id);
     const pct = entry.viewed ? 100 : (prog && total ? Math.min(100, Math.round((prog.count / total) * 100)) : 0);
-    const meta = entry.viewed && !entry.wstatus ? 'Terminado' : (progressLabel(prog, total) || category);
+    // Visto ya lo dice la insignia: el renglón queda con la categoría.
+    const meta = entry.viewed && !entry.wstatus ? category : (progressLabel(prog, total) || category);
     const color = status ? status.color : STATUS_COLORS.visto;
     return `
         <li>
@@ -558,6 +555,20 @@ function ensureContinueTools(section) {
     sort.addEventListener('change', () => { continueSort = sort.value || 'progreso'; renderContinue(); });
 }
 
+// "En curso" con la misma regla que la portada: lo marcado como Viendo, o lo
+// que tiene progreso y no está visto, en pausa ni abandonado.
+function isEnCurso(entry, progress) {
+    if (entry.wstatus === 'viendo') return true;
+    const prog = progress.get(entry.item.__category + ':' + entry.item.id);
+    return !!(prog && prog.count && !entry.viewed && entry.wstatus !== 'abandonado' && entry.wstatus !== 'pausado');
+}
+
+function continueLink(item) {
+    // La ficha abre con la grilla de episodios/tomos a la vista (#epGrid).
+    const link = getItemLink(item);
+    return link === '#' ? link : link + '#epGrid';
+}
+
 function renderContinue() {
     const section = document.getElementById('continueSection');
     const rail = document.getElementById('continueRail');
@@ -566,13 +577,16 @@ function renderContinue() {
     const userId = getCurrentUserIdSafe();
     if (userId === 'Invitado') { section.hidden = true; return; }
 
+    const P = window.AppProgreso;
+    const progress = buildProgressIndex(userId);
     const all = getAllItems()
         .map((item) => getUserItemState(userId, item))
-        .filter((e) => e.wstatus === 'viendo');
+        .filter((e) => isEnCurso(e, progress));
 
     section.hidden = !all.length;
     if (!all.length) { rail.innerHTML = ''; return; }
     ensureContinueTools(section);
+    bindContinuePlus(rail);
 
     const entries = all
         .filter((e) => continueCatFilter === 'all' || e.item.__category === continueCatFilter)
@@ -589,28 +603,66 @@ function renderContinue() {
         return;
     }
 
-    const progress = buildProgressIndex(userId);
     rail.innerHTML = entries.map(({ item }) => {
         const cat = item.__category;
         const total = itemTotal(item);
         const prog = progress.get(cat + ':' + item.id);
-        const pct = prog && total ? Math.min(100, Math.round((prog.count / total) * 100)) : 0;
+        const keys = prog ? prog.keys : [];
+        const res = P ? P.resumen(cat, keys, total) : { pct: 0, texto: 'Sin progreso marcado' };
+        const step = P ? P.nextStep(cat, keys, total) : null;
         const title = escapeHtml(item.titulo);
-        const label = progressLabel(prog, total) || 'Sin progreso marcado';
+        const plus = step && step.pkey
+            ? `<button type="button" class="ml-cont-plus" data-plus-cat="${escapeHtml(cat)}" data-plus-id="${escapeHtml(String(item.id))}" aria-label="${escapeHtml(P.plusAria(cat, item.titulo, step))}">${escapeHtml(P.plusText(cat))}</button>`
+            : '';
         return `
             <article class="ml-cont-card" style="--cont-accent:${CATEGORY_ACCENTS[cat] || 'var(--accent-cyan)'}">
                 <img class="ml-cont-cover" src="${safeUrl(anilistCover(item.img, 'medium'))}" alt="" width="76" height="108" decoding="async" loading="lazy" data-fallback-catalog="1" data-title="${title}">
                 <div class="ml-cont-body">
                     <h3 class="ml-cont-title">${title}</h3>
                     <p class="ml-cont-meta">${escapeHtml(CATEGORY_LABELS[cat] || cat)}</p>
+                    ${step ? `<p class="ml-cont-step">${escapeHtml(P.stepText(step))}</p>` : ''}
                     <div class="ml-cont-foot">
-                        <div class="ml-cont-progress"><span>${escapeHtml(label)}</span>${pct ? `<span>${pct}%</span>` : ''}</div>
-                        <div class="ml-bar"><span style="width:${pct}%"></span></div>
-                        <a class="ml-cont-cta" href="${escapeHtml(getItemLink(item))}">${cat === 'anime' ? 'Seguir viendo' : 'Seguir leyendo'}</a>
+                        <div class="ml-cont-progress"><span>${escapeHtml(res.texto)}</span>${res.pct ? `<span>${res.pct}%</span>` : ''}</div>
+                        <div class="ml-bar"><span style="width:${res.pct}%"></span></div>
+                        <div class="ml-cont-actions">
+                            <a class="ml-cont-cta" href="${escapeHtml(continueLink(item))}">${cat === 'anime' ? 'Seguir viendo' : 'Seguir leyendo'}</a>
+                            ${plus}
+                        </div>
                     </div>
                 </div>
             </article>`;
     }).join('');
+}
+
+// "+1" desde la biblioteca, sin abrir la ficha: misma ruta que la portada
+// (js/core/progreso.js). marcar() guarda en UserStore antes de ir a la red,
+// así que se puede volver a pintar enseguida.
+function bindContinuePlus(rail) {
+    if (rail.dataset.plusBound) return;
+    rail.dataset.plusBound = '1';
+    rail.addEventListener('click', (e) => {
+        const btn = e.target instanceof Element ? e.target.closest('button.ml-cont-plus') : null;
+        const P = window.AppProgreso;
+        if (!btn || btn.disabled || !P) return;
+        e.preventDefault();
+        const cat = btn.getAttribute('data-plus-cat');
+        const id = btn.getAttribute('data-plus-id');
+        const item = getAllItems().find((it) => it.__category === cat && String(it.id) === id);
+        if (!item) return;
+        const userId = getCurrentUserIdSafe();
+        const prog = buildProgressIndex(userId).get(cat + ':' + id);
+        const step = P.nextStep(cat, prog ? prog.keys : [], itemTotal(item));
+        if (!step.pkey) return;
+        btn.disabled = true;
+        const pending = P.marcar({ category: cat, id: item.id, titulo: item.titulo }, step);
+        renderContinue();
+        render(filterModeState);
+        // Devolver el foco al botón nuevo de la misma tarjeta (teclado y lector).
+        const again = Array.from(rail.querySelectorAll('button.ml-cont-plus'))
+            .find((b) => b.getAttribute('data-plus-id') === id && b.getAttribute('data-plus-cat') === cat);
+        if (again) again.focus();
+        Promise.resolve(pending).catch(() => {});
+    });
 }
 
 // ─── Esta semana: próximos episodios de los animes que seguís ───
@@ -1083,13 +1135,13 @@ function renderStats() {
      .map(s => ({
         label: s.label,
         value: statusCounts[s.key],
-        color: (WSTATUS_BADGES[s.key] && WSTATUS_BADGES[s.key].color) || '#94a3b8'
+        color: (WSTATUS_BADGES[s.key] && WSTATUS_BADGES[s.key].color) || 'var(--estado-pausado)'
      }));
 
     const chartsHtml =
         renderBarChart('Tus géneros favoritos', topGenres, 'var(--neon-purple)') +
         renderBarChart('Distribución por tipo', catRows, 'var(--accent-cyan)') +
-        renderBarChart('Estados de seguimiento', statusRows, '#4d86ff');
+        renderBarChart('Estados de seguimiento', statusRows, 'var(--estado-viendo)');
 
     charts.innerHTML = chartsHtml ||
         '<p class="stat-label" style="text-align:center;padding:20px 0">Marcá contenido en tus listas para ver tu perfil de gustos.</p>';

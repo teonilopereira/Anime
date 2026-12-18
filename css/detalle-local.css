@@ -197,10 +197,11 @@
     margin: 10px 0 4px;
 }
 
-.watch-status-pill[data-wstatus="viendo"]     { --q-toggle-color: #0e7490; }
-.watch-status-pill[data-wstatus="pendiente"]  { --q-toggle-color: #9333ea; }
-.watch-status-pill[data-wstatus="pausado"]    { --q-toggle-color: #b45309; }
-.watch-status-pill[data-wstatus="abandonado"] { --q-toggle-color: #e11d48; }
+/* Mismos colores que Mis listas y las insignias (css/base.css, --estado-*). */
+.watch-status-pill[data-wstatus="viendo"]     { --q-toggle-color: var(--estado-viendo-fondo); }
+.watch-status-pill[data-wstatus="pendiente"]  { --q-toggle-color: var(--estado-pendiente-fondo); }
+.watch-status-pill[data-wstatus="pausado"]    { --q-toggle-color: var(--estado-pausado-fondo); }
+.watch-status-pill[data-wstatus="abandonado"] { --q-toggle-color: var(--estado-abandonado-fondo); }
 
 @media (max-width: 420px) {
     /* Cuatro opciones no entran en una fila: van de a dos. */

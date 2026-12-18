@@ -21,6 +21,21 @@
     --accent-cyan-10: rgba(var(--accent-cyan-rgb), 0.10);
     --nav-accent: var(--accent-cyan);
     --nav-accent-soft: var(--accent-cyan-18);
+    /* Estados de seguimiento: los mismos colores en la ficha, Mis listas,
+       perfiles y gráficos. Verde = completado, ámbar = pendiente,
+       rojo = abandonado o error. El tema claro los oscurece (theme.css). */
+    --estado-viendo: #22d3ee;
+    --estado-pendiente: #f59e0b;
+    --estado-pausado: #94a3b8;
+    --estado-abandonado: #f87171;
+    --estado-visto: #34d399;
+    /* Versión para fondos llenos con texto blanco (insignias, botón elegido):
+       todas pasan 4.5:1 contra #fff. */
+    --estado-viendo-fondo: #0e7490;
+    --estado-pendiente-fondo: #b45309;
+    --estado-pausado-fondo: #475569;
+    --estado-abandonado-fondo: #be123c;
+    --estado-visto-fondo: #047857;
     /* Tinta base: todo blanco con alpha se expresa como rgba(var(--ink-rgb), α).
        En claro se voltea a una tinta oscura y el texto/bordes se adaptan solos. */
     --ink-rgb: 255, 255, 255;
