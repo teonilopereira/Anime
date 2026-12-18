@@ -86,7 +86,7 @@
     line-height: 1;
     letter-spacing: 0.01em;
     overflow-wrap: anywhere;
-    text-shadow: 0 0 22px rgba(var(--neon-purple-rgb), 0.55);
+    text-shadow: none;
 }
 .vn-title .next-episode-card {
     margin: 4px 0 0;
@@ -149,7 +149,7 @@
     transform: rotate(-3deg) translateY(-1px);
 }
 .vn-page .detail-actions-bar .viewed-btn.active {
-    background: var(--neon-purple);
+    background: var(--neon-purple-fill);
     color: #ffffff;
 }
 .vn-viewed-label {
@@ -198,7 +198,7 @@
 }
 .vn-page .ep-btn.is-active {
     border-color: var(--neon-purple);
-    background: var(--neon-purple);
+    background: var(--neon-purple-fill);
     color: #ffffff;
     box-shadow: 0 0 10px var(--neon-purple-glow);
 }

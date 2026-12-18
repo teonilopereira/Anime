@@ -69,7 +69,7 @@ body[data-page="detalle"] .related-card .wcard-media {
 
 body[data-page="detalle"] .related-card:hover .wcard-media {
     border-color: var(--accent-cyan);
-    box-shadow: 0 8px 22px rgba(0, 242, 255, 0.14);
+    box-shadow: 0 8px 22px rgba(34, 211, 238, 0.14);
     transform: translateY(-3px);
 }
 
@@ -152,7 +152,7 @@ body[data-page="detalle"] .char-card {
 }
 
 body[data-page="detalle"] .char-card:hover {
-    border-color: rgba(0, 242, 255, 0.45);
+    border-color: rgba(34, 211, 238, 0.45);
 }
 
 /* Las dos mitades miden lo mismo; sin seiyū, el personaje ocupa todo. */
@@ -169,7 +169,7 @@ body[data-page="detalle"] .char-side-va {
 
 body[data-page="detalle"] a.char-side:focus-visible {
     box-shadow: inset 0 0 0 2px var(--accent-cyan);
-    background: rgba(0, 242, 255, 0.06);
+    background: rgba(34, 211, 238, 0.06);
 }
 
 body[data-page="detalle"] a.char-side:focus-visible .char-name {
@@ -218,7 +218,7 @@ body[data-page="detalle"] a.season-chain-item:focus-visible {
 }
 
 body[data-page="detalle"] .season-chain-item.is-current {
-    border-color: rgba(0, 242, 255, 0.45);
+    border-color: rgba(34, 211, 238, 0.45);
 }
 
 body[data-page="detalle"] .season-chain-title {

@@ -54,7 +54,7 @@
 .detail-back:hover {
     background: rgba(var(--neon-purple-rgb),0.12);
     border-color: var(--neon-purple);
-    box-shadow: 0 0 16px rgba(var(--neon-purple-rgb),0.2);
+    box-shadow: 0 0 16px rgba(var(--neon-purple-rgb), 0.1);
 }
 .btn-ver-mas {
     display: block;

@@ -81,7 +81,7 @@
 }
 a.season-chain-item:hover {
     border-color: var(--accent-cyan);
-    box-shadow: 0 0 16px rgba(var(--accent-cyan-rgb),0.1);
+    box-shadow: 0 0 16px rgba(var(--accent-cyan-rgb), 0.05);
     transform: translateY(-2px);
 }
 /* La temporada abierta no es un link: se marca con el borde lateral cian y se
@@ -206,7 +206,7 @@ a.season-chain-item:hover {
 }
 .theme-play:hover {
     background: rgba(var(--accent-cyan-rgb),0.18);
-    box-shadow: 0 0 14px rgba(var(--accent-cyan-rgb),0.2);
+    box-shadow: 0 0 14px rgba(var(--accent-cyan-rgb), 0.1);
 }
 .theme-play.is-playing {
     background: var(--accent-cyan);

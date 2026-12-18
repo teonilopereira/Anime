@@ -205,10 +205,10 @@
 }
 .vols-next {
     border: 1px solid transparent;
-    background: var(--neon-purple);
+    background: var(--neon-purple-fill);
     color: #fff;
 }
-.vols-next:hover { box-shadow: 0 0 16px rgba(var(--neon-purple-rgb), 0.45); }
+.vols-next:hover { box-shadow: 0 0 16px rgba(var(--neon-purple-rgb), 0.23); }
 .vols-next[hidden],
 .vols-completo[hidden] { display: none; }
 .vols-detail-link {
@@ -484,7 +484,7 @@
 .vols-tile.is-done .vols-tile-num { background: var(--vols-ok); color: #052e16; }
 .vols-tile.is-next .vols-tile-cover {
     border-color: rgba(var(--neon-purple-rgb), 0.8);
-    box-shadow: 0 0 0 2px rgba(var(--neon-purple-rgb), 0.45), 0 0 18px rgba(var(--neon-purple-rgb), 0.35);
+    box-shadow: 0 0 0 2px rgba(var(--neon-purple-rgb), 0.45), 0 0 18px rgba(var(--neon-purple-rgb), 0.17);
 }
 @media (hover: hover) {
     .vols-tile:hover { transform: translateY(-3px); }
@@ -678,10 +678,10 @@
 .vols-dlg-btn:hover { background: rgba(var(--neon-purple-rgb), 0.12); }
 .vols-dlg-btn.is-primary {
     border-color: transparent;
-    background: var(--neon-purple);
+    background: var(--neon-purple-fill);
     color: #fff;
 }
-.vols-dlg-btn.is-primary:hover { filter: brightness(1.08); background: var(--neon-purple); }
+.vols-dlg-btn.is-primary:hover { filter: brightness(1.08); background: var(--neon-purple-fill); }
 .vols-dlg-btn.is-link { border-color: transparent; color: var(--accent-cyan); padding-left: 0; padding-right: 8px; }
 .vols-dlg-btn.is-primary ~ .vols-dlg-btn.is-link { padding-left: 8px; }
 .vols-dlg-btn[disabled] { opacity: 0.55; cursor: progress; }

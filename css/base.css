@@ -2,23 +2,31 @@
 :root {
     color-scheme: dark;
     --primary-purple: #6a0dad;
-    --dark-bg: #050505;
-    --purple-gradient: #1a0b2e;
+    /* Paleta contenida: fondo casi negro con un toque violeta, superficies
+       apenas más claras y los acentos reservados para lo importante. */
+    --dark-bg: #0b0b12;
+    --purple-gradient: #12101c;
     /* Acentos: hex para colores sólidos y triple rgb para tintes con alpha,
        rgba(var(--accent-cyan-rgb), α). El tema claro redefine los dos. */
-    --neon-purple: #bc13fe;
-    --neon-purple-rgb: 188, 19, 254;
+    --neon-purple: #a855f7;
+    --neon-purple-rgb: 168, 85, 247;
     --neon-purple-18: rgba(var(--neon-purple-rgb), 0.18);
     --neon-purple-15: rgba(var(--neon-purple-rgb), 0.15);
     --neon-purple-10: rgba(var(--neon-purple-rgb), 0.10);
-    --neon-purple-glow: rgba(var(--neon-purple-rgb), 0.40);
+    --neon-purple-glow: rgba(var(--neon-purple-rgb), 0.22);
     /* Violeta para TEXTO chico: --neon-purple no llega a 4.5:1 sobre tarjetas
        y paneles oscuros; este pasa AA (5.3:1 sobre panel). En claro usa el acento. */
-    --neon-purple-text: #c94dff;
-    --accent-cyan: #00f2ff;
-    --accent-cyan-rgb: 0, 242, 255;
+    --neon-purple-text: #c084fc;
+    /* Violeta para FONDOS de botones con texto blanco (5.4:1); el de marca
+       (#A855F7) queda en 4:1 con blanco. En claro usa el acento. */
+    --neon-purple-fill: #9333ea;
+    --accent-cyan: #22d3ee;
+    --accent-cyan-rgb: 34, 211, 238;
     --accent-cyan-18: rgba(var(--accent-cyan-rgb), 0.18);
     --accent-cyan-10: rgba(var(--accent-cyan-rgb), 0.10);
+    /* Cian para TEXTO chico (enlaces, siguiente paso): en oscuro es el acento;
+       en claro se oscurece (theme.css). */
+    --accent-cyan-text: var(--accent-cyan);
     --nav-accent: var(--accent-cyan);
     --nav-accent-soft: var(--accent-cyan-18);
     /* Estados de seguimiento: los mismos colores en la ficha, Mis listas,
@@ -40,16 +48,22 @@
        En claro se voltea a una tinta oscura y el texto/bordes se adaptan solos. */
     --ink-rgb: 255, 255, 255;
     /* Superficies como triples rgb: preservan el alpha de cada uso y voltean en claro. */
-    --surface-dark-rgb: 5, 5, 10;
-    --surface-card-rgb: 10, 5, 25;
-    --surface-panel-rgb: 26, 11, 46;
+    --surface-dark-rgb: 11, 11, 18;      /* #0B0B12 */
+    --surface-card-rgb: 21, 21, 34;      /* #151522 tarjetas */
+    --surface-panel-rgb: 29, 27, 43;     /* #1D1B2B superficie elevada */
     --surface-dark: rgba(var(--surface-dark-rgb), 0.86);
     --surface-card: rgba(var(--surface-card-rgb), 0.80);
-    --text-main: #ffffff;
-    --text-muted: rgba(var(--ink-rgb), 0.72);
+    --text-main: #f4f2fa;
+    --text-muted: #aaa6b8;
     --text-faint: rgba(var(--ink-rgb), 0.55);
+    /* Borde discreto para tarjetas y separadores. */
+    --border-subtle: #302b3d;
+    /* Orbitron solo para títulos cortos y marca; Rajdhani para la interfaz;
+       para leer párrafos (sinopsis, legales, comentarios, explicaciones) una
+       fuente del sistema, más abierta y legible en pantallas chicas. */
     --font-display: "Orbitron", sans-serif;
     --font-body: "Rajdhani", sans-serif;
+    --font-reading: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --radius-sm: 10px;
     --radius-md: 12px;
     --radius-lg: 16px;
@@ -159,9 +173,9 @@ textarea:focus-visible,
 }
 
 /* Violeta de texto en tema claro: el acento ya viene oscurecido (theme.css). */
-:root[data-theme="light"] { --neon-purple-text: var(--neon-purple); }
+:root[data-theme="light"] { --neon-purple-text: var(--neon-purple); --neon-purple-fill: var(--neon-purple); }
 @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) { --neon-purple-text: var(--neon-purple); }
+    :root:not([data-theme="dark"]) { --neon-purple-text: var(--neon-purple); --neon-purple-fill: var(--neon-purple); }
 }
 
 /* Movimiento reducido: global, para el sistema (prefers-reduced-motion) y para

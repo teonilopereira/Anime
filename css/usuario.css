@@ -339,7 +339,7 @@
     height: 100%;
     background: linear-gradient(90deg, var(--neon-purple), var(--accent-cyan));
     border-radius: 3px;
-    box-shadow: 0 0 8px var(--accent-cyan);
+    box-shadow: 0 0 8px rgba(var(--accent-cyan-rgb), 0.35);
     transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .perfil-level-pct-text {
@@ -646,8 +646,8 @@
 .perfil-footer-dot {
     width: 4px; height: 4px;
     border-radius: 50%;
-    background: var(--neon-purple);
-    box-shadow: 0 0 8px var(--neon-purple);
+    background: var(--neon-purple-fill);
+    box-shadow: 0 0 8px rgba(var(--neon-purple-rgb), 0.35);
 }
 
 /* Responsive */
@@ -944,7 +944,7 @@
     border: 1px solid rgba(var(--neon-purple-rgb), 0.25);
     border-radius: 16px;
     backdrop-filter: blur(10px);
-    box-shadow: 0 0 40px rgba(var(--neon-purple-rgb), 0.08);
+    box-shadow: 0 0 40px rgba(var(--neon-purple-rgb), 0.04);
 }
 .perfil-guest-icon {
     font-size: 3rem;

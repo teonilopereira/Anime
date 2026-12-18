@@ -321,7 +321,7 @@
 .vol-grid .vol-grid-more:hover {
     background: var(--accent-cyan);
     color: var(--dark-bg, #050505);
-    box-shadow: 0 0 14px rgba(0, 242, 255, 0.25);
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.25);
 }
 
 .vol-grid .vol-grid-more:focus {

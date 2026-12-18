@@ -82,12 +82,12 @@ const COLOR_KEYS = {
     clrTextMuted:  'pref:color:textMuted'
 };
 const COLOR_DEFAULTS = {
-    clrNeonPurple: '#bc13fe',
+    clrNeonPurple: '#a855f7',
     clrNavAccent:  '#a855f7',
-    clrCyan:       '#00f2ff',
-    clrDarkBg:     '#050505',
-    clrTextMain:   '#ffffff',
-    clrTextMuted:  '#b0b0b0'
+    clrCyan:       '#22d3ee',
+    clrDarkBg:     '#0b0b12',
+    clrTextMain:   '#f4f2fa',
+    clrTextMuted:  '#aaa6b8'
 };
 
 function applyCustomColors() {

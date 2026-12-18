@@ -393,7 +393,7 @@ body[data-page="listas"] .lists-profile-actions {
     font-size: 1.2rem;
     font-family: 'Orbitron', sans-serif;
     font-weight: 700;
-    box-shadow: 0 0 15px rgba(var(--neon-purple-rgb), 0.4);
+    box-shadow: 0 0 15px rgba(var(--neon-purple-rgb), 0.2);
     border: 2px solid rgba(var(--ink-rgb), 0.1);
 }
 
@@ -414,7 +414,7 @@ body[data-page="listas"] .lists-profile-actions {
     font-size: 1.1rem;
     color: var(--text-main);
     font-family: 'Orbitron', sans-serif;
-    text-shadow: 0 0 8px rgba(var(--accent-cyan-rgb), 0.4);
+    text-shadow: none;
     margin-bottom: 5px;
 }
 
@@ -429,7 +429,7 @@ body[data-page="listas"] .lists-profile-actions {
 .lists-profile-fill {
     height: 100%;
     background: linear-gradient(90deg, var(--accent-cyan), var(--neon-purple));
-    box-shadow: 0 0 8px rgba(var(--accent-cyan-rgb), 0.5);
+    box-shadow: 0 0 8px rgba(var(--accent-cyan-rgb), 0.25);
     border-radius: 3px;
     transition: width 0.4s ease;
 }
@@ -464,7 +464,7 @@ body[data-page="listas"] .lists-profile-actions {
 .lists-profile-btn:hover {
     background: rgba(var(--neon-purple-rgb), 0.3);
     border-color: var(--neon-purple);
-    box-shadow: 0 0 10px rgba(var(--neon-purple-rgb), 0.3);
+    box-shadow: 0 0 10px rgba(var(--neon-purple-rgb), 0.15);
 }
 
 .lists-profile-btn.secondary {
@@ -475,7 +475,7 @@ body[data-page="listas"] .lists-profile-actions {
 .lists-profile-btn.secondary:hover {
     background: rgba(var(--accent-cyan-rgb), 0.2);
     border-color: rgba(var(--accent-cyan-rgb), 0.6);
-    box-shadow: 0 0 10px rgba(var(--accent-cyan-rgb), 0.3);
+    box-shadow: 0 0 10px rgba(var(--accent-cyan-rgb), 0.15);
 }
 
 /* ── Sidebar avatar (mis-listas) ── */
@@ -490,7 +490,7 @@ body[data-page="listas"] .lists-profile-actions {
     border-radius: 50%;
     padding: 3px;
     background: linear-gradient(135deg, var(--accent-cyan), var(--neon-purple));
-    box-shadow: 0 0 15px rgba(var(--neon-purple-rgb), 0.4);
+    box-shadow: 0 0 15px rgba(var(--neon-purple-rgb), 0.2);
 }
 .sidebar-avatar-inner {
     width: 100%;
@@ -554,7 +554,7 @@ body[data-page="listas"] .lists-profile-actions {
     border-radius: 12px;
     text-align: center;
     border: 1px solid rgba(var(--accent-cyan-rgb), 0.15);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(var(--accent-cyan-rgb), 0.05);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(var(--accent-cyan-rgb), 0.04);
     backdrop-filter: blur(5px);
 }
 
@@ -628,7 +628,7 @@ body[data-page="listas"] .lists-profile-actions {
     background: var(--neon-purple-15);
     border-color: var(--neon-purple);
     color: var(--text-main);
-    box-shadow: 0 0 15px rgba(var(--neon-purple-rgb), 0.2);
+    box-shadow: 0 0 15px rgba(var(--neon-purple-rgb), 0.1);
 }
 
 /* Listas horizontales (RESULTADOS) */

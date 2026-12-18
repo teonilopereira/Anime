@@ -85,7 +85,7 @@
         const firstBaseline = Math.round(450 - blockHeight / 2 + fontSize * 0.75);
 
         const titleTspans = lines.map((line, i) =>
-            `<text x="300" y="${firstBaseline + i * lineHeight}" text-anchor="middle" fill="#00f2ff" font-size="${fontSize}" font-family="Orbitron, Arial, sans-serif" font-weight="700">${esc(line)}</text>`
+            `<text x="300" y="${firstBaseline + i * lineHeight}" text-anchor="middle" fill="#22d3ee" font-size="${fontSize}" font-family="Orbitron, Arial, sans-serif" font-weight="700">${esc(line)}</text>`
         ).join('');
         const subtitleY = firstBaseline + blockHeight + 12;
 
@@ -97,18 +97,18 @@
                         <stop offset="100%" stop-color="#2b0a55"/>
                     </linearGradient>
                     <radialGradient id="glow1" cx="25%" cy="20%" r="70%">
-                        <stop offset="0%" stop-color="#00f2ff" stop-opacity="0.45"/>
-                        <stop offset="100%" stop-color="#00f2ff" stop-opacity="0"/>
+                        <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.45"/>
+                        <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
                     </radialGradient>
                     <radialGradient id="glow2" cx="75%" cy="80%" r="70%">
-                        <stop offset="0%" stop-color="#bc13fe" stop-opacity="0.5"/>
-                        <stop offset="100%" stop-color="#bc13fe" stop-opacity="0"/>
+                        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.5"/>
+                        <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
                     </radialGradient>
                 </defs>
                 <rect width="600" height="900" fill="url(#bg)"/>
                 <rect width="600" height="900" fill="url(#glow1)"/>
                 <rect width="600" height="900" fill="url(#glow2)"/>
-                <rect x="36" y="36" width="528" height="828" rx="42" fill="none" stroke="#bc13fe" stroke-width="3"/>
+                <rect x="36" y="36" width="528" height="828" rx="42" fill="none" stroke="#a855f7" stroke-width="3"/>
                 ${titleTspans}
                 ${safeSubtitle ? `<text x="300" y="${subtitleY}" text-anchor="middle" fill="#ffffff" font-size="24" font-family="Rajdhani, Arial, sans-serif">${esc(safeSubtitle)}</text>` : ''}
             </svg>

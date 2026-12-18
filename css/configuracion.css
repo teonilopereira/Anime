@@ -316,7 +316,7 @@
 }
 .cfg-switch input:checked + .cfg-switch-slider::before {
     transform: translateX(18px);
-    background: var(--neon-purple);
+    background: var(--neon-purple-fill);
 }
 .cfg-switch:hover input:checked + .cfg-switch-slider::before,
 .cfg-switch input:checked:focus-visible + .cfg-switch-slider::before {

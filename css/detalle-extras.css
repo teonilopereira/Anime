@@ -88,7 +88,7 @@
     height: 62px;
     border-radius: 50%;
     background: rgba(var(--neon-purple-rgb),0.85);
-    box-shadow: 0 0 24px rgba(var(--neon-purple-rgb),0.5);
+    box-shadow: 0 0 24px rgba(var(--neon-purple-rgb), 0.25);
     color: var(--text-main);
     transition: transform 0.2s ease, background 0.2s ease;
 }
@@ -224,7 +224,7 @@ a.char-side:hover .char-name {
 .detail-see-all-chars:hover {
     background: rgba(var(--neon-purple-rgb),0.20);
     border-color: var(--neon-purple);
-    box-shadow: 0 0 14px rgba(var(--neon-purple-rgb),0.30);
+    box-shadow: 0 0 14px rgba(var(--neon-purple-rgb), 0.15);
 }
 .detail-see-all-chars:disabled {
     opacity: 0.6;
