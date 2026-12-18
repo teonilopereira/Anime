@@ -4,8 +4,8 @@
     "description": "Catálogo de anime, manga y novelas con detalle, progreso y listas por usuario.",
     "start_url": "index.html",
     "display": "standalone",
-    "background_color": "#0a0519",
-    "theme_color": "#bc13fe",
+    "background_color": "#0b0b12",
+    "theme_color": "#0b0b12",
     "icons": [
         {
             "src": "images/brand/mirudoku-icon-192.png",

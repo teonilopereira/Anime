@@ -93,7 +93,7 @@
     left: 50%;
     bottom: 24px;
     transform: translateX(-50%) translateY(20px);
-    background: var(--neon-purple);
+    background: var(--neon-purple-fill);
     color: #fff;
     padding: 10px 18px;
     border-radius: 10px;

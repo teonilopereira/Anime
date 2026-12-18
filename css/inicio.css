@@ -20,7 +20,7 @@ body.menu-page #main-content {
     --home-gutter: clamp(16px, 3vw, 28px);
     --home-line: rgba(var(--ink-rgb), 0.10);
     --home-surface: rgba(var(--surface-card-rgb), 0.72);
-    --home-btn: #9a12d4;
+    --home-btn: var(--neon-purple-fill);
     display: flex;
     flex-direction: column;
     gap: clamp(36px, 6vw, 56px);
@@ -96,7 +96,18 @@ body.menu-page #main-content {
 .home-hero-btn:hover { border-color: var(--accent-cyan); }
 .home-hero-btn--main:hover { color: #fff; }
 
+/* "¿Qué ganás con una cuenta?": lleva a la comparación de abajo. */
+.home-hero-why {
+    grid-column: 1;
+    justify-self: start;
+    color: var(--accent-cyan-text, var(--accent-cyan));
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .home-hero.is-member .home-hero-sub,
+.home-hero.is-member .home-hero-why,
 .home-hero.is-member .home-hero-actions { display: none; }
 
 .home-hero.is-member { padding: 0; margin: 0; }
@@ -213,7 +224,9 @@ body.menu-page #main-content {
     margin: 0;
     font-size: clamp(1.05rem, 2.2vw, 1.25rem);
     font-weight: 700;
-    color: var(--accent-cyan);
+    /* Fijo: el escenario es oscuro también en tema claro, donde
+       --accent-cyan se oscurece y no se leería sobre el arte. */
+    color: #22d3ee;
 }
 
 /* Acción rápida "+1 visto / +1 leído". */
@@ -256,7 +269,7 @@ body.menu-page #main-content {
 }
 
 .home-stage-mini-copy .home-stage-next {
-    color: var(--accent-cyan);
+    color: var(--accent-cyan-text, var(--accent-cyan));
     font-weight: 600;
 }
 
@@ -278,14 +291,37 @@ body.menu-page #main-content {
     color: #fff;
     font-weight: 700;
     text-decoration: none;
-    box-shadow: 0 0 22px rgba(var(--neon-purple-rgb), 0.5);
-    transition: box-shadow 0.2s, transform 0.2s;
+    transition: background 0.2s, transform 0.2s;
 }
 
 .home-stage-btn:hover {
     color: #fff;
-    box-shadow: 0 0 30px rgba(var(--neon-purple-rgb), 0.75);
+    background: #7e22ce;
 }
+
+/* Acción secundaria del escenario vacío: enlace, no otro botón lleno. */
+.home-stage-link {
+    color: #fff;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.home-stage-link:hover { color: #22d3ee; }
+
+/* Escenario sin nada en curso: sin arte, más bajo y con un tinte suave. */
+.home-stage-main--empty {
+    min-height: 0;
+    background:
+        radial-gradient(circle at 90% 10%, rgba(168, 85, 247, 0.18), transparent 55%),
+        #151522;
+}
+
+.home-stage-main--empty::before { display: none; }
+
+.home-stage-main--empty .home-stage-title { font-size: clamp(1.5rem, 3.6vw, 2.2rem); }
+
+.home-stage-main--empty .home-stage-progress { max-width: 52ch; }
 
 .home-stage-bar {
     flex: 1 1 140px;
@@ -297,8 +333,7 @@ body.menu-page #main-content {
 .home-stage-bar > span {
     display: block;
     height: 100%;
-    background: var(--accent-cyan);
-    box-shadow: 0 0 8px var(--accent-cyan);
+    background: #22d3ee;
 }
 
 .home-stage-side {
@@ -489,10 +524,10 @@ body.menu-page #main-content {
     border-radius: 22px;
     border: 1px solid rgba(var(--neon-purple-rgb), 0.55);
     background:
-        radial-gradient(circle at 78% 22%, rgba(188, 19, 254, 0.55), transparent 55%),
-        radial-gradient(circle at 12% 100%, rgba(0, 242, 255, 0.22), transparent 50%),
+        radial-gradient(circle at 78% 22%, rgba(168, 85, 247, 0.55), transparent 55%),
+        radial-gradient(circle at 12% 100%, rgba(34, 211, 238, 0.22), transparent 50%),
         linear-gradient(135deg, #1a0b2e 0%, #0a0614 100%);
-    box-shadow: 0 0 30px rgba(var(--neon-purple-rgb), 0.22);
+    box-shadow: 0 0 30px rgba(var(--neon-purple-rgb), 0.11);
     color: #fff;
     transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -520,8 +555,8 @@ body.menu-page #main-content {
 }
 
 .home-top-item.is-feature a.home-top-slat:hover {
-    border-color: rgba(0, 242, 255, 0.8);
-    box-shadow: 0 0 34px rgba(var(--neon-purple-rgb), 0.35);
+    border-color: rgba(34, 211, 238, 0.8);
+    box-shadow: 0 0 34px rgba(var(--neon-purple-rgb), 0.17);
     color: #fff;
 }
 
@@ -543,7 +578,7 @@ body.menu-page #main-content {
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #00f2ff;
+    color: #22d3ee;
 }
 
 .home-top-kicker .home-top-rank {
@@ -577,7 +612,7 @@ body.menu-page #main-content {
 }
 
 .home-top-item.is-feature a.home-top-slat:hover .home-top-cta {
-    box-shadow: 0 0 18px rgba(var(--neon-purple-rgb), 0.55);
+    box-shadow: 0 0 18px rgba(var(--neon-purple-rgb), 0.28);
 }
 
 /* ── Lista del costado (puestos 2 a 5) ── */
@@ -679,6 +714,8 @@ body.menu-page #main-content {
 
     .home-hero-sub { font-size: 0.95rem; }
 
+    .home-hero-why { margin-top: 6px; font-size: 0.9rem; }
+
     .home-hero-actions {
         grid-column: 1;
         grid-row: auto;
@@ -758,7 +795,7 @@ body.menu-page #main-content {
         padding: 3px 7px;
         border-radius: 8px;
         background: rgba(6, 5, 11, 0.78);
-        color: #00f2ff;
+        color: #22d3ee;
         font-size: 0.95rem;
     }
 
@@ -829,62 +866,51 @@ body.menu-page #main-content {
    ══════════════════════════════════════════════════════════════ */
 .streak-widget[hidden] { display: none; }
 
+/* Un renglón discreto: la racha y las misiones acompañan la actividad, no
+   compiten con "Seguí donde lo dejaste" ni con lo que se acaba de marcar. */
 .streak-card {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
-    padding: 14px 18px;
-    border-radius: 16px;
+    gap: 6px 12px;
+    padding: 10px 14px;
+    border-radius: 14px;
     border: 1px solid var(--home-line);
-    background: var(--home-surface);
-}
-
-.streak-card--risk {
-    border-color: rgba(255, 138, 0, 0.55);
+    background: transparent;
 }
 
 .streak-flame {
-    font-size: 1.8rem;
+    font-size: 1.1rem;
     line-height: 1;
 }
 
 .streak-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    flex: 1 1 220px;
+    margin: 0;
     min-width: 0;
+    line-height: 1.35;
 }
 
 .streak-title {
-    font-size: 1.05rem;
-    color: var(--text-main, #fff);
-    line-height: 1.2;
+    font-size: 0.98rem;
+    color: var(--text-main);
 }
 
 .streak-sub {
-    font-size: 0.88rem;
-    color: var(--text-muted, rgba(255, 255, 255, 0.72));
-}
-
-/* Recordatorio sin presión: texto suave, no alerta. */
-.streak-risk {
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     color: var(--text-muted);
 }
 
-.streak-ok {
-    font-size: 0.88rem;
-    color: #6ee7a8;
-}
-
-/* Acceso a Retos debajo de la racha. */
+/* Acceso a Retos en el mismo renglón. */
 .streak-missions {
-    display: block;
-    margin-top: 8px;
-    padding: 8px 16px;
-    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
     border: 1px solid var(--home-line);
     color: var(--text-main);
+    font-size: 0.9rem;
     font-weight: 600;
     text-decoration: none;
 }
@@ -961,6 +987,55 @@ body.menu-page #main-content {
 .home-join-copy p {
     margin: 0;
     color: var(--text-muted);
+}
+
+.home-join-compare {
+    flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.home-join-col {
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--home-line);
+}
+
+.home-join-col--plus {
+    border-color: rgba(var(--neon-purple-rgb), 0.35);
+    background: rgba(var(--neon-purple-rgb), 0.06);
+}
+
+.home-join-col h3 {
+    margin: 0 0 6px;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    letter-spacing: 0;
+    color: var(--text-main);
+}
+
+.home-join-col ul {
+    margin: 0;
+    padding-left: 1.1em;
+    color: var(--text-muted);
+    font-family: var(--font-reading, var(--font-body));
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.home-join-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+}
+
+.home-join-login {
+    color: var(--text-main);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .home-join-btn {

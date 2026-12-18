@@ -9,18 +9,18 @@
     :root:not([data-theme="dark"]) .mobile-bottom-nav {
         color-scheme: dark;
         --ink-rgb: 255, 255, 255;
-        --surface-dark-rgb: 5, 5, 10;
-        --surface-card-rgb: 10, 5, 25;
-        --surface-panel-rgb: 26, 11, 46;
+        --surface-dark-rgb: 11, 11, 18;
+        --surface-card-rgb: 21, 21, 34;
+        --surface-panel-rgb: 29, 27, 43;
         --surface-dark: rgba(var(--surface-dark-rgb), 0.86);
         --surface-card: rgba(var(--surface-card-rgb), 0.80);
-        --text-main: #ffffff;
-        --text-muted: rgba(var(--ink-rgb), 0.72);
+        --text-main: #f4f2fa;
+        --text-muted: #aaa6b8;
         --text-faint: rgba(var(--ink-rgb), 0.55);
-        --neon-purple: #bc13fe;
-        --neon-purple-rgb: 188, 19, 254;
-        --accent-cyan: #00f2ff;
-        --accent-cyan-rgb: 0, 242, 255;
+        --neon-purple: #a855f7;
+        --neon-purple-rgb: 168, 85, 247;
+        --accent-cyan: #22d3ee;
+        --accent-cyan-rgb: 34, 211, 238;
         color: var(--text-main);
     }
 }
@@ -29,18 +29,18 @@
 :root[data-theme="light"] .mobile-bottom-nav {
     color-scheme: dark;
     --ink-rgb: 255, 255, 255;
-    --surface-dark-rgb: 5, 5, 10;
-    --surface-card-rgb: 10, 5, 25;
-    --surface-panel-rgb: 26, 11, 46;
+    --surface-dark-rgb: 11, 11, 18;
+    --surface-card-rgb: 21, 21, 34;
+    --surface-panel-rgb: 29, 27, 43;
     --surface-dark: rgba(var(--surface-dark-rgb), 0.86);
     --surface-card: rgba(var(--surface-card-rgb), 0.80);
-    --text-main: #ffffff;
-    --text-muted: rgba(var(--ink-rgb), 0.72);
+    --text-main: #f4f2fa;
+    --text-muted: #aaa6b8;
     --text-faint: rgba(var(--ink-rgb), 0.55);
-    --neon-purple: #bc13fe;
-    --neon-purple-rgb: 188, 19, 254;
-    --accent-cyan: #00f2ff;
-    --accent-cyan-rgb: 0, 242, 255;
+    --neon-purple: #a855f7;
+    --neon-purple-rgb: 168, 85, 247;
+    --accent-cyan: #22d3ee;
+    --accent-cyan-rgb: 34, 211, 238;
     color: var(--text-main);
 }
 
@@ -413,12 +413,12 @@ body.reduce-motion .destiny-navbar {
         linear-gradient(145deg, #2a0d4f, #6a2bd9);
     background-position: center;
     background-size: cover;
-    box-shadow: 0 0 12px rgba(var(--neon-purple-rgb), 0.35);
+    box-shadow: 0 0 12px rgba(var(--neon-purple-rgb), 0.17);
 }
 
 .destiny-navbar .nav-user:hover .nav-user-avatar {
     border-color: rgba(var(--accent-cyan-rgb), 0.85);
-    box-shadow: 0 0 18px rgba(var(--neon-purple-rgb), 0.6);
+    box-shadow: 0 0 18px rgba(var(--neon-purple-rgb), 0.3);
 }
 
 .destiny-navbar .nav-user-avatar.has-image {
@@ -443,7 +443,7 @@ body.reduce-motion .destiny-navbar {
     color: #fff;
     font-size: 0.7rem;
     text-decoration: none;
-    box-shadow: 0 0 10px rgba(var(--neon-purple-rgb), 0.35);
+    box-shadow: 0 0 10px rgba(var(--neon-purple-rgb), 0.17);
 }
 
 /* ── Las tres cápsulas (solo desktop: en mobile la navbar es la hoja "Más") ── */
@@ -658,7 +658,7 @@ body.reduce-motion .destiny-navbar {
         padding: 0 10px;
         color: #fff;
         background: linear-gradient(135deg, var(--neon-purple), #5b2cff);
-        box-shadow: 0 0 18px rgba(var(--neon-purple-rgb), 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        box-shadow: 0 0 18px rgba(var(--neon-purple-rgb), 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
 
     .mobile-bottom-nav .bottom-tab.active > span:not(.bottom-tab-icon),
@@ -1000,7 +1000,7 @@ body.reduce-motion .destiny-navbar {
 
     body.has-bottom-nav .destiny-navbar .nav-more-item.is-active {
         border-color: rgba(var(--neon-purple-rgb), 0.6);
-        box-shadow: 0 0 14px rgba(var(--neon-purple-rgb), 0.3);
+        box-shadow: 0 0 14px rgba(var(--neon-purple-rgb), 0.15);
     }
 
     body.has-bottom-nav .destiny-navbar .nav-more-icon {

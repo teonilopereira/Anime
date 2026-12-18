@@ -72,7 +72,7 @@ main { padding-bottom: 24px; }
     letter-spacing: 0.06em;
     line-height: 1.1;
     text-transform: uppercase;
-    text-shadow: 0 0 20px rgba(var(--accent-cyan-rgb), 0.18);
+    text-shadow: none;
 }
 
 .page-subtitle {
@@ -100,7 +100,7 @@ main { padding-bottom: 24px; }
     background: rgba(0, 0, 0, 0.45);
     color: var(--text-main);
     outline: none;
-    box-shadow: 0 0 18px rgba(var(--neon-purple-rgb), 0.10);
+    box-shadow: 0 0 18px rgba(var(--neon-purple-rgb), 0.05);
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
@@ -601,7 +601,7 @@ main { padding-bottom: 24px; }
     color: var(--text-main);
     border: 1px solid rgba(var(--accent-cyan-rgb), 0.18);
     background: rgba(var(--accent-cyan-rgb), 0.08);
-    box-shadow: 0 0 14px rgba(var(--accent-cyan-rgb), 0.08);
+    box-shadow: 0 0 14px rgba(var(--accent-cyan-rgb), 0.04);
 }
 .app-footer-link {
     color: var(--text-muted);
@@ -662,7 +662,7 @@ main { padding-bottom: 24px; }
     padding: 14px;
     border: 1px solid rgba(var(--accent-cyan-rgb), 0.16);
     background: rgba(0, 0, 0, 0.28);
-    box-shadow: 0 0 20px rgba(var(--accent-cyan-rgb), 0.08);
+    box-shadow: 0 0 20px rgba(var(--accent-cyan-rgb), 0.04);
 }
 
 .points-top {
@@ -707,7 +707,7 @@ main { padding-bottom: 24px; }
     padding: 14px 14px;
     border: 1px solid rgba(var(--neon-purple-rgb), 0.22);
     background: rgba(0, 0, 0, 0.32);
-    box-shadow: 0 0 24px rgba(var(--neon-purple-rgb), 0.08);
+    box-shadow: 0 0 24px rgba(var(--neon-purple-rgb), 0.04);
 }
 
 .achievement-card.is-locked {
@@ -723,7 +723,7 @@ main { padding-bottom: 24px; }
     place-items: center;
     background: rgba(var(--accent-cyan-rgb), 0.10);
     border: 1px solid rgba(var(--accent-cyan-rgb), 0.16);
-    box-shadow: 0 0 18px rgba(var(--accent-cyan-rgb), 0.08);
+    box-shadow: 0 0 18px rgba(var(--accent-cyan-rgb), 0.04);
     font-size: 1.25rem;
 }
 
@@ -1126,7 +1126,7 @@ main { padding-bottom: 24px; }
     font-size: 1.35rem;
     line-height: 1.2;
     color: var(--text-main);
-    text-shadow: 0 0 12px var(--accent-cyan-18);
+    text-shadow: none;
 }
 .cmp-meta {
     display: flex;
@@ -1141,7 +1141,7 @@ main { padding-bottom: 24px; }
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: var(--neon-purple);
+    background: var(--neon-purple-fill);
     opacity: 0.8;
 }
 .cmp-synopsis {
@@ -1490,7 +1490,7 @@ main { padding-bottom: 24px; }
     font-family: var(--font-display);
     font-size: clamp(2.4rem, 5vw, 4rem);
     color: var(--accent-cyan);
-    text-shadow: 0 0 20px rgba(var(--accent-cyan-rgb), 0.42);
+    text-shadow: none;
     letter-spacing: 0.14em;
     line-height: 0.95;
     margin: 0 0 12px;
@@ -1581,11 +1581,11 @@ main { padding-bottom: 24px; }
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
     border-radius: var(--radius-lg);
-    box-shadow: inset 0 0 15px rgba(var(--neon-purple-rgb), 0);
+    box-shadow: inset 0 0 15px rgba(var(--neon-purple-rgb), 0.04);
     transition: 0.3s;
 }
 
-.menu-item:hover .border-glow { box-shadow: inset 0 0 15px rgba(var(--neon-purple-rgb), 0.5); }
+.menu-item:hover .border-glow { box-shadow: inset 0 0 15px rgba(var(--neon-purple-rgb), 0.25); }
 
 /* Infinite scroll sentinel */
 .scroll-sentinel {
@@ -1687,7 +1687,7 @@ main { padding-bottom: 24px; }
     background: rgba(var(--surface-dark-rgb), 0.7);
     backdrop-filter: blur(16px);
     box-sizing: border-box;
-    box-shadow: 0 0 28px rgba(var(--neon-purple-rgb), 0.1), 0 2px 12px rgba(0,0,0,0.4);
+    box-shadow: 0 0 28px rgba(var(--neon-purple-rgb), 0.05), 0 2px 12px rgba(0,0,0,0.4);
     position: relative;
     z-index: 95;
     overflow: hidden;
@@ -2478,10 +2478,12 @@ body.reduce-motion .q-linear--indeterminate .q-linear__bar {
     white-space: nowrap;
 }
 
-.q-badge--viendo     { --q-badge-color: #0e7490; }
-.q-badge--pendiente  { --q-badge-color: #9333ea; }
-.q-badge--pausado    { --q-badge-color: #b45309; }
-.q-badge--abandonado { --q-badge-color: #e11d48; }
+/* Colores de estado compartidos (css/base.css, --estado-*-fondo). */
+.q-badge--viendo     { --q-badge-color: var(--estado-viendo-fondo); }
+.q-badge--pendiente  { --q-badge-color: var(--estado-pendiente-fondo); }
+.q-badge--pausado    { --q-badge-color: var(--estado-pausado-fondo); }
+.q-badge--abandonado { --q-badge-color: var(--estado-abandonado-fondo); }
+.q-badge--visto      { --q-badge-color: var(--estado-visto-fondo); }
 
 .q-badge--outline {
     --q-badge-color: var(--accent-cyan);
@@ -2504,4 +2506,35 @@ body.reduce-motion .q-linear--indeterminate .q-linear__bar {
 .rank-player-link:focus-visible {
     color: var(--accent-cyan);
     text-decoration: underline;
+}
+
+/* ── Lectura ──────────────────────────────────────────────────────────────
+   Rajdhani (condensada) queda para la interfaz y Orbitron para títulos
+   cortos. Los párrafos largos usan --font-reading (fuente del sistema, más
+   abierta) con interlineado cómodo: se leen mejor en pantallas chicas. */
+.detail-synopsis-text,
+.sinopsis-texto,
+.cmp-synopsis,
+.comment-body,
+.legal-container p,
+.legal-container li,
+.lists-empty p,
+.home-hero-sub,
+.home-join-copy p {
+    font-family: var(--font-reading);
+    letter-spacing: 0;
+}
+
+.detail-synopsis-text,
+.sinopsis-texto,
+.legal-container p,
+.legal-container li {
+    line-height: 1.65;
+}
+
+@media (max-width: 600px) {
+    .legal-container p,
+    .legal-container li {
+        font-size: 1rem;
+    }
 }

@@ -14,7 +14,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="images/brand/mirudoku-icon-192.png">
     <link rel="apple-touch-icon" href="images/brand/mirudoku-icon-192.png">
-    <meta name="theme-color" content="#bc13fe">
+    <meta name="theme-color" content="#0b0b12">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://mirudoku.netlify.app/mis-listas.html">
     <meta property="og:site_name" content="Mirudoku">
@@ -23,11 +23,11 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
 
-        <link rel="stylesheet" href="css/bundle.min.css?v=7440b9c5">
+        <link rel="stylesheet" href="css/bundle.min.css?v=65599354">
 
     <link rel="preload" href="fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/rajdhani-500-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/fonts.css?v=7440b9c5">
+    <link rel="stylesheet" href="css/fonts.css?v=65599354">
     <style>
         /* ◆ ESTRUCTURA: barra superior + contenido a todo el ancho ◆ */
         .ml-top {
@@ -279,7 +279,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 40px;
+            min-height: 44px;
             border-radius: 9px;
             border: 1px solid rgba(var(--listas-accent-rgb),0.4);
             background: rgba(var(--listas-accent-rgb),0.1);
@@ -290,6 +290,26 @@
             transition: background 0.2s, border-color 0.2s;
         }
         .ml-cont-cta:hover { background: rgba(var(--listas-accent-rgb),0.2); border-color: rgba(var(--listas-accent-rgb),0.7); color: var(--text-main); }
+        /* Siguiente paso, con la misma regla y el mismo texto que la portada. */
+        .ml-cont-step { margin: 4px 0 6px; font-size: 0.95rem; font-weight: 700; color: var(--accent-cyan-text, var(--accent-cyan)); }
+        .ml-cont-actions { display: flex; gap: 8px; }
+        .ml-cont-actions .ml-cont-cta { flex: 1 1 auto; }
+        /* "+1" sin abrir la ficha: 44px de alto para el dedo. */
+        .ml-cont-plus {
+            flex: 0 0 auto;
+            min-height: 44px;
+            padding: 0 14px;
+            border-radius: 9px;
+            border: 1px solid rgba(var(--accent-cyan-rgb),0.55);
+            background: rgba(var(--accent-cyan-rgb),0.1);
+            color: var(--text-main);
+            font: inherit;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        .ml-cont-plus:hover { background: rgba(var(--accent-cyan-rgb),0.2); }
+        .ml-cont-plus:disabled { opacity: 0.6; cursor: progress; }
 
         /* Biblioteca + columna lateral */
         .ml-split { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
@@ -748,7 +768,7 @@
             color: rgba(var(--ink-rgb),0.55);
             margin: 0 0 8px;
         }
-        .lists-empty p { font-family: 'Rajdhani', sans-serif; margin: 0; }
+        .lists-empty p { font-family: var(--font-reading); margin: 0; }
         .lists-empty--guest { padding: 40px 20px; border-style: solid; border-color: rgba(var(--ink-rgb),0.12); }
         .lists-empty--guest h3 { font-size: 1.1rem; color: var(--text-main); }
         .lists-empty--guest p { color: var(--text-muted); max-width: 42ch; margin: 0 auto; font-size: 1.05rem; }
@@ -1067,8 +1087,8 @@
         }
     </style>
 
-    <script src="js/vendor/lucide.min.js?v=7440b9c5" defer></script>
-    <script src="js/core/theme.js?v=7440b9c5"></script>
+    <script src="js/vendor/lucide.min.js?v=65599354" defer></script>
+    <script src="js/core/theme.js?v=65599354"></script>
     <meta name="google-site-verification" content="x6Ye451jPznGAmYSkuq4o_Q50Bn_wR8mI1nRVHGq2F0">
     <script defer data-website-id="acc5c2ad-fe55-460d-99e5-5d214040799b" src="https://cloud.umami.is/script.js"></script>
 </head>
@@ -1270,14 +1290,14 @@
 
     </main>
     <div id="footer-container"></div>
-    <script src="js/core/config.js?v=7440b9c5"></script>
-    <script src="js/core/i18n.min.js?v=7440b9c5"></script>
-    <script src="js/core/namespace.js?v=7440b9c5"></script>
-    <script type="module" src="api/supabase-config.js?v=7440b9c5" async></script>
-    <script src="js/core-bundle.min.js?v=7440b9c5" defer></script>
-    <script src="js/pages/mis-listas.js?v=7440b9c5" defer></script>
-    <script src="js/pages/mis-listas-logros.js?v=7440b9c5" defer></script>
-    <script src="js/pages/mis-listas-apodos.js?v=7440b9c5" defer></script>
-    <script src="js/pages/mis-listas-puntos.js?v=7440b9c5" defer></script>
+    <script src="js/core/config.js?v=65599354"></script>
+    <script src="js/core/i18n.min.js?v=65599354"></script>
+    <script src="js/core/namespace.js?v=65599354"></script>
+    <script type="module" src="api/supabase-config.js?v=65599354" async></script>
+    <script src="js/core-bundle.min.js?v=65599354" defer></script>
+    <script src="js/pages/mis-listas.js?v=65599354" defer></script>
+    <script src="js/pages/mis-listas-logros.js?v=65599354" defer></script>
+    <script src="js/pages/mis-listas-apodos.js?v=65599354" defer></script>
+    <script src="js/pages/mis-listas-puntos.js?v=65599354" defer></script>
 </body>
 

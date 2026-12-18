@@ -123,7 +123,7 @@
     font-size: clamp(1.5rem, 3vw, 2.1rem);
     line-height: 1.08;
     color: var(--text-main, #fff);
-    text-shadow: 0 0 20px rgba(var(--accent-cyan-rgb), 0.18);
+    text-shadow: none;
 }
 .cmodal-badge {
     display: inline-flex;
@@ -241,7 +241,7 @@
 .cmodal-cap:hover {
     transform: translateY(-2px);
     border-color: rgba(var(--accent-cyan-rgb), 0.6);
-    box-shadow: 0 0 16px rgba(var(--accent-cyan-rgb), 0.2);
+    box-shadow: 0 0 16px rgba(var(--accent-cyan-rgb), 0.1);
 }
 .cmodal-cap.vista {
     background: rgba(34, 197, 94, 0.12);
@@ -345,7 +345,7 @@
 }
 .cmodal-detail-link:hover {
     background: rgba(var(--neon-purple-rgb), 0.36);
-    box-shadow: 0 0 16px rgba(var(--neon-purple-rgb), 0.4);
+    box-shadow: 0 0 16px rgba(var(--neon-purple-rgb), 0.2);
 }
 
 @media (max-width: 560px) {

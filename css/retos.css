@@ -64,7 +64,7 @@
     padding: 0 18px;
     border-radius: var(--radius-pill, 999px);
     border: 1px solid transparent;
-    background: var(--neon-purple);
+    background: var(--neon-purple-fill);
     color: #fff;
     font-family: var(--font-body);
     font-size: 1rem;
@@ -551,7 +551,7 @@
 .retos-tab:hover { color: var(--text-main); }
 .retos-tab.is-active {
     color: #fff;
-    background: var(--neon-purple);
+    background: var(--neon-purple-fill);
     border-color: var(--neon-purple);
 }
 .retos-tab[hidden] { display: none; }

@@ -12,7 +12,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="images/brand/mirudoku-icon-192.png">
     <link rel="apple-touch-icon" href="images/brand/mirudoku-icon-192.png">
-    <meta name="theme-color" content="#bc13fe">
+    <meta name="theme-color" content="#0b0b12">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://mirudoku.netlify.app/configuracion.html">
     <meta property="og:site_name" content="Mirudoku">
@@ -21,17 +21,17 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
 
-        <link rel="stylesheet" href="css/bundle-lite.min.css?v=7440b9c5">
+        <link rel="stylesheet" href="css/bundle-lite.min.css?v=65599354">
 
-        <link rel="stylesheet" href="css/mascot.min.css?v=7440b9c5">
+        <link rel="stylesheet" href="css/mascot.min.css?v=65599354">
 
-    <link rel="stylesheet" href="css/configuracion.css?v=7440b9c5">
+    <link rel="stylesheet" href="css/configuracion.css?v=65599354">
 
     <link rel="preload" href="fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/rajdhani-500-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/fonts.css?v=7440b9c5">
-    <script src="js/vendor/lucide.min.js?v=7440b9c5" defer></script>
-    <script src="js/core/theme.js?v=7440b9c5"></script>
+    <link rel="stylesheet" href="css/fonts.css?v=65599354">
+    <script src="js/vendor/lucide.min.js?v=65599354" defer></script>
+    <script src="js/core/theme.js?v=65599354"></script>
     <meta name="google-site-verification" content="x6Ye451jPznGAmYSkuq4o_Q50Bn_wR8mI1nRVHGq2F0">
     <script defer data-website-id="acc5c2ad-fe55-460d-99e5-5d214040799b" src="https://cloud.umami.is/script.js"></script>
 </head>
@@ -121,31 +121,31 @@
                     </header>
                     <div class="cfg-toggle-row">
                         <div class="cfg-toggle-left">
-                            <div class="cfg-toggle-label" data-i18n="config.public.titulo">Perfil público</div>
-                            <div class="cfg-toggle-desc" data-i18n="config.public.desc">Permitir que otros usuarios vean tu perfil.</div>
+                            <label class="cfg-toggle-label" for="prefPublic" data-i18n="config.public.titulo">Perfil público</label>
+                            <div class="cfg-toggle-desc" id="prefPublicDesc" data-i18n="config.public.desc">Si lo activás, otras personas ven tu nombre, tu foto, tu nivel, tu apodo y cuántos títulos viste, y lo que marcás aparece en el muro de la comunidad. Tu email nunca se muestra. Con el perfil privado, en el ranking solo figuran tu usuario, tu nivel y tu apodo.</div>
                         </div>
                         <label class="cfg-switch">
-                            <input type="checkbox" id="prefPublic">
+                            <input type="checkbox" id="prefPublic" aria-describedby="prefPublicDesc">
                             <span class="cfg-switch-slider"></span>
                         </label>
                     </div>
                     <div class="cfg-toggle-row">
                         <div class="cfg-toggle-left">
-                            <div class="cfg-toggle-label" data-i18n="config.nsfw.titulo">Mostrar contenido NSFW</div>
-                            <div class="cfg-toggle-desc" data-i18n="config.nsfw.desc">Activar para ver contenido para adultos en el catálogo.</div>
+                            <label class="cfg-toggle-label" for="prefNsfw" data-i18n="config.nsfw.titulo">Mostrar contenido NSFW</label>
+                            <div class="cfg-toggle-desc" id="prefNsfwDesc" data-i18n="config.nsfw.desc">Activar para ver contenido para adultos en el catálogo.</div>
                         </div>
                         <label class="cfg-switch">
-                            <input type="checkbox" id="prefNsfw">
+                            <input type="checkbox" id="prefNsfw" aria-describedby="prefNsfwDesc">
                             <span class="cfg-switch-slider"></span>
                         </label>
                     </div>
                     <div class="cfg-toggle-row">
                         <div class="cfg-toggle-left">
-                            <div class="cfg-toggle-label" data-i18n="config.sugerido.titulo">Contenido sugerido personalizado</div>
-                            <div class="cfg-toggle-desc" data-i18n="config.sugerido.desc">Recomendaciones basadas en tus gustos.</div>
+                            <label class="cfg-toggle-label" for="prefContenido" data-i18n="config.sugerido.titulo">Contenido sugerido personalizado</label>
+                            <div class="cfg-toggle-desc" id="prefContenidoDesc" data-i18n="config.sugerido.desc">Recomendaciones basadas en tus gustos.</div>
                         </div>
                         <label class="cfg-switch">
-                            <input type="checkbox" id="prefContenido">
+                            <input type="checkbox" id="prefContenido" aria-describedby="prefContenidoDesc">
                             <span class="cfg-switch-slider"></span>
                         </label>
                     </div>
@@ -251,21 +251,21 @@
                     </header>
                     <div class="cfg-toggle-row">
                         <div class="cfg-toggle-left">
-                            <div class="cfg-toggle-label" data-i18n="config.mascota.titulo">Personaje Rimuru</div>
-                            <div class="cfg-toggle-desc" data-i18n="config.mascota.desc">Rimuru, el slime, anuncia las notificaciones hablando en pantalla.</div>
+                            <label class="cfg-toggle-label" for="prefMascot" data-i18n="config.mascota.titulo">Personaje Rimuru</label>
+                            <div class="cfg-toggle-desc" id="prefMascotDesc" data-i18n="config.mascota.desc">Rimuru, el slime, anuncia las notificaciones hablando en pantalla.</div>
                         </div>
                         <label class="cfg-switch">
-                            <input type="checkbox" id="prefMascot">
+                            <input type="checkbox" id="prefMascot" aria-describedby="prefMascotDesc">
                             <span class="cfg-switch-slider"></span>
                         </label>
                     </div>
                     <div class="cfg-toggle-row">
                         <div class="cfg-toggle-left">
-                            <div class="cfg-toggle-label" data-i18n="config.roam.titulo">Rimuru en movimiento</div>
-                            <div class="cfg-toggle-desc" data-i18n="config.roam.desc">Rimuru pasea por la pantalla y se posa sobre las cards y la barra.</div>
+                            <label class="cfg-toggle-label" for="prefRoam" data-i18n="config.roam.titulo">Rimuru en movimiento</label>
+                            <div class="cfg-toggle-desc" id="prefRoamDesc" data-i18n="config.roam.desc">Rimuru pasea por la pantalla y se posa sobre las cards y la barra.</div>
                         </div>
                         <label class="cfg-switch">
-                            <input type="checkbox" id="prefRoam">
+                            <input type="checkbox" id="prefRoam" aria-describedby="prefRoamDesc">
                             <span class="cfg-switch-slider"></span>
                         </label>
                     </div>
@@ -282,31 +282,31 @@
                     </header>
                     <div class="cfg-toggle-row">
                         <div class="cfg-toggle-left">
-                            <div class="cfg-toggle-label" data-i18n="config.compact.titulo">Cards compactas</div>
-                            <div class="cfg-toggle-desc" data-i18n="config.compact.desc">Reduce el tamaño de las cards para ver más contenido.</div>
+                            <label class="cfg-toggle-label" for="prefCompact" data-i18n="config.compact.titulo">Cards compactas</label>
+                            <div class="cfg-toggle-desc" id="prefCompactDesc" data-i18n="config.compact.desc">Reduce el tamaño de las cards para ver más contenido.</div>
                         </div>
                         <label class="cfg-switch">
-                            <input type="checkbox" id="prefCompact">
+                            <input type="checkbox" id="prefCompact" aria-describedby="prefCompactDesc">
                             <span class="cfg-switch-slider"></span>
                         </label>
                     </div>
                     <div class="cfg-toggle-row">
                         <div class="cfg-toggle-left">
-                            <div class="cfg-toggle-label" data-i18n="config.motion.titulo">Reducir animaciones</div>
-                            <div class="cfg-toggle-desc" data-i18n="config.motion.desc">Menos efectos visuales para navegación más suave.</div>
+                            <label class="cfg-toggle-label" for="prefReduceMotion" data-i18n="config.motion.titulo">Reducir animaciones</label>
+                            <div class="cfg-toggle-desc" id="prefReduceMotionDesc" data-i18n="config.motion.desc">Menos efectos visuales para navegación más suave.</div>
                         </div>
                         <label class="cfg-switch">
-                            <input type="checkbox" id="prefReduceMotion">
+                            <input type="checkbox" id="prefReduceMotion" aria-describedby="prefReduceMotionDesc">
                             <span class="cfg-switch-slider"></span>
                         </label>
                     </div>
                     <div class="cfg-toggle-row">
                         <div class="cfg-toggle-left">
-                            <div class="cfg-toggle-label" data-i18n="config.cpr.titulo">Fijar tarjetas por fila</div>
-                            <div class="cfg-toggle-desc" data-i18n="config.cpr.desc">Sin esto se ajustan solas al ancho de la pantalla.</div>
+                            <label class="cfg-toggle-label" for="cprToggle" data-i18n="config.cpr.titulo">Fijar tarjetas por fila</label>
+                            <div class="cfg-toggle-desc" id="cprToggleDesc" data-i18n="config.cpr.desc">Sin esto se ajustan solas al ancho de la pantalla.</div>
                         </div>
                         <label class="cfg-switch">
-                            <input type="checkbox" id="cprToggle">
+                            <input type="checkbox" id="cprToggle" aria-describedby="cprToggleDesc">
                             <span class="cfg-switch-slider"></span>
                         </label>
                     </div>
@@ -336,7 +336,7 @@
                     <div class="cfg-color-grid">
                         <div class="cfg-color-item">
                             <label for="clrNeonPurple" data-i18n="config.color.principal">Acento principal</label>
-                            <input type="color" id="clrNeonPurple" value="var(--neon-purple)">
+                            <input type="color" id="clrNeonPurple" value="#a855f7">
                         </div>
                         <div class="cfg-color-item">
                             <label for="clrNavAccent" data-i18n="config.color.navbar">Acento navbar</label>
@@ -344,19 +344,19 @@
                         </div>
                         <div class="cfg-color-item">
                             <label for="clrCyan" data-i18n="config.color.secundario">Acento secundario</label>
-                            <input type="color" id="clrCyan" value="var(--accent-cyan)">
+                            <input type="color" id="clrCyan" value="#22d3ee">
                         </div>
                         <div class="cfg-color-item">
                             <label for="clrDarkBg" data-i18n="config.color.fondo">Fondo oscuro</label>
-                            <input type="color" id="clrDarkBg" value="#050505">
+                            <input type="color" id="clrDarkBg" value="#0b0b12">
                         </div>
                         <div class="cfg-color-item">
                             <label for="clrTextMain" data-i18n="config.color.texto">Texto principal</label>
-                            <input type="color" id="clrTextMain" value="#ffffff">
+                            <input type="color" id="clrTextMain" value="#f4f2fa">
                         </div>
                         <div class="cfg-color-item">
                             <label for="clrTextMuted" data-i18n="config.color.texto2">Texto secundario</label>
-                            <input type="color" id="clrTextMuted" value="#b0b0b0">
+                            <input type="color" id="clrTextMuted" value="#aaa6b8">
                         </div>
                     </div>
                     <div class="cfg-btn-row">
@@ -438,24 +438,25 @@
     <!-- Toast -->
     <div class="cfg-toast" id="cfgToast"></div>
 
-    <script src="js/core/config.js?v=7440b9c5"></script>
-    <script src="js/core/i18n.min.js?v=7440b9c5"></script>
+    <script src="js/core/config.js?v=65599354"></script>
+    <script src="js/core/i18n.min.js?v=65599354"></script>
 
-    <script src="js/core/constants.js?v=7440b9c5"></script>
-    <script src="js/core/namespace.js?v=7440b9c5"></script>
-<script type="module" src="api/supabase-config.js?v=7440b9c5" async></script>
-    <script src="js/core/user-store.js?v=7440b9c5" defer></script>
-    <script src="js/core/auth.js?v=7440b9c5" defer></script>
-    <script src="js/core/notif-prefs.js?v=7440b9c5" defer></script>
-    <script src="js/core/push.js?v=7440b9c5" defer></script>
+    <script src="js/core/constants.js?v=65599354"></script>
+    <script src="js/core/namespace.js?v=65599354"></script>
+<script type="module" src="api/supabase-config.js?v=65599354" async></script>
+    <script src="js/core/user-store.js?v=65599354" defer></script>
+    <script src="js/core/auth.js?v=65599354" defer></script>
+    <script src="js/core/notif-prefs.js?v=65599354" defer></script>
+    <script src="js/core/push.js?v=65599354" defer></script>
 
-    <script src="js/mascot.min.js?v=7440b9c5" defer></script>
+    <script src="js/mascot.min.js?v=65599354" defer></script>
     <!-- utils.js + states.js: solo para AppSyncMetrics (bloque Sincronización) -->
-    <script src="js/utils.js?v=7440b9c5" defer></script>
-    <script src="js/catalog/states.js?v=7440b9c5" defer></script>
-    <script src="js/pages/configuracion.js?v=7440b9c5" defer></script>
-    <script src="js/ui/ripple.js?v=7440b9c5" defer></script>
-    <script src="js/ui/tooltip.js?v=7440b9c5" defer></script>
-    <script src="js/core/common-ui.js?v=7440b9c5" defer></script>
+    <script src="js/utils.js?v=65599354" defer></script>
+    <script src="js/catalog/states.js?v=65599354" defer></script>
+    <script src="js/core/progreso.js?v=65599354" defer></script>
+    <script src="js/pages/configuracion.js?v=65599354" defer></script>
+    <script src="js/ui/ripple.js?v=65599354" defer></script>
+    <script src="js/ui/tooltip.js?v=65599354" defer></script>
+    <script src="js/core/common-ui.js?v=65599354" defer></script>
 </body>
 </html>

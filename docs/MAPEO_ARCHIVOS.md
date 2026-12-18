@@ -125,6 +125,7 @@ páginas cargan el `.min`) y `mascot.min.js` (la mascota, cargada aparte).
 | `theme.js` | Tema automático / claro / oscuro. Se carga sincrónico en `<head>`. |
 | `streak.js` | Racha diaria (`window.AppStreak`). |
 | `missions.js` | Misiones diarias y semanales (`window.AppMissions`). |
+| `progreso.js` | Regla única de progreso (`window.AppProgreso`): siguiente paso, resumen "N de M", índice de claves, cola `progressSyncQueue` y "+1". La usan la portada, Mis listas y Configuración. |
 | `recommend.js` | Motor puro de recomendaciones (`window.AppRecommend`): perfil de gustos, puntaje y motivo visible. Lo usa `mis-listas.js`. |
 | `notif-prefs.js` | Preferencias de avisos por categoría, pausa, silencio nocturno y tope diario (`window.AppNotifPrefs`). También se carga suelto en `configuracion.html`. |
 | `novedades.js` | "Novedades para vos" de la home (`window.AppNovedades`): episodios nuevos de lo seguido y estrenos afines. |

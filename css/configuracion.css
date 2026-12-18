@@ -264,9 +264,10 @@
     user-select: none;
 }
 .cfg-toggle-desc {
-    font-size: 0.78rem;
-    color: rgba(var(--ink-rgb),0.4);
-    font-family: var(--font-body);
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+    font-family: var(--font-reading);
     margin-top: 2px;
 }
 /* Interruptor estilo QToggle de Quasar: pista fina y una bola más grande
@@ -316,7 +317,7 @@
 }
 .cfg-switch input:checked + .cfg-switch-slider::before {
     transform: translateX(18px);
-    background: var(--neon-purple);
+    background: var(--neon-purple-fill);
 }
 .cfg-switch:hover input:checked + .cfg-switch-slider::before,
 .cfg-switch input:checked:focus-visible + .cfg-switch-slider::before {
@@ -633,7 +634,7 @@
     .cfg-panel-title { font-size: 0.7rem; }
     .cfg-toggle-row { padding: 10px 0; gap: 8px; }
     .cfg-toggle-label { font-size: 0.82rem; }
-    .cfg-toggle-desc { font-size: 0.72rem; }
+    .cfg-toggle-desc { font-size: 0.82rem; }
     .cfg-color-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .cfg-color-item { padding: 8px 6px; }
     .cfg-color-item input[type="color"] { width: 36px; height: 36px; }

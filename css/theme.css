@@ -7,11 +7,11 @@
  * El oscuro es el :root base, así que [data-theme="dark"] simplemente no dispara
  * las anulaciones claras. */
 :root {
+    /* Fondo sobrio: el color lo ponen las portadas, no el fondo. */
     --theme-bg:
-        radial-gradient(circle at 15% 10%, rgba(188, 19, 254, 0.18), transparent 40%),
-        radial-gradient(circle at 85% 20%, rgba(0, 242, 255, 0.10), transparent 45%),
-        radial-gradient(circle at 35% 90%, rgba(188, 19, 254, 0.10), transparent 50%),
-        linear-gradient(180deg, #000000 0%, var(--purple-gradient) 55%, #2b0a55 100%);
+        radial-gradient(circle at 15% 0%, rgba(168, 85, 247, 0.08), transparent 45%),
+        radial-gradient(circle at 90% 15%, rgba(34, 211, 238, 0.04), transparent 45%),
+        linear-gradient(180deg, #0b0b12 0%, var(--purple-gradient) 100%);
 }
 
 /* ── Anulaciones del tema claro ─────────────────────────────────────────────
@@ -32,10 +32,19 @@
         --neon-purple-rgb: 138, 16, 207;
         --accent-cyan: #07778f;
         --accent-cyan-rgb: 7, 119, 143;
+        --text-muted: rgba(var(--ink-rgb), 0.74);
+        --border-subtle: rgba(var(--ink-rgb), 0.16);
+        --accent-cyan-text: #07778f;
         --text-faint: rgba(var(--ink-rgb), 0.66);
+        /* Estados: sobre blanco, la versión oscura también para texto y líneas. */
+        --estado-viendo: #0e7490;
+        --estado-pendiente: #b45309;
+        --estado-pausado: #475569;
+        --estado-abandonado: #be123c;
+        --estado-visto: #047857;
         --theme-bg:
-            radial-gradient(circle at 15% 10%, rgba(188, 19, 254, 0.10), transparent 42%),
-            radial-gradient(circle at 85% 20%, rgba(0, 242, 255, 0.08), transparent 45%),
+            radial-gradient(circle at 15% 10%, rgba(168, 85, 247, 0.10), transparent 42%),
+            radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.08), transparent 45%),
             linear-gradient(180deg, #ffffff 0%, #f1ecfb 55%, #e7def7 100%);
     }
 }
@@ -53,10 +62,19 @@
     --neon-purple-rgb: 138, 16, 207;
     --accent-cyan: #07778f;
     --accent-cyan-rgb: 7, 119, 143;
+    --text-muted: rgba(var(--ink-rgb), 0.74);
+    --border-subtle: rgba(var(--ink-rgb), 0.16);
+    --accent-cyan-text: #07778f;
     --text-faint: rgba(var(--ink-rgb), 0.66);
+    /* Estados: sobre blanco, la versión oscura también para texto y líneas. */
+    --estado-viendo: #0e7490;
+    --estado-pendiente: #b45309;
+    --estado-pausado: #475569;
+    --estado-abandonado: #be123c;
+    --estado-visto: #047857;
     --theme-bg:
-        radial-gradient(circle at 15% 10%, rgba(188, 19, 254, 0.10), transparent 42%),
-        radial-gradient(circle at 85% 20%, rgba(0, 242, 255, 0.08), transparent 45%),
+        radial-gradient(circle at 15% 10%, rgba(168, 85, 247, 0.10), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.08), transparent 45%),
         linear-gradient(180deg, #ffffff 0%, #f1ecfb 55%, #e7def7 100%);
 }
 

@@ -157,7 +157,7 @@ async function showEpisodeInfoModal(item, epNum, isAnime, categoria, coverHint) 
             }
 
             // Sinopsis real del episodio: Jikan (MAL) primero, Kitsu de fallback
-            let fillerLabel = 'No especificado (Canon probable)';
+            let fillerLabel = 'Sin dato (probablemente canon)';
             let fillerColor = '#22c55e';
             let epSynopsis = '';
             const jikanEp = await fetchJikanEpisode(item?.mal_id, epNum);
@@ -217,7 +217,7 @@ async function showEpisodeInfoModal(item, epNum, isAnime, categoria, coverHint) 
             const fallbackLabel = categoria === 'novelas' ? 'Novela' : 'Manga';
             const fallbackArticle = categoria === 'novelas' ? 'esta novela' : 'este manga';
             const title = `${item.titulo || item.title || fallbackLabel} - Volumen ${epNum}`;
-            const chapters = item.chapters || 'No especificado';
+            const chapters = item.chapters || 'Sin dato';
             const typeLabel = categoria === 'novelas' ? 'Canon (Novela Original)' : 'Canon (Manga Original)';
             const synopsis = `Contenido correspondiente al Volumen ${epNum} de ${item.titulo || item.title || fallbackArticle}. Registrá tu lectura marcándolo en la cuadrícula principal.`;
 

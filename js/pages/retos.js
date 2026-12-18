@@ -1193,8 +1193,8 @@
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, W, H);
         var glow = ctx.createRadialGradient(W * 0.85, 120, 20, W * 0.85, 120, 520);
-        glow.addColorStop(0, 'rgba(188,19,254,0.45)');
-        glow.addColorStop(1, 'rgba(188,19,254,0)');
+        glow.addColorStop(0, 'rgba(168,85,247,0.45)');
+        glow.addColorStop(1, 'rgba(168,85,247,0)');
         ctx.fillStyle = glow;
         ctx.fillRect(0, 0, W, H);
 

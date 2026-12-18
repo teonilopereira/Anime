@@ -44,6 +44,7 @@ beforeAll(async () => {
   window.AppNovedades = { render: novedadesRender };
   window.AppSupabase = client;
   window.AppSupabaseReady = Promise.resolve(client);
+  await import('../../js/core/progreso.js');
   await import('../../js/pages/inicio.js');
   // La sesión "llega" varias veces, como en la app real.
   window.dispatchEvent(new CustomEvent('supabase-auth-changed', { detail: { user: { id: 'u1' } } }));

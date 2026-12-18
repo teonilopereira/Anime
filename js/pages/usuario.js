@@ -413,14 +413,8 @@ function renderProfile(user, profile) {
         if (stored) rawActivity.push.apply(rawActivity, JSON.parse(stored));
     } catch {}
 
-    var defaultActivity = [
-        { icon: '1', color: 'cyan',   title: 'Inicio de sesión',          time: 'Hoy, 14:35' },
-        { icon: '\u2764', color: 'purple', title: 'Guardaste un favorito',  time: 'Hoy, 13:02' },
-        { icon: '\uD83D\uDC41', color: 'pink',  title: 'Exploraste contenido',  time: 'Ayer, 21:47' },
-        { icon: '⚙', color: 'orange', title: 'Configuración actualizada', time: 'Ayer, 18:22' }
-    ];
-
-    _allActivity = rawActivity.length ? rawActivity.slice().reverse() : defaultActivity;
+    // Sin actividad guardada no se inventa ninguna: se muestra un estado vacío.
+    _allActivity = rawActivity.length ? rawActivity.slice().reverse() : [];
     _activityExpanded = false;
     renderActivity();
 }
@@ -431,6 +425,16 @@ var _activityExpanded = false;
 function renderActivity() {
     var container = document.getElementById('activityCards');
     if (!container) return;
+
+    if (!_allActivity.length) {
+        container.innerHTML = '<div class="perfil-activity-empty">' +
+            '<p class="perfil-activity-empty-title">Todavía no hay actividad</p>' +
+            '<p class="perfil-activity-empty-text">Cuando marques un episodio, guardes un favorito o cambies un estado, lo vas a ver acá.</p>' +
+            '</div>';
+        var hideLink = document.getElementById('verActividadBtn');
+        if (hideLink) hideLink.hidden = true;
+        return;
+    }
 
     var items = _activityExpanded ? _allActivity : _allActivity.slice(0, 4);
     container.innerHTML = items.map(function(a) {

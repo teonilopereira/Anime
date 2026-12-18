@@ -35,7 +35,7 @@
         var meta = document.querySelector('meta[name="theme-color"]');
         if (!meta) return;
         var dark = pref === "dark" || (pref === "auto" && systemIsDark());
-        meta.setAttribute("content", dark ? "#bc13fe" : "#8a10cf");
+        meta.setAttribute("content", dark ? "#0b0b12" : "#f4f1fb");
     }
 
     function apply(pref) {
