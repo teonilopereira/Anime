@@ -120,6 +120,9 @@ const JS_SOURCES = [
     'js/core/notif-prefs.js',
     'js/core/reminders.js',
     'js/core/missions.js',
+    // Regla única de progreso (siguiente paso, resumen y "+1"): la usan la
+    // portada y Mis listas.
+    'js/core/progreso.js',
     'js/core/novedades.js',
 ];
 

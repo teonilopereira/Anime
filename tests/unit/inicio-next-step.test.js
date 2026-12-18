@@ -8,6 +8,7 @@
 import { beforeAll, describe, it, expect } from 'vitest';
 
 beforeAll(async () => {
+  await import('../../js/core/progreso.js');
   await import('../../js/pages/inicio.js');
 });
 

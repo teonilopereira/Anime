@@ -46,15 +46,15 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
 
-        <link rel="stylesheet" href="css/bundle.min.css?v=7440b9c5">
-    <link rel="stylesheet" href="css/inicio.css?v=7440b9c5">
+        <link rel="stylesheet" href="css/bundle.min.css?v=3bcc6675">
+    <link rel="stylesheet" href="css/inicio.css?v=3bcc6675">
 
     <link rel="preload" href="fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/rajdhani-500-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/fonts.css?v=7440b9c5">
+    <link rel="stylesheet" href="css/fonts.css?v=3bcc6675">
 
-    <script src="js/vendor/lucide.min.js?v=7440b9c5" defer></script>
-    <script src="js/core/theme.js?v=7440b9c5"></script>
+    <script src="js/vendor/lucide.min.js?v=3bcc6675" defer></script>
+    <script src="js/core/theme.js?v=3bcc6675"></script>
     <meta name="google-site-verification" content="x6Ye451jPznGAmYSkuq4o_Q50Bn_wR8mI1nRVHGq2F0">
     <script defer data-website-id="acc5c2ad-fe55-460d-99e5-5d214040799b" src="https://cloud.umami.is/script.js"></script>
 </head>
@@ -81,6 +81,7 @@
             <a class="home-hero-btn home-hero-btn--main" href="retos.html#anime" data-i18n="index.hero.reto">Jugar el reto del día</a>
             <a class="home-hero-btn" href="anime.html" data-i18n="index.hero.explorar">Explorar el catálogo</a>
         </div>
+        <a class="home-hero-why" href="#homeJoin" data-i18n="index.hero.why">¿Qué ganás con una cuenta?</a>
     </header>
 
     <!-- Escenario "Seguí donde lo dejaste": solo con sesión y algo en curso
@@ -133,7 +134,30 @@
                 <h2 id="homeJoinTitle" data-i18n="index.join.title">Guardá por dónde vas</h2>
                 <p data-i18n="index.join.body">Con una cuenta, Mirudoku recuerda el episodio que te toca y lo pone primero cuando volvés.</p>
             </div>
-            <a class="home-join-btn" href="Login.html?modo=registro" data-i18n="index.join.cta">Crear cuenta</a>
+            <!-- Qué se puede hacer sin cuenta y qué suma crear una: quien llega
+                 decide sin tener que registrarse para averiguarlo. -->
+            <div class="home-join-compare">
+                <div class="home-join-col">
+                    <h3 data-i18n="index.join.sin_titulo">Sin cuenta</h3>
+                    <ul>
+                        <li data-i18n="index.join.sin_1">Explorar anime, manga y novelas</li>
+                        <li data-i18n="index.join.sin_2">Ver fichas, calendario y ranking</li>
+                        <li data-i18n="index.join.sin_3">Jugar el reto del día</li>
+                    </ul>
+                </div>
+                <div class="home-join-col home-join-col--plus">
+                    <h3 data-i18n="index.join.con_titulo">Con una cuenta gratis</h3>
+                    <ul>
+                        <li data-i18n="index.join.con_1">Guardar por qué episodio o capítulo vas</li>
+                        <li data-i18n="index.join.con_2">Tus listas en el celular y en la compu</li>
+                        <li data-i18n="index.join.con_3">Aviso cuando sale un episodio de lo que seguís</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="home-join-actions">
+                <a class="home-join-btn" href="Login.html?modo=registro" data-i18n="index.join.cta">Crear cuenta</a>
+                <a class="home-join-login" href="Login.html" data-i18n="index.join.login">Ya tengo cuenta</a>
+            </div>
         </section>
 
         <a class="home-reto" href="retos.html#anime">
@@ -145,13 +169,13 @@
 
     <div id="footer-container"></div>
 
-    <script src="js/core/config.js?v=7440b9c5"></script>
-    <script src="js/core/i18n.min.js?v=7440b9c5"></script>
-    <script src="js/core/namespace.js?v=7440b9c5"></script>
-    <script type="module" src="api/supabase-config.js?v=7440b9c5" async></script>
-    <script src="js/core-bundle.min.js?v=7440b9c5" defer></script>
-    <script src="js/pages/script.js?v=7440b9c5" defer></script>
-    <script src="js/pages/inicio.js?v=7440b9c5" defer></script>
+    <script src="js/core/config.js?v=3bcc6675"></script>
+    <script src="js/core/i18n.min.js?v=3bcc6675"></script>
+    <script src="js/core/namespace.js?v=3bcc6675"></script>
+    <script type="module" src="api/supabase-config.js?v=3bcc6675" async></script>
+    <script src="js/core-bundle.min.js?v=3bcc6675" defer></script>
+    <script src="js/pages/script.js?v=3bcc6675" defer></script>
+    <script src="js/pages/inicio.js?v=3bcc6675" defer></script>
 </body>
 </html>
 

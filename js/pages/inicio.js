@@ -51,33 +51,26 @@
         }
 
         var s = window.AppStreak.getStreak(userId);
+        // Un renglón que acompaña, no un aviso que compite con lo que se está
+        // haciendo: la racha y las misiones van juntas, en tono suave.
+        var title, sub;
         if (!s || s.count <= 0) {
-            // Sin racha viva todavía: invitación suave a empezar.
-            host.hidden = false;
-            host.innerHTML =
-                '<div class="streak-card streak-card--start">' +
-                    '<span class="streak-flame" aria-hidden="true">🔥</span>' +
-                    '<div class="streak-copy">' +
-                        '<strong class="streak-title">Empezá tu racha</strong>' +
-                        '<span class="streak-sub">Entrá cada día y sumá EXP extra.</span>' +
-                    '</div>' +
-                '</div>';
-            return;
+            title = 'Racha';
+            sub = 'Marcá un episodio o capítulo hoy para empezarla.';
+        } else {
+            title = s.count + (s.count === 1 ? ' día' : ' días') + ' de racha';
+            sub = s.countedToday
+                ? 'Sumada hoy ✓'
+                : (s.atRisk ? 'Hoy todavía no sumaste; cuando quieras.' : 'Récord: ' + s.best + (s.best === 1 ? ' día' : ' días') + '.');
         }
-
-        var riskMsg = s.atRisk
-            ? '<span class="streak-risk">Hoy todavía no sumaste; cuando quieras.</span>'
-            : (s.countedToday ? '<span class="streak-ok">Sumada hoy ✓</span>' : '');
-
         host.hidden = false;
         host.innerHTML =
-            '<div class="streak-card' + (s.atRisk ? ' streak-card--risk' : '') + '">' +
+            '<div class="streak-card' + (s && s.count > 0 ? '' : ' streak-card--start') + '">' +
                 '<span class="streak-flame" aria-hidden="true">🔥</span>' +
-                '<div class="streak-copy">' +
-                    '<strong class="streak-title">' + s.count + (s.count === 1 ? ' día' : ' días') + ' de racha</strong>' +
-                    '<span class="streak-sub">Récord: ' + s.best + (s.best === 1 ? ' día' : ' días') + '. ' + '</span>' +
-                    riskMsg +
-                '</div>' +
+                '<p class="streak-copy">' +
+                    '<strong class="streak-title">' + esc(title) + '</strong> ' +
+                    '<span class="streak-sub">' + esc(sub) + '</span>' +
+                '</p>' +
             '</div>';
     }
 
@@ -85,6 +78,7 @@
     function renderMissionTeaser() {
         var host = document.getElementById('streakWidget');
         if (!host || host.hidden || !window.AppMissions) return;
+        var card = host.querySelector('.streak-card') || host;
         var old = host.querySelector('.streak-missions');
         if (old) old.remove();
         var s = window.AppMissions.getState();
@@ -94,9 +88,9 @@
         a.className = 'streak-missions';
         a.href = 'retos.html#misiones';
         a.textContent = done >= s.daily.length
-            ? 'Misiones de hoy completas ✓ · Jugá el reto del día'
-            : 'Misiones de hoy: ' + done + ' de ' + s.daily.length + ' · Ver retos';
-        host.appendChild(a);
+            ? 'Misiones completas ✓'
+            : 'Misiones: ' + done + ' de ' + s.daily.length;
+        card.appendChild(a);
     }
 
     // ─────────────────────────────────────────────────────────────
@@ -218,68 +212,13 @@
     }
 
     // ─────────────────────────────────────────────────────────────
-    // "Siguiente paso": a partir de las claves de progreso guardadas
-    // (mismo formato que js/detalle/progress.js: "s:<temp>|ep:<n>" para anime,
-    // "ch:<n>" / "vol:<n>" para manga y novelas) calcula qué toca ahora.
-    // Función pura: la cubre tests/unit/inicio-next-step.test.js.
+    // "Siguiente paso": la regla vive en js/core/progreso.js (la comparte
+    // con Mis listas). Acá solo se delega.
     // ─────────────────────────────────────────────────────────────
-    function maxOf(list) {
-        return list.reduce(function (m, n) { return n > m ? n : m; }, 0);
-    }
+    function P() { return window.AppProgreso; }
 
     function nextStep(category, pkeys, total) {
-        var cat = category === 'manga' || category === 'novelas' ? category : 'anime';
-        var keys = Array.isArray(pkeys) ? pkeys.map(String) : [];
-        var tot = Number(total);
-        tot = Number.isFinite(tot) && tot > 0 ? Math.floor(tot) : 0;
-
-        if (cat === 'anime') {
-            var bySeason = {};
-            keys.forEach(function (k) {
-                var m = k.match(/^s:(\d+)\|ep:(\d+)$/);
-                if (!m || Number(m[2]) <= 0) return;
-                var s = Number(m[1]);
-                (bySeason[s] = bySeason[s] || []).push(Number(m[2]));
-            });
-            var seasons = Object.keys(bySeason).map(Number);
-            if (!seasons.length) {
-                return { kind: 'start', unit: 'ep', season: 0, number: 1, total: tot, pkey: 's:0|ep:1', label: 'Empezar' };
-            }
-            var season = maxOf(seasons);
-            var ep = maxOf(bySeason[season]) + 1;
-            // El total guardado es el de la serie: solo lo usamos en la 1.ª temporada.
-            var t = season === 0 ? tot : 0;
-            if (t && ep > t) {
-                return { kind: 'done', unit: 'ep', season: season, number: t, total: t, pkey: '', label: 'Al día' };
-            }
-            var prefix = season > 0 ? 'T' + (season + 1) + ' · ' : '';
-            return {
-                kind: 'next', unit: 'ep', season: season, number: ep, total: t,
-                pkey: 's:' + season + '|ep:' + ep,
-                label: prefix + 'Ep. ' + ep + (t ? ' de ' + t : '')
-            };
-        }
-
-        var chs = [], vols = [];
-        keys.forEach(function (k) {
-            var m = k.match(/^(ch|vol):(\d+)$/);
-            if (!m || Number(m[2]) <= 0) return;
-            (m[1] === 'ch' ? chs : vols).push(Number(m[2]));
-        });
-        if (chs.length) {
-            // Capítulos: el total guardado suele ser de volúmenes, no lo mezclamos.
-            var ch = maxOf(chs) + 1;
-            return { kind: 'next', unit: 'cap', season: 0, number: ch, total: 0, pkey: 'ch:' + ch, label: 'Cap. ' + ch };
-        }
-        if (vols.length) {
-            var vol = maxOf(vols) + 1;
-            if (tot && vol > tot) {
-                return { kind: 'done', unit: 'vol', season: 0, number: tot, total: tot, pkey: '', label: 'Al día' };
-            }
-            return { kind: 'next', unit: 'vol', season: 0, number: vol, total: tot, pkey: 'vol:' + vol, label: 'Vol. ' + vol + (tot ? ' de ' + tot : '') };
-        }
-        // La ficha marca manga y novelas por volumen: "Empezar" = volumen 1.
-        return { kind: 'start', unit: 'vol', season: 0, number: 1, total: tot, pkey: 'vol:1', label: 'Empezar' };
+        return P().nextStep(category, pkeys, total);
     }
 
     function tsNum(raw) {
@@ -347,31 +286,20 @@
     // ─────────────────────────────────────────────────────────────
     var _continueItems = [];
 
-    function unidad(item) {
-        return item.category === 'anime' ? 'episodios' : (item.step && item.step.unit === 'cap' ? 'capítulos' : 'volúmenes');
-    }
-
     function progresoTexto(item) {
-        if (item.visto > 0 && item.total > 0 && item.step.unit !== 'cap') return item.visto + ' de ' + item.total + ' ' + unidad(item) + ' marcados';
-        if (item.visto > 0) return item.visto + ' ' + unidad(item) + ' marcados';
-        return 'Sin progreso marcado';
+        return P().resumen(item.category, item.keys, item.total).texto;
     }
 
     function stepTexto(item) {
-        var s = item.step;
-        if (s.kind === 'start') return 'Empezar';
-        if (s.kind === 'done') return 'Al día';
-        return 'Sigue: ' + s.label;
+        return P().stepText(item.step);
     }
 
     function plusBtnHtml(item, extraClass) {
         if (item.step.kind === 'done') return '';
-        var verbo = item.category === 'anime' ? 'visto' : 'leído';
-        var paso = item.step.kind === 'start' ? (item.step.unit === 'ep' ? 'Ep. 1' : 'Vol. 1') : item.step.label;
-        var aria = 'Marcar ' + paso + ' de ' + item.titulo + ' como ' + verbo;
         return '<button type="button" class="home-plus' + (extraClass ? ' ' + extraClass : '') + '"' +
                    ' data-plus-cat="' + esc(item.category) + '" data-plus-id="' + esc(item.id) + '"' +
-                   ' aria-label="' + esc(aria) + '">+1 ' + verbo + '</button>';
+                   ' aria-label="' + esc(P().plusAria(item.category, item.titulo, item.step)) + '">' +
+                   esc(P().plusText(item.category)) + '</button>';
     }
 
     function stageSideHtml(item) {
@@ -387,6 +315,35 @@
                 '</a>' + plusBtnHtml(item, 'home-plus--mini') + '</li>';
     }
 
+    // Con sesión y nada en curso, el escenario no desaparece: explica qué va
+    // ahí y da el primer paso. hasSaved = tiene algo guardado (fav, visto,
+    // pendiente) aunque nada esté en curso.
+    function renderStageEmpty(hasSaved) {
+        var host = document.getElementById('homeStage');
+        if (!host) return;
+        _continueItems = [];
+        var title = hasSaved ? 'No tenés nada en curso' : 'Todavía no seguís nada';
+        var body = hasSaved
+            ? 'Elegí algo de tus pendientes y tocá "Viendo" en la ficha: acá vas a ver el próximo episodio o capítulo, con un botón para marcarlo.'
+            : 'Abrí un anime, manga o novela y tocá "Viendo": acá vas a ver el próximo episodio o capítulo, con un botón para marcarlo.';
+        var second = hasSaved
+            ? '<a class="home-stage-link" href="mis-listas.html">Ver mis pendientes</a>'
+            : '<a class="home-stage-link" href="usuario.html#malImportSection">Traer mi lista de MyAnimeList</a>';
+        host.innerHTML =
+            '<div class="home-stage-main home-stage-main--empty">' +
+                '<div class="home-stage-copy">' +
+                    '<p class="home-stage-label" id="homeStageLabel">Seguí donde lo dejaste</p>' +
+                    '<h2 class="home-stage-title">' + esc(title) + '</h2>' +
+                    '<p class="home-stage-progress">' + esc(body) + '</p>' +
+                    '<div class="home-stage-actions">' +
+                        '<a class="home-stage-btn" href="anime.html">Explorar anime</a>' +
+                        second +
+                    '</div>' +
+                '</div>' +
+            '</div>';
+        host.hidden = false;
+    }
+
     function renderStage(items) {
         var host = document.getElementById('homeStage');
         if (!host) return;
@@ -396,7 +353,7 @@
 
         var main = shown[0];
         var rest = shown.slice(1);
-        var pct = main.total > 0 && main.step.unit !== 'cap' ? Math.min(100, Math.round(main.visto / main.total * 100)) : 0;
+        var pct = P().resumen(main.category, main.keys, main.total).pct;
         var bar = pct > 0
             ? '<span class="home-stage-bar" role="img" aria-label="' + esc(progresoTexto(main)) + '">' +
                   '<span style="width:' + pct + '%"></span>' +
@@ -439,112 +396,25 @@
     }
 
     // ─────────────────────────────────────────────────────────────
-    // Acción rápida "+1": misma ruta que la ficha (UserStore + setProgress
-    // de AppSupabase con la misma pkey). Si Supabase falla, la operación queda
-    // en la misma cola local que usa js/detalle/progress.js ("progressSyncQueue"),
-    // que se reintenta al volver a la home, al reconectar o al abrir la ficha.
+    // Acción rápida "+1": la ruta (UserStore, XP, Supabase y la cola
+    // "progressSyncQueue" que también vacía la ficha) está en
+    // js/core/progreso.js, compartida con Mis listas.
     // ─────────────────────────────────────────────────────────────
-    var PROGRESS_SYNC_KEY = 'progressSyncQueue';
-
-    function readQueue() {
-        try { return JSON.parse(localStorage.getItem(PROGRESS_SYNC_KEY)) || []; } catch (e) { return []; }
+    function drainQueue() {
+        return P().drain();
     }
 
-    function writeQueue(q) {
-        try { localStorage.setItem(PROGRESS_SYNC_KEY, JSON.stringify(q)); return true; } catch (e) { return false; }
-    }
-
-    // Dueño de cada op encolada: misma regla que progressQueueOwner de
-    // js/detalle/progress.js (id de Supabase si hay sesión, si no el usuario local).
-    function queueOwner(client) {
-        try {
-            var user = client && typeof client.getCurrentUserSync === 'function' ? client.getCurrentUserSync() : null;
-            if (user && user.id) return String(user.id);
-        } catch (e) { /* cliente roto: usuario local */ }
-        var uid = (typeof getCurrentUserIdSafe === 'function') ? getCurrentUserIdSafe() : 'Invitado';
-        return uid && uid !== 'Invitado' ? String(uid) : '';
-    }
-
-    function hasSession(client) {
-        if (!client) return false;
-        try {
-            if (typeof client.isSignedIn === 'function') return !!client.isSignedIn();
-            if (typeof client.getCurrentUserSync === 'function') return !!client.getCurrentUserSync();
-        } catch (e) { return false; }
-        return !!queueOwner(null);
-    }
-
-    // ¿La op es de esta cuenta? Las viejas sin owner cuentan para quien tenga sesión.
-    function ownsOp(op, owner) {
-        return !(op && op.owner && owner && String(op.owner) !== owner);
-    }
-
-    async function drainQueue() {
-        // Si la ficha cargó su módulo de progreso, la cola la vacía él (misma lógica).
-        if (window.DetalleProgress && typeof window.DetalleProgress.drain === 'function') {
-            return window.DetalleProgress.drain();
-        }
-        var client = window.AppSupabase;
-        if (!client || typeof client.setProgress !== 'function') return;
-        // Sin sesión no se intenta: la cola queda intacta hasta que alguien entre.
-        if (!hasSession(client)) return;
-        var queue = readQueue();
-        if (!queue.length) return;
-        var owner = queueOwner(client);
-        var remaining = [];
-        for (var i = 0; i < queue.length; i++) {
-            var op = queue[i];
-            if (!ownsOp(op, owner)) { remaining.push(op); continue; }
-            try {
-                await client.setProgress({ category: op.category, itemId: op.itemId, key: op.key, value: op.value });
-            } catch (e) {
-                remaining.push(op);
-            }
-        }
-        writeQueue(remaining);
-    }
-
-    function toast(kind, msg) {
-        if (window.Toast && typeof window.Toast[kind] === 'function') window.Toast[kind](msg);
-    }
-
-    function localProgressKey(userId, item, step) {
-        if (item.category === 'anime') return 'u:' + userId + '|anime:' + item.id + '|s:' + step.season + '|ep:' + step.number;
-        var catSingular = item.category === 'novelas' ? 'novela' : item.category;
-        return 'u:' + userId + '|' + catSingular + ':' + item.id + '|' + (step.unit === 'cap' ? 'ch' : 'vol') + ':' + step.number;
-    }
-
-    // Usa AppSupabase.grantProgressXp (api/supabase-client.js), que replica
-    // la regla de js/detalle/render.js; si no está, la misma ruta a mano.
     function grantProgressXp(userId) {
-        var client = window.AppSupabase;
-        if (client && typeof client.grantProgressXp === 'function') return client.grantProgressXp(userId);
-        if (!userId || userId === 'Invitado' || typeof window.addUserPoints !== 'function') return 0;
-        var C = (window.AnimeDestiny && window.AnimeDestiny.Constants) || {};
-        var xp = C.XP_PROGRESS || 2;
-        window.addUserPoints(userId, xp);
-        if (window.AppMissions && typeof window.AppMissions.track === 'function') window.AppMissions.track('progress');
-        return xp;
+        return P().grantXp(userId);
     }
 
     async function plusOne(cat, id, btn) {
         var item = _continueItems.find(function (it) { return it.category === cat && it.id === id; });
         if (!item || !item.step || !item.step.pkey) return;
         var step = item.step;
-        var userId = (typeof getCurrentUserIdSafe === 'function') ? getCurrentUserIdSafe() : 'Invitado';
-        var unitName = step.unit === 'ep' ? 'Episodio' : (step.unit === 'cap' ? 'Capítulo' : 'Volumen');
-        var label = unitName + ' ' + step.number;
         if (btn) btn.disabled = true;
 
-        // Primero el estado local, igual que la ficha, para que la UI no espere.
-        var nowIso = new Date().toISOString();
-        try {
-            if (window.UserStore) {
-                window.UserStore.setItem(localProgressKey(userId, item, step), '1');
-                window.UserStore.setItem('u:' + userId + '|item:' + item.id + '|progressTs', nowIso);
-            }
-        } catch (e) { /* sin store: seguimos con Supabase */ }
-
+        // La UI no espera a la red: se avanza ya y marcar() guarda y sincroniza.
         item.keys.push(step.pkey);
         item.visto += 1;
         item.step = nextStep(item.category, item.keys, item.total);
@@ -552,29 +422,7 @@
         _continueItems.sort(function (a, b) { return b._ts - a._ts; });
         renderStage(_continueItems);
 
-        // Misma XP que marcar el paso desde la ficha (maybeGrantProgressXp).
-        grantProgressXp(userId);
-
-        var op = { category: item.category, itemId: item.id, key: step.pkey, value: true };
-        var client = window.AppSupabase;
-        try {
-            if (!client || typeof client.setProgress !== 'function') throw new Error('Supabase no disponible');
-            await drainQueue();
-            await client.setProgress(op);
-            toast('success', '¡' + label + ' marcado! 🎯');
-        } catch (e) {
-            console.warn('[inicio] +1 progreso:', e);
-            var q = readQueue();
-            var queued = { category: op.category, itemId: op.itemId, key: op.key, value: op.value, ts: Date.now() };
-            var owner = queueOwner(client);
-            if (owner) queued.owner = owner;
-            q.push(queued);
-            writeQueue(q);
-            toast('warning', label + ' guardado en este dispositivo. Se sincroniza cuando vuelva la conexión.');
-        }
-        try {
-            window.dispatchEvent(new CustomEvent('progress-updated', { detail: { category: item.category, itemId: item.id, key: step.pkey } }));
-        } catch (e) { /* noop */ }
+        await P().marcar(item, step);
     }
 
     function bindStage() {
@@ -688,9 +536,8 @@
             addKey(row.category, row.item_id, String(row.pkey || ''), tsNum(row.updated_at));
         });
         // Lo que quedó pendiente de sincronizar (+1 sin conexión) también cuenta.
-        var queueOwnerId = queueOwner(client);
-        readQueue().forEach(function (op) {
-            if (op && op.value && ownsOp(op, queueOwnerId)) addKey(op.category, op.itemId, String(op.key || ''), Number(op.ts) || 0);
+        P().pendingFor(client).forEach(function (op) {
+            addKey(op.category, op.itemId, String(op.key || ''), Number(op.ts) || 0);
         });
 
         var ownedIds = new Set();
@@ -698,7 +545,9 @@
 
         // 2. Seguí donde lo dejaste
         var userId = (typeof getCurrentUserIdSafe === 'function') ? getCurrentUserIdSafe() : 'Invitado';
-        renderStage(buildContinueWatching(states, progressByItem, userId));
+        var enCurso = buildContinueWatching(states, progressByItem, userId);
+        if (enCurso.length) renderStage(enCurso);
+        else renderStageEmpty(states.length > 0);
         drainQueue().catch(function () { /* se reintenta en la próxima carga */ });
 
         // 3. Recomendaciones
