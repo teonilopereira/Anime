@@ -252,6 +252,7 @@ function renderGuestEmpty(host) {
                 <a class="ml-guest-btn is-primary" href="Login.html?modo=registro">${escapeHtml(recsT('lists.guest.crear', 'Crear cuenta'))}</a>
                 <a class="ml-guest-btn" href="Login.html">${escapeHtml(recsT('lists.guest.entrar', 'Ya tengo cuenta'))}</a>
             </div>
+            <p class="ml-import-link"><a href="importar.html">${escapeHtml(recsT('lists.importar', '¿Tenés tu lista en AniList? Traela con tu usuario'))}</a></p>
         </div>
     `;
 }
@@ -501,7 +502,7 @@ function render(filterMode) {
             <div class="lists-empty">
                 <h3>${filtered ? 'Sin resultados' : 'Tu biblioteca está vacía'}</h3>
                 <p>${filtered ? 'No hay títulos que coincidan con estos filtros.' : 'Marcá un anime, manga o novela como "Me gusta", "Visto" o "Viendo" y aparece acá.'}</p>
-                ${filtered ? '<button type="button" class="ml-reset" data-reset-filters="1">Quitar filtros</button>' : ''}
+                ${filtered ? '<button type="button" class="ml-reset" data-reset-filters="1">Quitar filtros</button>' : `<div class="ml-guest-actions"><a class="ml-guest-btn is-primary" href="importar.html">${escapeHtml(recsT('lists.importar_btn', 'Traer mi lista de AniList'))}</a></div>`}
             </div>`;
         return;
     }

@@ -1052,6 +1052,19 @@ body.menu-page #main-content {
 
 .home-join-btn:hover { color: #fff; }
 
+.home-join-import {
+    flex: 1 1 100%;
+    margin: 0;
+    color: var(--text-muted);
+}
+
+.home-join-import a {
+    color: var(--text-main);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .home-reto {
     flex: 1 1 260px;
     display: flex;
