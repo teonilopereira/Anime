@@ -1,0 +1,268 @@
+/* importar.css — Traé tu lista (importar desde AniList). Usa la paleta del
+   tema (violeta para la acción principal, cian para foco) y los tamaños de
+   botón de la portada y de Mis listas. */
+
+.imp-page {
+    width: min(720px, 100%);
+    margin: 18px auto 0;
+    padding: 0 16px 32px;
+    box-sizing: border-box;
+    display: grid;
+    gap: 16px;
+}
+
+.imp-card {
+    padding: clamp(18px, 3vw, 26px);
+    border-radius: var(--radius-lg, 16px);
+    border: 1px solid rgba(var(--ink-rgb), 0.12);
+    background: rgba(var(--surface-card-rgb), 0.72);
+    display: grid;
+    gap: 14px;
+}
+
+.imp-card-title {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.25rem;
+    letter-spacing: 0;
+    color: var(--text-main);
+}
+
+.imp-form { display: grid; gap: 8px; }
+
+.imp-label {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.imp-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.imp-input {
+    flex: 1 1 240px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: var(--radius-md, 12px);
+    border: 1px solid rgba(var(--ink-rgb), 0.22);
+    background: rgba(var(--ink-rgb), 0.04);
+    color: var(--text-main);
+    font-size: 1rem;
+}
+
+.imp-input::placeholder { color: var(--text-faint); }
+
+.imp-input:focus {
+    outline: none;
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 0 3px rgba(var(--accent-cyan-rgb), 0.18);
+}
+
+.imp-hint,
+.imp-note {
+    margin: 0;
+    color: var(--text-muted);
+    font-family: var(--font-reading, var(--font-body));
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.imp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: var(--radius-pill, 999px);
+    border: 1px solid rgba(var(--ink-rgb), 0.22);
+    background: transparent;
+    color: var(--text-main);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.imp-btn:hover { border-color: var(--accent-cyan); }
+
+.imp-btn--primary {
+    border-color: transparent;
+    background: var(--neon-purple-fill, #9333ea);
+    color: #fff;
+}
+
+.imp-btn--primary:hover { filter: brightness(1.08); color: #fff; }
+
+.imp-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+    filter: none;
+}
+
+.imp-btn:focus-visible {
+    outline: 2px solid var(--accent-cyan);
+    outline-offset: 2px;
+}
+
+.imp-status {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: var(--radius-md, 12px);
+    font-family: var(--font-reading, var(--font-body));
+    line-height: 1.45;
+    color: var(--text-main);
+    background: rgba(var(--ink-rgb), 0.05);
+}
+
+.imp-status--error {
+    background: rgba(248, 113, 113, 0.1);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+}
+
+.imp-status--loading { color: var(--text-muted); }
+
+.imp-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.imp-stat {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 12px 8px;
+    border-radius: var(--radius-md, 12px);
+    border: 1px solid rgba(var(--ink-rgb), 0.1);
+    background: rgba(var(--ink-rgb), 0.03);
+}
+
+.imp-stat-num {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--text-main);
+}
+
+.imp-stat-label { color: var(--text-muted); font-size: 0.95rem; }
+
+.imp-covers {
+    display: flex;
+    gap: 8px;
+    overflow: hidden;
+}
+
+.imp-covers img {
+    width: 54px;
+    height: 76px;
+    flex: 0 0 auto;
+    object-fit: cover;
+    border-radius: 6px;
+    background: rgba(var(--ink-rgb), 0.06);
+}
+
+.imp-summary {
+    margin: 0;
+    padding-left: 1.1em;
+    display: grid;
+    gap: 4px;
+    color: var(--text-main);
+    font-family: var(--font-reading, var(--font-body));
+}
+
+.imp-diffs summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--accent-cyan-text, var(--accent-cyan));
+}
+
+.imp-diff-list {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    max-height: 340px;
+    overflow-y: auto;
+}
+
+.imp-diff {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm, 10px);
+    background: rgba(var(--ink-rgb), 0.04);
+}
+
+.imp-diff-title { font-weight: 700; color: var(--text-main); }
+
+.imp-diff-row {
+    color: var(--text-muted);
+    font-family: var(--font-reading, var(--font-body));
+    font-size: 0.92rem;
+}
+
+.imp-diff-src {
+    display: inline-block;
+    min-width: 5.5em;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.imp-diff-more { color: var(--text-muted); padding: 0 12px; }
+
+.imp-choice {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid rgba(var(--ink-rgb), 0.12);
+    border-radius: var(--radius-md, 12px);
+    display: grid;
+    gap: 8px;
+}
+
+.imp-choice legend { padding: 0 4px; font-weight: 600; }
+
+.imp-choice label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    cursor: pointer;
+}
+
+.imp-choice input { accent-color: var(--neon-purple); width: 18px; height: 18px; }
+
+.imp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.imp-empty { margin: 0; color: var(--text-muted); }
+
+.imp-progress { display: grid; gap: 8px; }
+
+.imp-progress-text { margin: 0; color: var(--text-muted); }
+
+.imp-other {
+    margin: 0;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.imp-other a {
+    color: var(--text-main);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    .imp-form-row .imp-btn,
+    .imp-actions .imp-btn { flex: 1 1 100%; }
+    .imp-stat-num { font-size: 1.35rem; }
+}

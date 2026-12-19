@@ -113,7 +113,22 @@ function parseTemporadas(item) {
     return [];
 }
 
+// Los "Volver al catálogo" fijos de detalle.html vienen con manga.html: se
+// apuntan al catálogo de la ficha (?cat=anime|manga|novelas). Sin esto, el
+// error de una ficha de anime mandaba al catálogo de manga.
+function syncDetailBackLinks() {
+    var cat = '';
+    try { cat = new URLSearchParams(window.location.search).get('cat') || ''; } catch (_) {}
+    var href = { anime: 'anime.html', manga: 'manga.html', novelas: 'novelas.html' }[cat];
+    if (!href) return;
+    ['detail-error-back', 'detail-back-link'].forEach(function (id) {
+        var a = document.getElementById(id);
+        if (a && a.getAttribute('href') === 'manga.html') a.setAttribute('href', href);
+    });
+}
+
 function setDetailViewState(state, title, msg) {
+    syncDetailBackLinks();
     var loading = document.getElementById('detail-loading');
     var error = document.getElementById('detail-error');
     var apiLayout = document.getElementById('detail-api-layout');
@@ -226,5 +241,6 @@ function parseVolumenes(volumenes) {
 
 // Expuesto para tests (tests/unit/detalle-progress.test.js).
 window.DetalleData = Object.assign(window.DetalleData || {}, {
-    saveDetailStateToSupabase: saveDetailStateToSupabase
+    saveDetailStateToSupabase: saveDetailStateToSupabase,
+    setDetailViewState: setDetailViewState
 });

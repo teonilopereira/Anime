@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://gateway.umami.is https://cloud.umami.is https://llytokoztnjuczuppzgs.supabase.co wss://llytokoztnjuczuppzgs.supabase.co https://graphql.anilist.co https://api.mangadex.org https://corsproxy.io https://api.mymemory.translated.net https://api.animethemes.moe https://api.jikan.moe https://kitsu.app https://api.trace.moe https://s4.anilist.co https://uploads.mangadex.org https://media.kitsu.io https://media.kitsu.app; media-src 'self' https://a.animethemes.moe https://media.trace.moe; font-src 'self' data:; frame-src https://www.youtube-nocookie.com; base-uri 'self'; form-action 'self'; object-src 'none';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Traé tu lista de AniList a Mirudoku con tu usuario: anime, manga y novelas con su estado y por dónde vas, en un paso.">
+    <meta name="keywords" content="importar, AniList, lista de anime, lista de manga, mirudoku">
+    <meta name="robots" content="index,follow">
+    <meta property="og:title" content="Mirudoku | Traé tu lista de AniList">
+    <meta property="og:description" content="Escribí tu usuario de AniList y traé tu lista de anime, manga y novelas en un paso.">
+    <meta name="twitter:title" content="Mirudoku | Traé tu lista de AniList">
+    <meta name="twitter:description" content="Escribí tu usuario de AniList y traé tu lista de anime, manga y novelas en un paso.">
+    <link rel="canonical" href="https://mirudoku.netlify.app/importar.html">
+    <title>Mirudoku | Traé tu lista de AniList</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="images/brand/mirudoku-icon-192.png">
+    <link rel="apple-touch-icon" href="images/brand/mirudoku-icon-192.png">
+    <meta name="theme-color" content="#0b0b12">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://mirudoku.netlify.app/importar.html">
+    <meta property="og:site_name" content="Mirudoku">
+    <meta property="og:image" content="https://mirudoku.netlify.app/images/brand/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+
+        <link rel="stylesheet" href="css/bundle.min.css?v=c11fd98d">
+
+    <link rel="stylesheet" href="css/importar.css?v=c11fd98d">
+
+    <link rel="preload" href="fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/rajdhani-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/fonts.css?v=c11fd98d">
+    <script src="js/vendor/lucide.min.js?v=c11fd98d" defer></script>
+    <script src="js/core/theme.js?v=c11fd98d"></script>
+    <meta name="google-site-verification" content="x6Ye451jPznGAmYSkuq4o_Q50Bn_wR8mI1nRVHGq2F0">
+    <script defer data-website-id="acc5c2ad-fe55-460d-99e5-5d214040799b" src="https://cloud.umami.is/script.js"></script>
+</head>
+<body data-page="importar">
+    <nav class="destiny-navbar">
+        <div id="nav-brand-container"></div>
+        <div id="nav-links-container"></div>
+        <div class="nav-actions">
+            <div id="nav-login-container"></div>
+        </div>
+    </nav>
+
+    <header class="page-header">
+        <h1 class="page-title" data-i18n="importar.titulo">TRAÉ TU LISTA</h1>
+        <p class="page-subtitle" data-i18n="importar.desc">Escribí tu usuario de AniList y traé tu anime, manga y novelas con su estado y por dónde vas.</p>
+    </header>
+
+    <main class="imp-page" id="main-content">
+        <section class="imp-card" id="anilistImport" aria-labelledby="alFormTitle">
+            <h2 class="imp-card-title" id="alFormTitle" data-i18n="importar.form.titulo">Desde AniList</h2>
+            <form class="imp-form" id="alForm" novalidate>
+                <label class="imp-label" for="alUser" data-i18n="importar.form.label">Tu usuario de AniList o el link de tu perfil</label>
+                <div class="imp-form-row">
+                    <input class="imp-input" id="alUser" name="u" type="text" inputmode="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="120" data-i18n="importar.form.ph" data-i18n-attr="placeholder" placeholder="Kenji_22 o anilist.co/user/Kenji_22">
+                    <button class="imp-btn imp-btn--primary" id="alBuscar" type="submit" data-i18n="importar.form.boton">Ver mi lista</button>
+                </div>
+                <p class="imp-hint" data-i18n="importar.form.hint">Tu lista tiene que ser pública en AniList. No hace falta tu contraseña.</p>
+            </form>
+            <p class="imp-status" id="alStatus" role="status" aria-live="polite" hidden></p>
+        </section>
+
+        <div id="alPreview" hidden></div>
+        <div id="alProgress" hidden></div>
+        <div id="alResult" hidden></div>
+
+        <p class="imp-other">
+            <span data-i18n="importar.mal.texto">¿Venís de MyAnimeList?</span>
+            <a href="usuario.html#malImportSection" data-i18n="importar.mal.link">Subí tu archivo XML desde tu perfil</a>
+        </p>
+    </main>
+
+    <div id="footer-container"></div>
+    <script src="js/core/config.js?v=c11fd98d"></script>
+    <script src="js/core/i18n.min.js?v=c11fd98d"></script>
+    <script src="js/core/namespace.js?v=c11fd98d"></script>
+    <script type="module" src="api/supabase-config.js?v=c11fd98d" async></script>
+    <script src="js/core-bundle.min.js?v=c11fd98d" defer></script>
+    <script src="js/pages/import-anilist.js?v=c11fd98d" defer></script>
+</body>
+</html>

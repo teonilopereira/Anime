@@ -13,6 +13,7 @@ const HTML_FILES = [
   'escena.html',
   'configuracion.html',
   'detalle.html',
+  'importar.html',
   'index.html',
   'Login.html',
   'manga.html',

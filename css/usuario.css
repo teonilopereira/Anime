@@ -828,6 +828,14 @@
     line-height: 1.5;
 }
 
+.perfil-import-anilist a {
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .perfil-import-upload {
     display: flex;
     flex-wrap: wrap;

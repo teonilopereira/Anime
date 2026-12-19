@@ -551,17 +551,54 @@ async function loadAllProgress() {
     const user = await getCurrentUserAsync();
     if (!user) return [];
 
-    const { data, error } = await supabase
-        .from("progress_keys")
-        // updated_at alimenta "seguir viendo" en inicio.js y el orden por
-        // actividad en mis-listas.js (ambos lo usan solo si llega).
-        .select("category, item_id, pkey, value, updated_at")
-        .eq("user_id", user.id)
-        .eq("value", true);
+    // Por páginas: PostgREST corta en 1000 filas por consulta y una lista
+    // importada (AniList, MAL) suma miles de marcas. Sin paginar, lo que
+    // pasaba de la fila 1000 no se veía en la biblioteca ni en la portada.
+    const PAGE = 1000;
+    const MAX_PAGES = 50;
+    const rows = [];
+    for (let page = 0; page < MAX_PAGES; page++) {
+        const from = page * PAGE;
+        const { data, error } = await supabase
+            .from("progress_keys")
+            // updated_at alimenta "seguir viendo" en inicio.js y el orden por
+            // actividad en mis-listas.js (ambos lo usan solo si llega).
+            .select("category, item_id, pkey, value, updated_at")
+            .eq("user_id", user.id)
+            .eq("value", true)
+            .order("item_id", { ascending: true })
+            .order("pkey", { ascending: true })
+            .range(from, from + PAGE - 1);
 
-    if (error) { console.warn("loadAllProgress:", error.message); return []; }
+        if (error) { console.warn("loadAllProgress:", error.message); return rows; }
+        const batch = data || [];
+        rows.push(...batch);
+        if (batch.length < PAGE) break;
+    }
+    return rows;
+}
 
-    return data || [];
+// Varias marcas de progreso de un mismo título en una sola escritura (lo usa
+// la importación de listas): una fila por clave, en tandas de 500.
+async function setProgressBulk({ category, itemId, keys }) {
+    const user = await getCurrentUserAsync();
+    if (!user) throw new Error("Tenés que iniciar sesión.");
+    const list = Array.isArray(keys) ? keys.filter(Boolean).map(String) : [];
+    const now = new Date().toISOString();
+    for (let i = 0; i < list.length; i += 500) {
+        const rows = list.slice(i, i + 500).map((key) => ({
+            user_id:    user.id,
+            category:   String(category || ""),
+            item_id:    String(itemId   || ""),
+            pkey:       key,
+            value:      true,
+            updated_at: now
+        }));
+        const { error } = await supabase
+            .from("progress_keys")
+            .upsert(rows, { onConflict: "user_id,category,item_id,pkey" });
+        if (error) throw error;
+    }
 }
 
 // ─── Comentarios ────────────────────────────────────────────────
@@ -834,6 +871,7 @@ const AppSupabase = Object.freeze({
     saveItemState,
     saveUserProfile,
     setProgress,
+    setProgressBulk,
     addExperience,
 
     loadComments,

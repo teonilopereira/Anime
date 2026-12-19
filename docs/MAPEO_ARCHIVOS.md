@@ -18,6 +18,7 @@ Cada página lleva `data-page="…"`; el navbar y el footer los inyecta
 | `anime.html` | `anime` | Catálogo de anime. Scripts de catálogo + `api.js`. |
 | `manga.html` | `manga` | Catálogo de manga. `api.js` + `mangadex-api.js`. |
 | `novelas.html` | `novelas` | Catálogo de novelas ligeras. `api.js` + `mangadex-api.js`. |
+| `importar.html` | `importar` | Traé tu lista: importar desde AniList con el usuario. `import-anilist.js` + `css/importar.css`. |
 | `top.html` | `top` | Ranking de juegos con tabs. Catálogo parcial. |
 | `detalle.html` | `detalle` | Detalle de anime/manga/novelas/juegos. Módulos `js/detalle/*.js`. |
 | `mis-listas.html` | `listas` | Listas personales (favoritos, vistos, todo), logros, apodos, puntos. |
@@ -188,6 +189,7 @@ páginas cargan el `.min`) y `mascot.min.js` (la mascota, cargada aparte).
 | `configuracion.js` | Toggles, colores personalizados, fondo, tamaño de tarjetas. |
 | `comparar.js` | Comparación de dos items (parseo de params, stats, columnas). |
 | `login.js` | Formulario de login, estados de auth, redirección. |
+| `import-anilist.js` | Página `importar.html`: trae la lista pública de AniList con el usuario (vista previa con nuevos, iguales y diferencias; estado, progreso y ficha). |
 | `import-mal.js` | Importación de listas de MyAnimeList (parseo XML, lookup AniList, progreso). |
 | `inicio.js` | Bloques de retención de la portada (solo con sesión y datos). |
 | `volumenes.js` | Página de volúmenes. |

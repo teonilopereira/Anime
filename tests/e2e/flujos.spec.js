@@ -53,6 +53,37 @@ async function mockAniList(page) {
   });
 }
 
+// Lista de AniList para importar.html: un anime en curso, un manga completo y
+// una novela pendiente, en una sola tanda por tipo.
+function listaAniList(tipo) {
+  const m = (id, extra) => ({
+    id, idMal: id, type: 'ANIME', format: 'TV', episodes: 12, chapters: null, volumes: null,
+    title: { userPreferred: 'Obra ' + id, romaji: 'Obra ' + id, english: null },
+    coverImage: { medium: null, large: null }, genres: ['Action'], ...extra,
+  });
+  const entries = tipo === 'ANIME'
+    ? [{ status: 'CURRENT', progress: 3, progressVolumes: 0, score: 0, media: m(1) }]
+    : [
+      { status: 'COMPLETED', progress: 50, progressVolumes: 5, score: 0, media: m(2, { type: 'MANGA', format: 'MANGA', episodes: null, chapters: 50, volumes: 5 }) },
+      { status: 'PLANNING', progress: 0, progressVolumes: 0, score: 0, media: m(3, { type: 'MANGA', format: 'NOVEL', episodes: null }) },
+    ];
+  return { data: { MediaListCollection: { hasNextChunk: false, user: { name: 'Kenji_22' }, lists: [{ isCustomList: false, entries }] } } };
+}
+
+/** AniList para importar.html: responde la lista o, si se pide, "User not found". */
+async function mockListaAniList(page, { existe = true } = {}) {
+  await page.route((url) => url.hostname !== 'localhost' && url.hostname !== 'graphql.anilist.co', (route) => route.abort());
+  await page.route('https://graphql.anilist.co/**', async (route) => {
+    const req = route.request();
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    const vars = JSON.parse(req.postData() || '{}').variables || {};
+    const body = existe
+      ? listaAniList(vars.type)
+      : { errors: [{ message: 'User not found', status: 404 }], data: { MediaListCollection: null } };
+    return route.fulfill({ status: existe ? 200 : 404, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  });
+}
+
 /** Helper del humo: excepciones de JS y violaciones del CSP. */
 async function vigilar(page) {
   const errores = [];
@@ -229,6 +260,31 @@ for (const [nombre, viewport] of Object.entries(VIEWPORTS)) {
       await expect(page.locator('#calendarBody .cal-loading')).toHaveCount(0, { timeout: 15_000 });
       await page.locator('#calOnlyMine').check();
       await expect(page.locator('#calendarBody .cal-empty')).toHaveText(/Inici[aá] sesi[oó]n|Sign in/);
+      await comprobar();
+    });
+
+    test('importar: sin cuenta ve su lista de AniList y la invitación a crear cuenta', async ({ page }) => {
+      const comprobar = await vigilar(page);
+      await mockListaAniList(page);
+      await page.goto('/importar.html');
+      await page.locator('#alUser').fill('https://anilist.co/user/kenji_22/animelist');
+      await page.locator('#alBuscar').click();
+      const preview = page.locator('#alPreview');
+      await expect(preview).toBeVisible({ timeout: 15_000 });
+      await expect(preview.locator('.imp-card-title')).toHaveText(/Kenji_22/);
+      await expect(preview.locator('.imp-stat-num')).toHaveText(['1', '1', '1']);
+      const crear = preview.locator('a.imp-btn--primary');
+      await expect(crear).toHaveAttribute('href', /Login\.html\?modo=registro&return=importar\.html%3Fu%3DKenji_22/);
+      expect(page.url()).toContain('u=Kenji_22');
+      await comprobar();
+    });
+
+    test('importar: un usuario que no existe muestra el aviso', async ({ page }) => {
+      const comprobar = await vigilar(page);
+      await mockListaAniList(page, { existe: false });
+      await page.goto('/importar.html?u=nadie_xyz');
+      await expect(page.locator('#alStatus')).toHaveText(/No encontramos a "nadie_xyz"|couldn't find "nadie_xyz"/, { timeout: 15_000 });
+      await expect(page.locator('#alPreview')).toBeHidden();
       await comprobar();
     });
   });
