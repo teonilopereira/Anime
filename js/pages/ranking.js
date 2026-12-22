@@ -51,6 +51,30 @@
         return '<span class="rank-player-apodo" title="' + escapeHtml(label) + '">★ ' + escapeHtml(label) + '</span>';
     }
 
+    // Mascota elegida (migración 022). Llega aparte y solo de perfiles públicos
+    // o del propio; sin ella, no se dibuja nada.
+    var NOMBRES_MASCOTA = { ichigo: 'Ichigo Kurosaki', kenpachi: 'Kenpachi Zaraki' };
+    var mascotsById = {};
+    function getMascotHtml(p) {
+        var id = String(mascotsById[p.id] || '');
+        if (!/^[a-z]{2,20}$/.test(id)) return '';
+        var nombre = NOMBRES_MASCOTA[id] || (id.charAt(0).toUpperCase() + id.slice(1));
+        return '<img class="rank-player-pet" src="images/mascots/' + id + '/idle-0.png" alt="" loading="lazy"' +
+            ' width="26" height="26" title="Mascota: ' + escapeHtml(nombre) + '">';
+    }
+    // Pide las mascotas de los jugadores nuevos y vuelve a dibujar si llegó alguna.
+    function loadMascots(players) {
+        var api = window.AppSupabase;
+        if (!api || typeof api.loadProfileMascots !== 'function') return;
+        var ids = (players || []).map(function (p) { return p && p.id; }).filter(Boolean);
+        if (!ids.length) return;
+        api.loadProfileMascots(ids).then(function (map) {
+            var any = false;
+            Object.keys(map || {}).forEach(function (k) { mascotsById[k] = map[k]; any = true; });
+            if (any) filterAndRender();
+        }).catch(function () { /* sin mascotas */ });
+    }
+
     function refreshIcons() {
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
             try { window.lucide.createIcons(); } catch (_) { /* no bloquear el render */ }
@@ -127,6 +151,7 @@
                         '<div class="rank-player-name">' +
                             nickHtml(p, name) +
                             (isCurrentUser ? '<span class="ranking-badge">TÚ</span>' : '') +
+                            getMascotHtml(p) +
                             '<span class="rank-sub-level">Nv. ' + level + '</span>' +
                             getApodoHtml(p) +
                         '</div>' +
@@ -169,6 +194,10 @@
         if (!container._imgErrBound) {
             container._imgErrBound = true;
             container.addEventListener("error", function (e) {
+                if (e.target.tagName === "IMG" && e.target.classList.contains("rank-player-pet")) {
+                    e.target.remove();
+                    return;
+                }
                 if (e.target.tagName === "IMG") {
                     var span = e.target.parentNode;
                     if (span && span.classList.contains("ranking-avatar-img")) {
@@ -249,6 +278,7 @@
                 hasMore = false;
             } else {
                 allPlayersCache = allPlayersCache.concat(data);
+                loadMascots(data);
                 if (data.length < pageSize) {
                     hasMore = false;
                 } else {

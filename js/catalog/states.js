@@ -225,6 +225,8 @@
                     : `¡Subiste de Nivel! 🎉 ¡Ahora eres Nivel ${newLevelInfo.level}! 🌟`;
                 window.Toast.success(translatedMsg, 6000);
             }
+            // La mascota festeja y revisa si se abrió un personaje nuevo.
+            try { window.dispatchEvent(new CustomEvent('mirudoku:levelup', { detail: { level: newLevelInfo.level } })); } catch (_) { /* navegador viejo */ }
         }
 
         if (effectiveDelta === 0) return; // nada real que sincronizar

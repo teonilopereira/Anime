@@ -392,7 +392,7 @@
             "config.mascota.elegir":     "🐾 Elegí tu personaje",
             "personajes.titulo":         "ELEGÍ TU PERSONAJE",
             "personajes.subtitulo":      "Tocá un personaje para que te acompañe por la app.",
-            "personajes.nota":           "El cambio se aplica al instante y se guarda en este dispositivo.",
+            "personajes.nota":           "El cambio se aplica al instante. Algunos personajes se desbloquean subiendo de nivel, y el cariño crece con mimos.",
             "personajes.volver":         "← Volver a configuración",
             "config.idioma":         "Idioma",
             "config.tema":           "Tema",
@@ -426,10 +426,10 @@
             "config.notif.toast_pausa7": "⏸ Avisos pausados por 7 días",
             "config.notif.toast_reanudar": "🔔 Avisos reanudados",
             // ── fin retencion-notificaciones ──
-            "config.mascota.titulo": "Personaje Rimuru",
-            "config.mascota.desc":   "Rimuru, el slime, anuncia las notificaciones hablando en pantalla.",
-            "config.roam.titulo":    "Rimuru en movimiento",
-            "config.roam.desc":      "Rimuru pasea por la pantalla y se posa sobre las cards y la barra.",
+            "config.mascota.titulo": "Mascota",
+            "config.mascota.desc":   "Tu mascota anuncia las notificaciones hablando en pantalla.",
+            "config.roam.titulo":    "Mascota en movimiento",
+            "config.roam.desc":      "Tu mascota pasea por la pantalla y se posa sobre las cards y la barra.",
             "config.sugerido.titulo": "Contenido sugerido personalizado",
             "config.sugerido.desc":  "Recomendaciones basadas en tus gustos.",
             "config.compact.titulo": "Cards compactas",
@@ -518,6 +518,8 @@
             "retos.mes_pasado":        "Mes pasado",
             "retos.push":              "¿Querés que te avisemos cuando salga un episodio de lo que estás viendo?",
             "retos.push_btn":          "Activar avisos",
+            "retos.mascotas":          "Las misiones y los retos te dan EXP. Al subir de nivel desbloqueás mascotas nuevas.",
+            "retos.mascotas_btn":      "Ver mascotas",
 
             "compare.titulo":  "COMPARAR",
             "compare.desc":    "Compará dos títulos lado a lado.",
@@ -630,7 +632,7 @@
             "privacy.s6.p":     "Si tienes alguna consulta sobre nuestra política de privacidad, puedes contactarnos en:",
             // ── mejora-comunidad: perfil público y muro (privacidad.html) ──
             "privacy.social.h":  "Perfil público y muro de la comunidad",
-            "privacy.social.p1": "Tu perfil es privado por defecto. Solo si activás «Perfil público» en Configuración → Privacidad, otras personas pueden ver en usuario.html?u=tu-usuario tu nombre, foto, apodo, nivel y la cantidad de favoritos y vistos, y tus «Me gusta» y «Vistos» aparecen en el muro de la comunidad.",
+            "privacy.social.p1": "Tu perfil es privado por defecto. Solo si activás «Perfil público» en Configuración → Privacidad, otras personas pueden ver en usuario.html?u=tu-usuario tu nombre, foto, apodo, mascota, nivel y la cantidad de favoritos y vistos, y tus «Me gusta» y «Vistos» aparecen en el muro de la comunidad.",
             "privacy.social.p2": "Nunca se muestran tu correo ni el proveedor con el que iniciás sesión. Podés volver a privado cuando quieras: desde ese momento tu perfil y tu actividad dejan de mostrarse, porque el filtro se aplica en la base de datos.",
             // ── fin mejora-comunidad ──
             // ── retencion-engagement: privacidad (#3), sincronización en Configuración (#6), perfil público y muro (#19) ──

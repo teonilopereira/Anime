@@ -80,6 +80,47 @@
 }
 .msc-card.is-selected .msc-badge { display: flex; }
 
+/* Resumen: nivel de la cuenta y duelos ganados. */
+.msc-summary {
+    text-align: center;
+    margin: 0 0 16px;
+    font-size: 0.85rem;
+    color: rgba(var(--ink-rgb), 0.7);
+}
+
+/* Bloqueado por nivel: se ve, pero apagado y con candado. */
+.msc-card.is-locked { cursor: help; }
+.msc-card.is-locked .msc-thumb { filter: grayscale(1) brightness(0.45); }
+.msc-card.is-locked .msc-name,
+.msc-card.is-locked .msc-anime { opacity: 0.6; }
+.msc-card.is-locked:hover { transform: none; border-color: rgba(var(--ink-rgb), 0.25); box-shadow: none; }
+.msc-lock {
+    margin-top: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+/* Cariño: nombre del nivel y barra. */
+.msc-bond { margin-top: 8px; }
+.msc-bond-label {
+    font-size: 0.7rem;
+    color: rgba(var(--ink-rgb), 0.65);
+    margin-bottom: 4px;
+}
+.msc-bond-bar {
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(var(--ink-rgb), 0.12);
+    overflow: hidden;
+}
+.msc-bond-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #ff7aa8, #ff3d7f);
+    transition: width 0.3s ease;
+}
+
 .msc-empty {
     grid-column: 1 / -1;
     text-align: center;

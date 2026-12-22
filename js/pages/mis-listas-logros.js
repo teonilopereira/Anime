@@ -277,6 +277,15 @@ function renderAchievements() {
         : { count: 0, best: 0 };
     const bestStreak = Math.max(Number(streakInfo.best) || 0, Number(streakInfo.count) || 0);
 
+    // Mascota: duelos y cariño. Se leen directo de localStorage porque esta
+    // página no siempre carga js/mascot.min.js (lo escribe mascot-progress.js).
+    const mascotaLs = function (k) {
+        try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; }
+    };
+    const duelosGanados = Number((mascotaLs('ad:mascot:duels') || {}).won) || 0;
+    const mejorCarino = Object.values(mascotaLs('ad:mascot:bond') || {})
+        .reduce(function (m, e) { return Math.max(m, Number(e && e.p) || 0); }, 0);
+
     // Logros de progreso real (ver evaluarLogrosProgreso)
     const logrosProg = evaluarLogrosProgreso(recolectarDatosProgreso(userId));
 
@@ -317,6 +326,11 @@ function renderAchievements() {
         { id: 'racha14',  title: 'Rutina Otaku',      desc: 'Mantené una racha de 14 días seguidos.',  req: bestStreak >= 14,  icon: '⏳', secret: true },
         { id: 'racha30',  title: 'Disciplina Shonen', desc: 'Mantené una racha de 30 días seguidos.',  req: bestStreak >= 30,  icon: '🗓️', secret: true },
         { id: 'racha100', title: 'Voluntad de Acero', desc: 'Mantené una racha de 100 días seguidos.', req: bestStreak >= 100, icon: '💯', secret: true },
+
+        // — Mascota —
+        { id: 'duelo1',   title: 'Duelista',            desc: 'Ganá tu primer duelo con tu mascota.',              req: duelosGanados >= 1,  icon: '⚔️' },
+        { id: 'duelo10',  title: 'Campeón de la Arena', desc: 'Ganá 10 duelos con tu mascota.',                    req: duelosGanados >= 10, icon: '🏟️', secret: true },
+        { id: 'carino',   title: 'Inseparables',        desc: 'Llegá al máximo de cariño con una mascota.',        req: mejorCarino >= 150,  icon: '💞', secret: true },
 
         // — Temáticos por categoría —
         { id: 'anime15',  title: 'Maestro del Anime',   desc: 'Marcá 15 animes como "Visto".',   req: catViewed.anime >= 15,   icon: '📺' },
