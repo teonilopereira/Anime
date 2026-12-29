@@ -30,6 +30,10 @@ const SITE_URL = 'https://mirudoku.netlify.app';
 
 // Paginas que NO deben indexarse ni entrar al sitemap (privadas o sin valor
 // de busqueda). El resto se agrega solo, asi no hay que mantener una lista.
+// URL publica de una pagina: la portada es la raiz del dominio (asi la nombra
+// el WebSite de los datos estructurados y asi la muestra Google), no /index.html.
+const urlPublica = (file) => (file === 'index.html' ? `${SITE_URL}/` : `${SITE_URL}/${file}`);
+
 const NO_INDEXABLES = new Set(['404.html', 'Login.html', 'usuario.html', 'configuracion.html', 'personajes.html', 'volumenes.html', 'top.html']);
 
 /**
@@ -487,7 +491,7 @@ for (const file of htmlFiles) {
     // detalle.html y personaje.html se excluyen a proposito: su canonical lo pone
     // el JS de la pagina con el id, porque el contenido depende del query string.
     if (file !== 'detalle.html' && file !== 'personaje.html') {
-        const canonical = `${SITE_URL}/${file}`;
+        const canonical = urlPublica(file);
         if (/<link rel="canonical"/.test(src)) {
             src = src.replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${canonical}">`);
         } else {
@@ -563,48 +567,20 @@ const urlsSitemap = htmlFiles
     .sort()
     .map((f) => {
         const prio = prioridades[f] || '0.6';
-        return `  <url>\n    <loc>${SITE_URL}/${f}</loc>\n    <priority>${prio}</priority>\n  </url>`;
+        return `  <url>\n    <loc>${urlPublica(f)}</loc>\n    <priority>${prio}</priority>\n  </url>`;
     });
 
-// ── Fichas de obras (URLs SEO por título) ──
-// Sin esto el sitemap solo lista las paginas estaticas y Google no tiene forma
-// fiable de descubrir las miles de fichas (viven detras de JS y de un query
-// string). La lista se lee de tools/seo-titles.json — determinista, asi el
-// chequeo de bundles al dia de CI sigue pasando. Se usa ?cat=&nombre= (no un id
-// de AniList) porque el id no se puede saber en build sin llamar a la API: la
-// ficha resuelve por titulo y fija el canonical al id real al cargar. Para
-// refrescar la lista: `node tools/generate-seo-titles.mjs` (necesita red).
-const CATS_SEO = new Set(['anime', 'manga', 'novelas']);
-let urlsFichas = [];
-const seoTitlesPath = abs('tools', 'seo-titles.json');
-if (fs.existsSync(seoTitlesPath)) {
-    let seed = { titles: [] };
-    try {
-        seed = JSON.parse(fs.readFileSync(seoTitlesPath, 'utf8').replace(/\r\n/g, '\n'));
-    } catch (e) {
-        throw new Error(`tools/seo-titles.json no es JSON valido: ${e.message}`);
-    }
-    const vistos = new Set();
-    urlsFichas = (Array.isArray(seed.titles) ? seed.titles : [])
-        .filter((t) => t && CATS_SEO.has(t.cat) && typeof t.nombre === 'string' && t.nombre.trim())
-        .filter((t) => {
-            const clave = `${t.cat}|${t.nombre.trim()}`;
-            if (vistos.has(clave)) return false;
-            vistos.add(clave);
-            return true;
-        })
-        .map((t) => {
-            // &amp; para que la URL con query string sea XML valido.
-            const loc = `${SITE_URL}/detalle.html?cat=${t.cat}&amp;nombre=${encodeURIComponent(t.nombre.trim())}`;
-            return `  <url>\n    <loc>${loc}</loc>\n    <priority>0.7</priority>\n  </url>`;
-        });
-}
+// ── Fichas de obras ──
+// No van aca: las sirve /sitemap-fichas.xml (netlify/edge-functions/
+// sitemap-fichas.js) por id de AniList, la misma URL que su canonical. Antes
+// se listaban por nombre (?nombre=) desde tools/seo-titles.json y cada URL
+// enviada a Google apuntaba a otra como canonica.
 
 writeUtf8(
     'sitemap.xml',
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    urlsSitemap.concat(urlsFichas).join('\n') + '\n</urlset>\n',
+    urlsSitemap.join('\n') + '\n</urlset>\n',
 );
 
 // ── Estampar CACHE_NAME del service worker ───────────────────────────────

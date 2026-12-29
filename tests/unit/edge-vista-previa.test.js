@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import fs from 'node:fs';
 import { applyHeadMeta, escapeHtml, setMeta } from '../../netlify/edge-lib/html.js';
-import { leerParams, descripcionDe, metaDeMedia, metaDeMangaDex, metaDeFicha, numeroDeReto, hoyEnArgentina, metaDeReto } from '../../netlify/edge-lib/vista-previa.js';
+import { leerParams, descripcionDe, cuerpoDeFicha, metaDeMedia, metaDeMangaDex, metaDeFicha, numeroDeReto, hoyEnArgentina, metaDeReto } from '../../netlify/edge-lib/vista-previa.js';
 import vistaPrevia from '../../netlify/edge-functions/vista-previa.js';
 
 const MEDIA = {
@@ -68,6 +68,20 @@ describe('metaDeMedia', () => {
     it('novela con capitulos', () => {
         const d = descripcionDe({ format: 'NOVEL', startDate: { year: 2010 }, chapters: 1, status: 'RELEASING', genres: [] }, 'novelas');
         expect(d).toMatch(/^Novela ligera · 2010 · 1 capítulo · En publicación\. Seguí tu lectura/);
+    });
+});
+
+describe('cuerpoDeFicha', () => {
+    it('manga con capitulos y tomos, sin datos vacios', () => {
+        const html = cuerpoDeFicha({ format: 'MANGA', title: { romaji: 'Berserk' }, startDate: { year: 1989 }, chapters: 380, volumes: 42, status: 'RELEASING', genres: [] }, 'manga');
+        expect(html).toContain('<span class="empty-state-kicker">Manga · 1989</span>');
+        expect(html).toContain('<li><strong>Capítulos:</strong> 380</li><li><strong>Tomos:</strong> 42</li><li><strong>Estado:</strong> En publicación</li>');
+        expect(html).not.toContain('Géneros');
+        expect(html).not.toContain('ficha-ssr-alt');
+    });
+
+    it('sin titulo no arma nada', () => {
+        expect(cuerpoDeFicha({ title: {} }, 'anime')).toBe('');
     });
 });
 
@@ -138,6 +152,20 @@ describe('edge function', () => {
         expect(res.headers.get('Netlify-CDN-Cache-Control')).toContain('durable');
         // El cuerpo de la pagina no se toca.
         expect(html).toContain('<body data-page="detalle">');
+    });
+
+    it('pone el titulo y los datos de la obra en el cuerpo, escapados', async () => {
+        const media = { ...MEDIA, title: { english: 'Titan <b>x</b>', romaji: 'Shingeki no Kyojin' } };
+        vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ data: { Media: media } })));
+        const res = await vistaPrevia(new Request('https://mirudoku.netlify.app/detalle.html?cat=anime&id=16498'), ctx(detalle));
+        const html = await res.text();
+        expect(html).toContain('<h1 class="ficha-ssr-titulo">Titan &lt;b&gt;x&lt;/b&gt;</h1>');
+        expect(html).toContain('<li><strong>Episodios:</strong> 25</li>');
+        expect(html).toContain('<li><strong>Géneros:</strong> Acción, Drama, Fantasía, Misterio</li>');
+        expect(html).not.toContain('Buscando detalle en la API...');
+        // El bloque queda dentro del estado de carga, que el JS esconde al cargar.
+        expect(html.indexOf('ficha-ssr-titulo')).toBeGreaterThan(html.indexOf('id="detail-loading"'));
+        expect(html.indexOf('ficha-ssr-titulo')).toBeLessThan(html.indexOf('id="detail-error"'));
     });
 
     it('si AniList falla sirve la pagina tal cual', async () => {
