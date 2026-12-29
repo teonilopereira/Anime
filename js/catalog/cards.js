@@ -76,13 +76,21 @@ function airedEpisodes(item) {
     return next > 1 ? next - 1 : 0;
 }
 
+// El estado en la linea de info (buscador de Comparar, sugerencias): llega
+// como el enum crudo de AniList ("FINISHED") y se mostraba tal cual. Sin
+// estado no se agrega nada, para no sumar "Sin estado" a cada resultado.
+function catalogInfoStatus(status) {
+    if (!String(status || '').trim()) return '';
+    return translateCatalogStatus(status);
+}
+
 function getApiCatalogInfo(categoria, item) {
     if (categoria === 'anime') {
         const aired = !item?.episodes ? airedEpisodes(item) : 0;
         const eps = item?.episodes
             ? `${item.episodes} ${catTr('card.unit.eps', 'eps')}`
             : (aired > 0 ? `${aired} ${catTr('card.unit.eps_aired', 'eps emitidos')}` : sinTotalLabel(item));
-        const parts = [translateCatalogFormat(item?.type), eps, item?.status].filter(Boolean);
+        const parts = [translateCatalogFormat(item?.type), eps, catalogInfoStatus(item?.status)].filter(Boolean);
         return parts.join(' / ') || catTr('card.type.anime', 'Anime');
     }
 
@@ -94,7 +102,7 @@ function getApiCatalogInfo(categoria, item) {
     const volcap = item?.volumes
         ? `${item.volumes} ${catTr('card.unit.vol', 'vol.')}`
         : (item?.chapters ? `${item.chapters} ${catTr('card.unit.cap', 'cap.')}` : sinTotalLabel(item));
-    const parts = [typeLabel, volcap, item?.status].filter(Boolean);
+    const parts = [typeLabel, volcap, catalogInfoStatus(item?.status)].filter(Boolean);
     if (categoria === 'novelas') return parts.join(' / ') || catTr('card.type.novela', 'Novela');
     return parts.join(' / ') || catTr('card.type.manga', 'Manga');
 }
@@ -609,7 +617,7 @@ function buildCatalogCardHtml(options) {
                 ${buildCatalogProgressHtml(categoria, progressTotal, volCount, chCount)}
                 <select class="watch-status-select crail-select" data-item-id="${safeId}" aria-label="${escapeHtml(catTr('card.aria.seguimiento', 'Estado de seguimiento'))}">
                     <option value="">${escapeHtml(catTr('card.seguimiento.placeholder', '— Seguimiento —'))}</option>
-                    <option value="viendo">${escapeHtml(catTr('card.seguimiento.viendo', 'Viendo'))}</option>
+                    <option value="viendo">${escapeHtml(categoria === 'anime' ? catTr('card.seguimiento.viendo', 'Viendo') : catTr('card.seguimiento.leyendo', 'Leyendo'))}</option>
                     <option value="pendiente">${escapeHtml(catTr('card.seguimiento.pendiente', 'Pendiente'))}</option>
                     <option value="pausado">${escapeHtml(catTr('card.seguimiento.pausado', 'En pausa'))}</option>
                     <option value="abandonado">${escapeHtml(catTr('card.seguimiento.abandonado', 'Abandonado'))}</option>

@@ -156,6 +156,7 @@
             "card.aria.visto":          "Visto",
             "card.seguimiento.placeholder": "— Seguimiento —",
             "card.seguimiento.viendo":      "Viendo",
+            "card.seguimiento.leyendo":     "Leyendo",
             "card.seguimiento.pendiente":   "Pendiente",
             "card.seguimiento.pausado":     "En pausa",
             "card.seguimiento.abandonado":  "Abandonado",
@@ -241,7 +242,14 @@
 
             // ── Top / Ranking ────────────────────────────────────────────────
             "rank.titulo":       "RANKING DE TÍTULOS",
-            "rank.subtitulo":    "Los mejor puntuados por la comunidad.",
+            "rank.subtitulo":    "Los mejor puntuados en AniList.",
+            "rank.puntaje":      "Puntaje",
+            "rank.unidad.ep":    "episodio",
+            "rank.unidad.eps":   "episodios",
+            "rank.unidad.cap":   "capítulo",
+            "rank.unidad.caps":  "capítulos",
+            "rank.unidad.vol":   "tomo",
+            "rank.unidad.vols":  "tomos",
             "rank.cargando":     "Cargando ranking...",
             "rank.cargar_mas":   "Cargar más",
             "rank.no_resultados": "Sin resultados.",

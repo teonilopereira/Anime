@@ -261,6 +261,30 @@ describe('fetchAnilistLists', () => {
     await expect(A().fetchAnilistLists('nadie', { fetchImpl })).rejects.toMatchObject({ code: 'not_found' });
   });
 
+  it('lista privada que AniList contesta como "User not found" → private', async () => {
+    // Así responde hoy AniList a una lista privada: el mismo 404 que a un
+    // usuario inexistente. Solo la consulta por el usuario lo distingue.
+    const fetchImpl = vi.fn((url, init) => {
+      const body = JSON.parse(init.body);
+      if (/User\(name/.test(body.query)) {
+        return Promise.resolve(response(200, { data: { User: { id: 21510 } } }));
+      }
+      return Promise.resolve(response(404, { errors: [{ message: 'User not found', status: 404 }], data: { MediaListCollection: null } }));
+    });
+    await expect(A().fetchAnilistLists('Privado', { fetchImpl })).rejects.toMatchObject({ code: 'private' });
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it('si la consulta del usuario falla, queda en not_found', async () => {
+    let n = 0;
+    const fetchImpl = () => {
+      n += 1;
+      if (n === 1) return Promise.resolve(response(404, { errors: [{ message: 'User not found', status: 404 }] }));
+      return Promise.reject(new TypeError('Failed to fetch'));
+    };
+    await expect(A().fetchAnilistLists('nadie', { fetchImpl })).rejects.toMatchObject({ code: 'not_found' });
+  });
+
   it('lista privada → private', async () => {
     const fetchImpl = () => Promise.resolve(response(404, { errors: [{ message: 'Private User', status: 404 }] }));
     await expect(A().fetchAnilistLists('oculto', { fetchImpl })).rejects.toMatchObject({ code: 'private' });

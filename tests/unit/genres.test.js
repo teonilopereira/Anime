@@ -123,3 +123,20 @@ describe('cargar cuando AniList falla', () => {
     expect(Gf.paraCategoria('anime', false).length).toBeGreaterThan(100);
   });
 });
+
+describe('etiqueta (nombres en español)', () => {
+  it('traduce los tags que salían en inglés en los filtros y la ficha', () => {
+    expect(G.etiqueta('Adaptation')).toBe('Adaptación');
+    expect(G.etiqueta('Anthology')).toBe('Antología');
+    expect(G.etiqueta('action')).toBe('Acción');
+    // Términos japoneses que se usan igual en español quedan como vienen.
+    expect(G.etiqueta('Isekai')).toBe('Isekai');
+  });
+
+  it('no repite nombres entre los chips de un mismo catálogo', () => {
+    ['anime', 'manga', 'novelas'].forEach((cat) => {
+      const labels = G.paraCategoria(cat, true).map((g) => G.etiqueta(g.label));
+      expect(new Set(labels).size).toBe(labels.length);
+    });
+  });
+});
