@@ -12,8 +12,8 @@
  * del query string: `nombre` solo se usa para buscar. Asi nadie puede armar un
  * link de mirudoku que muestre un titulo inventado.
  */
-import { anilistQuery, mediaTitle } from './anilist.js';
-import { recortar } from './html.js';
+import { anilistQuery, mediaAltTitle, mediaTitle } from './anilist.js';
+import { escapeHtml, recortar } from './html.js';
 
 export const ID_NUMERICO = /^\d{1,9}$/;
 export const ID_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -89,7 +89,40 @@ export function metaDeMedia(media, cat, canonicalUrl) {
         imageAlt: titulo,
         type: cat === 'anime' ? 'video.tv_show' : 'book',
         card: media.bannerImage ? 'summary_large_image' : 'summary',
+        cuerpo: cuerpoDeFicha(media, cat),
     };
+}
+
+/**
+ * Texto de la ficha servido en el HTML (va donde decia "Buscando detalle en la
+ * API..."). Google y quien entra sin JavaScript ven de que obra se trata en vez
+ * de una ficha vacia; al cargar, el JS esconde este bloque y muestra la ficha
+ * completa. Todo sale de la API y se escapa.
+ */
+export function cuerpoDeFicha(media, cat) {
+    const titulo = mediaTitle(media.title);
+    if (!titulo) return '';
+    const alt = mediaAltTitle(media.title);
+    const tipo = cat === 'anime' ? 'Anime' : (cat === 'novelas' || media.format === 'NOVEL' ? 'Novela ligera' : 'Manga');
+    const anio = media.seasonYear || (media.startDate && media.startDate.year);
+    const datos = [];
+    if (cat === 'anime' && media.episodes) datos.push(['Episodios', media.episodes]);
+    if (cat !== 'anime' && media.chapters) datos.push(['Capítulos', media.chapters]);
+    if (cat !== 'anime' && media.volumes) datos.push(['Tomos', media.volumes]);
+    const estado = ESTADOS[cat === 'anime' ? 'anime' : 'libro'][media.status];
+    if (estado) datos.push(['Estado', estado]);
+    const generos = (media.genres || []).map((g) => GENEROS_ES[g] || g);
+    if (generos.length) datos.push(['Géneros', generos.join(', ')]);
+    return [
+        `<span class="empty-state-kicker">${escapeHtml(anio ? `${tipo} · ${anio}` : tipo)}</span>`,
+        `<h1 class="ficha-ssr-titulo">${escapeHtml(titulo)}</h1>`,
+        alt ? `<p class="ficha-ssr-alt">${escapeHtml(alt)}</p>` : '',
+        `<p class="ficha-ssr-descripcion">${escapeHtml(descripcionDe(media, cat))}</p>`,
+        datos.length
+            ? `<ul class="ficha-ssr-datos">${datos.map(([k, v]) => `<li><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</li>`).join('')}</ul>`
+            : '',
+        '<p class="ficha-ssr-cargando">Cargando la ficha completa…</p>',
+    ].filter(Boolean).join('\n');
 }
 
 export function urlCanonica(origin, pathname, cat, id) {

@@ -3,8 +3,9 @@
  *
  * Corre delante de la ficha (detalle.html) y del reto (retos.html), pide la
  * pagina estatica con context.next() y le reescribe el <head> con el titulo,
- * la descripcion y la imagen de lo que se esta compartiendo. El resto del HTML
- * no cambia: el JS de la pagina sigue haciendo todo como antes.
+ * la descripcion y la imagen de lo que se esta compartiendo. En la ficha ademas
+ * llena el bloque de carga con el titulo y los datos de la obra, para que el
+ * HTML no llegue vacio. El JS de la pagina sigue haciendo todo como antes.
  *
  * Si algo falla (API caida, timeout, respuesta que no es HTML) la pagina sale
  * tal cual: es un agregado, nunca un punto de falla (onError: "bypass").
@@ -13,7 +14,7 @@
  * nombre cuentan para la clave), asi AniList recibe una consulta por obra cada
  * tantas horas y no una por visita. Cada deploy la invalida.
  */
-import { applyHeadMeta } from '../edge-lib/html.js';
+import { applyHeadMeta, fillSlot } from '../edge-lib/html.js';
 import { metaDeFicha, metaDeReto } from '../edge-lib/vista-previa.js';
 
 async function vistaPrevia(request, context) {
@@ -26,7 +27,9 @@ async function vistaPrevia(request, context) {
     const meta = esReto ? metaDeReto(url.origin) : await metaDeFicha(url);
     if (!meta) return response;
 
-    const html = applyHeadMeta(await response.text(), meta);
+    let html = applyHeadMeta(await response.text(), meta);
+    // La ficha tambien lleva su texto en el cuerpo (ver cuerpoDeFicha).
+    if (meta.cuerpo) html = fillSlot(html, 'ficha-ssr', meta.cuerpo);
     const headers = new Headers(response.headers);
     headers.delete('content-length');
     headers.delete('etag');

@@ -243,7 +243,6 @@ páginas cargan el `.min`) y `mascot.min.js` (la mascota, cargada aparte).
 | `fix_encoding.js` | Corrige caracteres corruptos (mojibake). |
 | `auto-html.js` | Consistencia entre HTML (footer, `common-ui.js`, iconos). |
 | `add_missing_manga_entries.js` | Agrega entradas de manga faltantes a los datos. |
-| `generate-seo-titles.mjs` / `seo-titles.json` | Refresca los títulos para SEO desde AniList. |
 | `generate-mascots.js` | Genera mascotas en pixel art con PixelLab. |
 | `slice-mascots.py` / `slice-characters.py` | Recortan sprites desde `mascot-sheets/` y `character-sheets/`. |
 | `agentes.html` | Panel privado de agentes para revisar código e ideas (no es parte de la app). |

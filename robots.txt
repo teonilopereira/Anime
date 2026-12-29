@@ -7,5 +7,6 @@ Disallow: /viz/
 Disallow: /docs/
 
 Sitemap: https://mirudoku.netlify.app/sitemap.xml
+Sitemap: https://mirudoku.netlify.app/sitemap-fichas.xml
 Sitemap: https://mirudoku.netlify.app/sitemap-proximos.xml
 Sitemap: https://mirudoku.netlify.app/sitemap-novelas.xml
