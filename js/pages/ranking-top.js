@@ -60,14 +60,27 @@
 
     function metaHtml(cat, item) {
         var partes = [];
-        if (item.type) partes.push(item.type);
-        if (item.startYear) partes.push(item.startYear);
-        var cantidad = cat === "anime" ? item.episodes : (item.chapters || item.volumes);
-        // Singular para las peliculas y los one-shots: "1 eps" quedaba feo.
-        if (cantidad) {
-            var unidad = cat === "anime" ? "ep" : "cap";
-            partes.push(cantidad + " " + unidad + (cantidad === 1 ? "" : "s"));
+        // AniList manda el formato como enum ("MOVIE", "TV_SHORT"): se muestra
+        // con la misma etiqueta que las cards del catalogo ("Pelicula").
+        if (item.type) {
+            partes.push(typeof translateCatalogFormat === "function" ? translateCatalogFormat(item.type) : item.type);
         }
+        if (item.startYear) partes.push(item.startYear);
+        // Manga y novelas: capitulos si AniList los tiene, si no volumenes,
+        // cada uno con su unidad (antes los volumenes salian como "cap").
+        var unidad = null;
+        var cantidad = 0;
+        if (cat === "anime") {
+            cantidad = item.episodes;
+            unidad = cantidad === 1 ? tr("rank.unidad.ep", "episodio") : tr("rank.unidad.eps", "episodios");
+        } else if (item.chapters) {
+            cantidad = item.chapters;
+            unidad = cantidad === 1 ? tr("rank.unidad.cap", "capítulo") : tr("rank.unidad.caps", "capítulos");
+        } else if (item.volumes) {
+            cantidad = item.volumes;
+            unidad = cantidad === 1 ? tr("rank.unidad.vol", "tomo") : tr("rank.unidad.vols", "tomos");
+        }
+        if (cantidad) partes.push(cantidad + " " + unidad);
         return partes.map(function (p) { return escapeHtml(String(p)); }).join(" · ");
     }
 
@@ -75,7 +88,9 @@
         var generos = (item.genres || []).map(function (g) { return g && g.name; }).filter(Boolean).slice(0, 3);
         if (!generos.length) return "";
         return '<div class="trk-generos">' + generos.map(function (g) {
-            return '<span class="trk-genero">' + escapeHtml(g) + "</span>";
+            var G = window.AnimeDestiny && window.AnimeDestiny.Genres;
+            var nombre = (G && typeof G.etiqueta === "function" && G.etiqueta(g)) || g;
+            return '<span class="trk-genero">' + escapeHtml(nombre) + "</span>";
         }).join("") + "</div>";
     }
 
@@ -83,7 +98,7 @@
         var tiene = typeof item.score === "number" && item.score > 0;
         return '<div class="trk-score' + (tiene ? "" : " trk-score--vacio") + '">' +
             '<span class="trk-score-num">' + (tiene ? item.score.toFixed(1) : "—") + "</span>" +
-            '<span class="trk-score-label">SCORE</span>' +
+            '<span class="trk-score-label">' + escapeHtml(tr("rank.puntaje", "Puntaje")) + "</span>" +
         "</div>";
     }
 

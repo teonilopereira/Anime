@@ -387,7 +387,41 @@
 
         return fetchType('ANIME').then(function () { return fetchType('MANGA'); }).then(function () {
             return { userName: realName, entries: normalizeEntries(collections) };
+        }).catch(function (err) {
+            // AniList contesta "User not found" tanto si el usuario no existe
+            // como si su lista es privada (probado el 29/12/2026). Antes de
+            // decir "no encontramos a…" se pregunta por el usuario solo: si
+            // existe, la lista es privada.
+            if (!err || err.code !== 'not_found') throw err;
+            return userExists(userName, opts).then(function (existe) {
+                if (existe) throw importError('private', 'Private list');
+                throw err;
+            });
         });
+    }
+
+    var USER_QUERY = 'query ($userName: String) { User(name: $userName) { id } }';
+
+    /**
+     * ¿Existe el usuario en AniList? Resuelve true/false. Ante cualquier
+     * falla de red o respuesta rara resuelve false, para que el mensaje
+     * quede en "no encontramos a…" como antes.
+     */
+    function userExists(userName, opts) {
+        opts = opts || {};
+        var doFetch = opts.fetchImpl || (typeof fetch === 'function' ? fetch.bind(window) : null);
+        if (!doFetch) return Promise.resolve(false);
+        return Promise.resolve().then(function () {
+            return doFetch(ANILIST_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({ query: USER_QUERY, variables: { userName: userName } })
+            });
+        }).then(function (res) {
+            return Promise.resolve(res && res.json ? res.json() : null).catch(function () { return null; });
+        }).then(function (json) {
+            return !!(json && json.data && json.data.User && json.data.User.id);
+        }).catch(function () { return false; });
     }
 
     // ── Escritura en Supabase ─────────────────────────────────────────

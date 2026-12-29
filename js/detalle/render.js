@@ -213,8 +213,14 @@ function renderDetalle(item, nombreUrl, categoria) {
         ? `<span class="card-demographic demographic-${escapeHtml(item.demografia)}">${escapeHtml(item.demografia)}</span>`
         : '';
 
+    // AniList manda los generos en ingles ("Action"); el chip muestra el
+    // nombre en el idioma elegido. Los datos (SEO, FAQ, filtros) siguen igual.
+    const etiquetaGenero = (g) => {
+        const G = window.AnimeDestiny && window.AnimeDestiny.Genres;
+        try { return (G && typeof G.etiqueta === 'function' && G.etiqueta(g)) || g; } catch { return g; }
+    };
     const generosHtml = generos.length
-        ? generos.map(g => `<span class="detail-chip">${escapeHtml(g)}</span>`).join('')
+        ? generos.map(g => `<span class="detail-chip">${escapeHtml(etiquetaGenero(g))}</span>`).join('')
         : `<span class="detail-chip detail-chip-muted">Sin dato</span>`;
 
     // Estudios (solo anime): chips que enlazan a la ficha del estudio. Se
@@ -457,7 +463,7 @@ function renderDetalle(item, nombreUrl, categoria) {
                     </div>
 
                     <div class="watch-status-bar q-btn-toggle" role="group" aria-label="Estado de seguimiento">
-                        <button class="watch-status-pill q-btn-toggle__btn" type="button" data-wstatus="viendo" aria-pressed="false">Viendo</button>
+                        <button class="watch-status-pill q-btn-toggle__btn" type="button" data-wstatus="viendo" aria-pressed="false">${isAnime ? 'Viendo' : 'Leyendo'}</button>
                         <button class="watch-status-pill q-btn-toggle__btn" type="button" data-wstatus="pendiente" aria-pressed="false">Pendiente</button>
                         <button class="watch-status-pill q-btn-toggle__btn" type="button" data-wstatus="pausado" aria-pressed="false">En pausa</button>
                         <button class="watch-status-pill q-btn-toggle__btn" type="button" data-wstatus="abandonado" aria-pressed="false">Abandonado</button>

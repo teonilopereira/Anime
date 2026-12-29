@@ -108,6 +108,8 @@ const JS_SOURCES = [
     'js/security/sanitizer.js',
     'js/security/validator.js',
     'js/utils.js',
+    // translateText: sinopsis en espanol en la ficha y en Comparar.
+    'js/core/translate.js',
     'js/ui/toast.js',
     'js/ui/ripple.js',
     'js/ui/tooltip.js',

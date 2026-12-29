@@ -75,6 +75,13 @@ function detailLink(cat, item) {
 
 const SIN_DATO = '—';
 
+// AniList manda los generos en ingles; se muestran con el nombre del catalogo
+// (Genres.etiqueta, en el bundle), igual que en los chips de los filtros.
+function etiquetaGenero(g) {
+    const G = window.AnimeDestiny && window.AnimeDestiny.Genres;
+    try { return (G && typeof G.etiqueta === 'function' && G.etiqueta(g)) || g; } catch { return g; }
+}
+
 // Cuentas grandes a algo legible de un vistazo: 1200000 -> "1.2M".
 function formatCompactNumber(value) {
     const n = Number(value);
@@ -309,7 +316,8 @@ async function renderCompareCard(host, cat, item) {
     const img = compareItemImage(full);
     const generos = (typeof getApiGenresList === 'function' ? getApiGenresList(full) : [])
         .filter((g) => g && g !== full.type)
-        .slice(0, 3);
+        .slice(0, 3)
+        .map(etiquetaGenero);
     const anio = full.startYear || full.seasonYear || full.anio || null;
     const tipo = formatMediaFormat(full.type) || categoryLabel(cat);
     const estado = estadoDe(full.status, cat);
@@ -378,6 +386,21 @@ async function renderCompareCard(host, cat, item) {
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
         try { window.lucide.createIcons(); } catch (e) { /* no bloquear el render */ }
     }
+
+    traducirSinopsis(host, sinopsis);
+}
+
+// AniList manda la sinopsis en ingles. Se muestra enseguida tal cual y se
+// cambia por la traduccion cuando llega (translateText, la misma de la ficha).
+// Si la card ya cambio de titulo, no se pisa.
+function traducirSinopsis(host, sinopsis) {
+    if (!sinopsis || cmpLang() !== 'es' || typeof translateText !== 'function') return;
+    const p = host.querySelector('.cmp-synopsis');
+    if (!p) return;
+    Promise.resolve(translateText(sinopsis, 'es')).then((traducida) => {
+        if (!traducida || traducida === sinopsis || !p.isConnected) return;
+        p.textContent = traducida;
+    }).catch(() => { /* queda en ingles */ });
 }
 
 // El sentido de una comparacion es ver quien gana en cada fila. Se corre despues

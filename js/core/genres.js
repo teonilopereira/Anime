@@ -368,7 +368,34 @@
         'Space': 'Espacio', 'Space Opera': 'Ópera espacial', 'Urban Fantasy': 'Fantasía urbana',
         'Fairy Tale': 'Cuento de hadas', 'Swimming': 'Natación', 'Video Games': 'Videojuegos',
         'Virtual World': 'Mundo virtual', 'Delinquents': 'Delincuentes', 'Fugitive': 'Fugitivos',
-        'Monster Girl': 'Chicas monstruo', 'Rehabilitation': 'Rehabilitación'
+        'Monster Girl': 'Chicas monstruo', 'Rehabilitation': 'Rehabilitación',
+        // Tags de AniList y MangaDex que salian en ingles en los filtros y en
+        // las fichas. Los terminos japoneses que se usan tal cual en espanol
+        // (Shounen, Isekai, Iyashikei, Wuxia...) quedan como vienen.
+        'Mafia': 'Mafia', 'Idol': 'Idols', 'Noir': 'Noir', 'Battle Royale': 'Battle royale',
+        'Harem': 'Harem', 'Gore': 'Gore', 'Crossdressing': 'Travestismo',
+        'Gender Bending': 'Cambio de género', 'Genderswap': 'Intercambio de sexo',
+        'Fitness': 'Fitness', 'Trains': 'Trenes', 'Ships': 'Barcos', 'Motorcycles': 'Motos',
+        'Tanks': 'Tanques', 'Photography': 'Fotografía', 'Drawing': 'Dibujo',
+        'Calligraphy': 'Caligrafía', 'Incest': 'Incesto', 'Otaku Culture': 'Cultura otaku',
+        'Real Robot': 'Robots realistas', 'Super Robot': 'Superrobots', 'Robots': 'Robots',
+        'Lost Civilization': 'Civilización perdida', 'Rural': 'Rural', 'Urban': 'Urbano',
+        'Witch': 'Brujas', 'Werewolf': 'Hombres lobo', 'Dragon': 'Dragones',
+        'Skeleton': 'Esqueletos', 'Primarily Adult Cast': 'Elenco adulto', 'Slavery': 'Esclavitud',
+        'LGBTQ+ Themes': 'Temas LGBTQ+', 'Reverse Harem': 'Harem inverso', 'Office': 'Oficina',
+        'Office Workers': 'Oficinistas', 'Economics': 'Economía', 'Philosophy': 'Filosofía',
+        'Surreal Comedy': 'Comedia absurda', 'Time Manipulation': 'Manipulación del tiempo',
+        'Found Family': 'Familia elegida', 'Card Battle': 'Duelos de cartas',
+        'Traditional Games': 'Juegos tradicionales', 'Award Winning': 'Premiado',
+        'Kids': 'Infantil', 'Cute Girls Doing Cute Things': 'Chicas adorables',
+        // Medical (MangaDex) y Medicine (AniList) son chips distintos en manga:
+        // nombres distintos para que no se vean repetidos. Lo mismo con
+        // Monster Girls (MangaDex), que queda en ingles al lado de Monster Girl.
+        'Medical': 'Médico', 'Virtual Reality': 'Realidad virtual',
+        'Full Color': 'A color', 'Long Strip': 'Tira vertical', 'Anthology': 'Antología',
+        'Web Comic': 'Webcómic', 'Self-Published': 'Autopublicado', 'Adaptation': 'Adaptación',
+        'School Life': 'Vida escolar', 'Cooking': 'Cocina', 'Steampunk': 'Steampunk',
+        'Cyberpunk': 'Cyberpunk', 'Ninja': 'Ninjas', 'Samurai': 'Samuráis'
     };
     var esPorClave = new Map(Object.keys(ES).map(function (k) { return [compacta(k), ES[k]]; }));
 
