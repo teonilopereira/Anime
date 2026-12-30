@@ -997,6 +997,28 @@
     line-height: 1.5;
     margin: 0 0 28px;
 }
+/* Lo que se gana con una cuenta, antes de los botones. La lista reemplaza al
+   "Inicia sesión para ver..." de antes y usa el margen inferior del texto. */
+.perfil-guest-text + .perfil-guest-perks { margin-top: -16px; }
+.perfil-guest-perks {
+    list-style: none;
+    padding: 0;
+    margin: 0 auto 28px;
+    max-width: 320px;
+    text-align: left;
+    color: rgba(var(--ink-rgb), 0.75);
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+.perfil-guest-perks li { padding-left: 22px; position: relative; }
+.perfil-guest-perks li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--accent-cyan);
+    font-weight: 700;
+}
+.perfil-guest-icon svg { color: var(--accent-purple, currentColor); }
 .perfil-guest-btns {
     display: flex;
     flex-direction: column;

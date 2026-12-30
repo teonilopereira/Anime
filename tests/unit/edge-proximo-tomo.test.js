@@ -99,6 +99,16 @@ describe('pagina de una novela', () => {
         expect(p.meta.url).toBe(urlTomo(85737));
     });
 
+    it('sin edición en español lo dice, y marca la sinopsis para traducirla', () => {
+        const sinEs = { ...SERIE, books: SERIE.books.map((b) => ({ ...b, c_release_dates: { ...b.c_release_dates, es: undefined } })) };
+        const p = paginaNovela(MEDIA, sinEs, { nowMs: NOW });
+        expect(p.html).not.toContain('<th scope="row">Español</th>');
+        expect(p.html).toContain('Todavía no hay datos de una edición en español de esta novela.');
+        expect(p.html).toContain('<p class="proximo-sinopsis" lang="en">Subaru vuelve a morir. Y otra vez.</p>');
+        // Con edición en español no aparece el aviso.
+        expect(paginaNovela(MEDIA, SERIE, { nowMs: NOW }).html).not.toContain('Todavía no hay datos de una edición en español');
+    });
+
     it('sin serie en RanobeDB: sirve pero no se indexa', () => {
         const p = paginaNovela(MEDIA, null, { nowMs: NOW });
         expect(p.robots).toBe('noindex,follow');

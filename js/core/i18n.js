@@ -566,6 +566,7 @@
             "compare.label.segundo":  "Segundo título",
             "compare.buscar_ph":      "Buscá un título...",
             "compare.boton":          "Comparar",
+            "compare.rapidas.titulo": "Probá con una comparación lista:",
             "compare.opt.anime":      "Anime",
             "compare.opt.manga":      "Manga",
             "compare.opt.novelas":    "Novelas",

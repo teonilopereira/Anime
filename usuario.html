@@ -25,15 +25,15 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
 
-        <link rel="stylesheet" href="css/bundle.min.css?v=eb923f23">
+        <link rel="stylesheet" href="css/bundle.min.css?v=31810e8f">
 
-    <link rel="stylesheet" href="css/usuario.css?v=eb923f23">
+    <link rel="stylesheet" href="css/usuario.css?v=31810e8f">
 
     <link rel="preload" href="fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/rajdhani-500-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/fonts.css?v=eb923f23">
-    <script src="js/vendor/lucide.min.js?v=eb923f23" defer></script>
-    <script src="js/core/theme.js?v=eb923f23"></script>
+    <link rel="stylesheet" href="css/fonts.css?v=31810e8f">
+    <script src="js/vendor/lucide.min.js?v=31810e8f" defer></script>
+    <script src="js/core/theme.js?v=31810e8f"></script>
     <meta name="google-site-verification" content="x6Ye451jPznGAmYSkuq4o_Q50Bn_wR8mI1nRVHGq2F0">
     <script defer data-website-id="acc5c2ad-fe55-460d-99e5-5d214040799b" src="https://cloud.umami.is/script.js"></script>
 </head>
@@ -50,7 +50,7 @@
         <!-- Encabezado de página -->
         <header class="perfil-page-header">
             <h1 id="perfilPageTitle">MI PERFIL</h1>
-            <p id="perfilPageLead">Gestiona tu información, personaliza tu experiencia y sigue tu progreso.</p>
+            <p id="perfilPageLead">Tu nivel, tus logros y todo lo que vas marcando, en un solo lugar.</p>
         </header>
 
         <div class="app-loader" id="perfilLoader">
@@ -59,12 +59,17 @@
 
         <!-- Estado sin sesión -->
         <section class="perfil-guest" id="perfilGuest" hidden>
-            <div class="perfil-guest-icon">👤</div>
+            <div class="perfil-guest-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
             <h2 class="perfil-guest-title">TU PERFIL TE ESPERA</h2>
-            <p class="perfil-guest-text">Inicia sesión para ver tu nivel, tus puntos, tus favoritos y tu actividad reciente.</p>
+            <p class="perfil-guest-text">Con una cuenta gratis, acá vas a ver:</p>
+            <ul class="perfil-guest-perks">
+                <li>Tu nivel y la EXP que vas sumando</li>
+                <li>Tu racha de días y tus logros</li>
+                <li>Tus favoritos y lo último que marcaste</li>
+            </ul>
             <div class="perfil-guest-btns">
-                <a href="Login.html" class="perfil-guest-btn-login">🚀 INICIAR SESIÓN</a>
-                <a href="index.html" class="perfil-guest-btn-back">← VOLVER AL INICIO</a>
+                <a href="Login.html?modo=registro" class="perfil-guest-btn-login">CREAR CUENTA</a>
+                <a href="Login.html" class="perfil-guest-btn-back">Ya tengo cuenta</a>
             </div>
         </section>
 
@@ -371,12 +376,12 @@
     </main>
 
     <div id="footer-container"></div>
-    <script src="js/core/config.js?v=eb923f23"></script>
-    <script src="js/core/i18n.min.js?v=eb923f23"></script>
-    <script src="js/core/namespace.js?v=eb923f23"></script>
-    <script type="module" src="api/supabase-config.js?v=eb923f23" async></script>
-    <script src="js/core-bundle.min.js?v=eb923f23" defer></script>
-    <script src="js/pages/usuario.js?v=eb923f23" defer></script>
-    <script src="js/pages/import-mal.js?v=eb923f23" defer></script>
+    <script src="js/core/config.js?v=31810e8f"></script>
+    <script src="js/core/i18n.min.js?v=31810e8f"></script>
+    <script src="js/core/namespace.js?v=31810e8f"></script>
+    <script type="module" src="api/supabase-config.js?v=31810e8f" async></script>
+    <script src="js/core-bundle.min.js?v=31810e8f" defer></script>
+    <script src="js/pages/usuario.js?v=31810e8f" defer></script>
+    <script src="js/pages/import-mal.js?v=31810e8f" defer></script>
 </body>
 </html>

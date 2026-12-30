@@ -454,7 +454,7 @@
             col2: { title: "Sub\u00ED de nivel", text: "Gan\u00E1s experiencia jugando los retos y siguiendo tus series." }
         },
         ranking: {
-            col1: { title: "Ranking de t\u00EDtulos", text: "Anime, manga y novelas ordenados por la puntuaci\u00F3n de la comunidad." },
+            col1: { title: "Ranking de t\u00EDtulos", text: "Anime, manga y novelas ordenados por su puntaje en AniList." },
             col2: { title: "Detalle", text: "Toc\u00E1 cualquier fila para abrir la ficha completa del t\u00EDtulo." }
         }
     };

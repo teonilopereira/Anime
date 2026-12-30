@@ -22,6 +22,15 @@
         '</div>';
     }
 
+    // EXP acumulada desde el nivel 1: la EXP que pidio cada nivel ya pasado
+    // mas la que lleva dentro del actual. La columna "EXP TOTAL" mostraba solo
+    // la del nivel actual, y un nivel 40 aparecia con menos EXP que un nivel 1.
+    function totalExp(level, exp) {
+        var total = Math.max(0, Number(exp) || 0);
+        for (var l = 1; l < level; l++) total += expNeededForNext(l);
+        return total;
+    }
+
     function getInitials(name) {
         if (!name) return '?';
         var parts = name.trim().split(/\s+/);
@@ -141,10 +150,10 @@
                 '</div>' +
                 '<div class="rank-progress">' +
                     '<div class="rank-progress-track q-linear"><div class="rank-progress-fill q-linear__bar" style="width:' + pct + '%"></div></div>' +
-                    '<div class="rank-progress-text">EXP para siguiente nivel: ' + falta.toLocaleString() + '</div>' +
+                    '<div class="rank-progress-text">Faltan ' + falta.toLocaleString('es-AR') + ' EXP para el nivel ' + (level + 1) + '</div>' +
                 '</div>' +
                 '<div class="rank-exp">' +
-                    '<span class="rank-exp-num">' + exp.toLocaleString() + '</span>' +
+                    '<span class="rank-exp-num">' + totalExp(level, exp).toLocaleString('es-AR') + '</span>' +
                     '<span class="rank-exp-label">EXP</span>' +
                 '</div>' +
             '</div>';
@@ -155,6 +164,9 @@
         var total = allPlayersCache.length;
         html += '<div class="ranking-footer"><i data-lucide="users"></i> Mostrando ' + players.length + ' de ' + total + ' jugadores' +
             (filterText ? ' (filtrados)' : '') + '.</div>';
+        // Con pocos jugadores la tabla parece vacia: se invita a sumar EXP con
+        // lo que da puntos todos los dias.
+        html += '<p class="ranking-cta">Sumá EXP jugando el <a href="/retos#anime">reto del día</a> y marcando lo que ves.</p>';
 
         if (hasMore && !filterText) {
             html += '<div style="text-align:center; margin-top:20px;">' +

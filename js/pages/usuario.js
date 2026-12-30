@@ -229,12 +229,17 @@ function showGuest() {
         guest.className = 'perfil-guest';
         guest.id = 'perfilGuest';
         guest.innerHTML =
-            '<div class="perfil-guest-icon">👤</div>' +
+            '<div class="perfil-guest-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>' +
             '<h2 class="perfil-guest-title">TU PERFIL TE ESPERA</h2>' +
-            '<p class="perfil-guest-text">Inicia sesión para ver tu nivel, tus puntos, tus favoritos y tu actividad reciente.</p>' +
+            '<p class="perfil-guest-text">Con una cuenta gratis, acá vas a ver:</p>' +
+            '<ul class="perfil-guest-perks">' +
+            '<li>Tu nivel y la EXP que vas sumando</li>' +
+            '<li>Tu racha de días y tus logros</li>' +
+            '<li>Tus favoritos y lo último que marcaste</li>' +
+            '</ul>' +
             '<div class="perfil-guest-btns">' +
-            '<a href="Login.html" class="perfil-guest-btn-login">🚀 INICIAR SESIÓN</a>' +
-            '<a href="index.html" class="perfil-guest-btn-back">← VOLVER AL INICIO</a>' +
+            '<a href="Login.html?modo=registro" class="perfil-guest-btn-login">CREAR CUENTA</a>' +
+            '<a href="Login.html" class="perfil-guest-btn-back">Ya tengo cuenta</a>' +
             '</div>';
         var main = document.getElementById('main-content');
         if (main && content) main.insertBefore(guest, content);
@@ -824,6 +829,10 @@ async function loadMuroPagina() {
         estado.textContent = lista.children.length ? (hayMas ? '' : 'Llegaste al final del muro.')
             : 'Todavía no hay actividad pública. Cuando alguien con perfil público marque una obra, aparece acá.';
     }
+    // Un muro vacío en la primera carga es una caja que no dice nada: se
+    // esconde entera (título incluido) hasta que haya actividad para mostrar.
+    var seccion = document.getElementById('muroActividad');
+    if (seccion && !lista.children.length) seccion.hidden = true;
     if (mas) mas.hidden = !hayMas;
 }
 

@@ -21,14 +21,14 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
 
-        <link rel="stylesheet" href="css/bundle.min.css?v=eb923f23">
+        <link rel="stylesheet" href="css/bundle.min.css?v=31810e8f">
 
     <link rel="preload" href="fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/rajdhani-500-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/fonts.css?v=eb923f23">
+    <link rel="stylesheet" href="css/fonts.css?v=31810e8f">
 
-    <script src="js/vendor/lucide.min.js?v=eb923f23" defer></script>
-    <script src="js/core/theme.js?v=eb923f23"></script>
+    <script src="js/vendor/lucide.min.js?v=31810e8f" defer></script>
+    <script src="js/core/theme.js?v=31810e8f"></script>
     <meta name="google-site-verification" content="x6Ye451jPznGAmYSkuq4o_Q50Bn_wR8mI1nRVHGq2F0">
     <script defer data-website-id="acc5c2ad-fe55-460d-99e5-5d214040799b" src="https://cloud.umami.is/script.js"></script>
 </head>
@@ -91,6 +91,17 @@
             <button class="compare-btn" id="doCompare" type="button" data-i18n="compare.boton">Comparar</button>
         </div>
 
+        <!-- Comparaciones listas: links comunes (ids de AniList) para probar la
+             pagina sin buscar. Tambien le dan a Google URLs con contenido. -->
+        <nav class="cmp-rapidas" id="cmpRapidas" aria-labelledby="cmpRapidasTitulo">
+            <p class="cmp-rapidas-titulo" id="cmpRapidasTitulo" data-i18n="compare.rapidas.titulo">Probá con una comparación lista:</p>
+            <ul class="cmp-rapidas-lista">
+                <li><a href="comparar.html?cat1=anime&amp;id1=20&amp;cat2=anime&amp;id2=269">Naruto vs Bleach</a></li>
+                <li><a href="comparar.html?cat1=anime&amp;id1=113415&amp;cat2=anime&amp;id2=101922">Jujutsu Kaisen vs Demon Slayer</a></li>
+                <li><a href="comparar.html?cat1=anime&amp;id1=16498&amp;cat2=anime&amp;id2=1535">Attack on Titan vs Death Note</a></li>
+            </ul>
+        </nav>
+
         <section class="compare-grid" data-i18n="compare.aria.resultado" data-i18n-attr="aria-label" aria-label="Resultado comparación">
             <div class="compare-card" id="compareA"></div>
             <div class="compare-card" id="compareB"></div>
@@ -98,14 +109,14 @@
     </main>
 
     <div id="footer-container"></div>
-    <script src="js/core/config.js?v=eb923f23"></script>
-    <script src="js/core/namespace.js?v=eb923f23"></script>
-    <script src="js/core/i18n.min.js?v=eb923f23"></script>
-    <script type="module" src="api/supabase-config.js?v=eb923f23" async></script>
-    <script src="js/core-bundle.min.js?v=eb923f23" defer></script>
-    <script src="js/core/mangadex-api.js?v=eb923f23" defer></script>
-    <script src="js/pages/script.js?v=eb923f23" defer></script>
-    <script src="js/pages/comparar.js?v=eb923f23" defer></script>
+    <script src="js/core/config.js?v=31810e8f"></script>
+    <script src="js/core/namespace.js?v=31810e8f"></script>
+    <script src="js/core/i18n.min.js?v=31810e8f"></script>
+    <script type="module" src="api/supabase-config.js?v=31810e8f" async></script>
+    <script src="js/core-bundle.min.js?v=31810e8f" defer></script>
+    <script src="js/core/mangadex-api.js?v=31810e8f" defer></script>
+    <script src="js/pages/script.js?v=31810e8f" defer></script>
+    <script src="js/pages/comparar.js?v=31810e8f" defer></script>
 </body>
 </html>
 
