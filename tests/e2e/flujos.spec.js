@@ -113,6 +113,9 @@ for (const [nombre, viewport] of Object.entries(VIEWPORTS)) {
     test('invitado marca un episodio: queda guardado en el navegador y no se encola', async ({ page }) => {
       const comprobar = await vigilar(page);
       await mockAniList(page);
+      // Con la mascota encendida (por defecto) window.Toast habla por el slime
+      // y no pinta .toast-item: se apaga para leer el aviso en el toast clásico.
+      await page.addInitScript(() => localStorage.setItem('pref:mascot', 'off'));
       await page.goto('/detalle.html?cat=anime&id=1');
 
       const ep = page.locator('button.ep-btn[data-ep="1"]').first();
