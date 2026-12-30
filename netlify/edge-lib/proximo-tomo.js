@@ -219,8 +219,8 @@ export function paginaNovela(media, series, { nowMs = Date.now(), base = SITE_UR
             : `<p class="proximo-cuando">El tomo ${sigue.numero} de ${t} ya está anunciado en Japón, todavía sin fecha.</p>`;
         if (falta) cuerpo += `\n            <p class="proximo-cuenta">${escapeHtml(falta)}</p>`;
         const descr = sigue.fecha
-            ? `El tomo ${sigue.numero} de la novela ligera ${titulo} sale en Japón ${cuandoTomo(sigue.fecha)}. Por qué tomo va la edición en inglés y en español.`
-            : `El tomo ${sigue.numero} de la novela ligera ${titulo} ya está anunciado en Japón. Por qué tomo va la edición en inglés y en español.`;
+            ? `El tomo ${sigue.numero} de la novela ligera ${titulo} sale en Japón ${cuandoTomo(sigue.fecha)}. Por qué tomo va cada edición.`
+            : `El tomo ${sigue.numero} de la novela ligera ${titulo} ya está anunciado en Japón. Por qué tomo va cada edición.`;
         meta = {
             title: `${titulo} tomo ${sigue.numero}: fecha de salida | Mirudoku`,
             description: recortar(descr, 200),
@@ -268,6 +268,7 @@ export function paginaNovela(media, series, { nowMs = Date.now(), base = SITE_UR
         partes.push(`<section class="proximo-seccion">
             <h2>Por qué tomo va cada edición</h2>
             <table class="proximo-tabla"><thead><tr><th scope="col">Edición</th><th scope="col">Último publicado</th><th scope="col">Próximo</th></tr></thead><tbody>${filas}</tbody></table>
+            ${resumen.es.ultimo || resumen.es.proximo ? '' : '<p class="proximo-nota">Todavía no hay datos de una edición en español de esta novela.</p>'}
             <p class="proximo-nota">Cuenta los tomos principales: ${resumen.total} en total contando los anunciados. Las historias cortas y los extras van aparte.</p>
         </section>`);
     }
@@ -288,7 +289,7 @@ export function paginaNovela(media, series, { nowMs = Date.now(), base = SITE_UR
     const sinopsis = recortar(plainText(media.description), 320);
     partes.push(`<section class="proximo-seccion">
             <h2>Sobre ${t}</h2>
-            ${sinopsis ? `<p>${escapeHtml(sinopsis)}</p>` : ''}
+            ${sinopsis ? `<p class="proximo-sinopsis" lang="en">${escapeHtml(sinopsis)}</p>` : ''}
             <p>Novela ligera${datos.length ? ` · ${escapeHtml(datos.join(' · '))}` : ''}. <a href="${fichaHref}">Ver la ficha completa</a>.</p>
         </section>`);
 

@@ -465,7 +465,16 @@ document.addEventListener('DOMContentLoaded', () => {
             lados[0].cat.value, lados[0].elegido?.id ?? '',
             lados[1].cat.value, lados[1].elegido?.id ?? ''
         );
+        actualizarRapidas();
     }
+
+    // "Comparaciones listas": para que la pagina no arranque vacia. Se
+    // esconden en cuanto los dos lados tienen titulo.
+    const rapidas = document.getElementById('cmpRapidas');
+    function actualizarRapidas() {
+        if (rapidas) rapidas.hidden = !!(lados[0].elegido && lados[1].elegido);
+    }
+    if (rapidas && params.id1 && params.id2) rapidas.hidden = true;
 
     function cerrarSugerencias(lado) {
         lado.sug.classList.remove('is-open');

@@ -984,6 +984,39 @@ main { padding-bottom: 24px; }
     }
 }
 
+.cmp-rapidas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 16px;
+}
+.cmp-rapidas[hidden] { display: none; }
+.cmp-rapidas-titulo {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+.cmp-rapidas-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.cmp-rapidas-lista a {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--neon-purple-rgb), 0.3);
+    color: var(--text-main);
+    font-size: 0.88rem;
+    text-decoration: none;
+}
+.cmp-rapidas-lista a:hover,
+.cmp-rapidas-lista a:focus-visible { border-color: var(--accent-cyan); }
+
 .compare-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
