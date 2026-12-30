@@ -109,6 +109,7 @@
             var isCurrentUser = currentUserId && (p.id === currentUserId);
             var photoUrl = p.photo_url || '';
 
+            var expTxt = totalExp(level, exp).toLocaleString('es-AR');
             var need = expNeededForNext(level);
             var falta = Math.max(0, need - exp);
             var pct = Math.max(0, Math.min(100, Math.round((exp / need) * 100)));
@@ -153,7 +154,7 @@
                     '<div class="rank-progress-text">Faltan ' + falta.toLocaleString('es-AR') + ' EXP para el nivel ' + (level + 1) + '</div>' +
                 '</div>' +
                 '<div class="rank-exp">' +
-                    '<span class="rank-exp-num">' + totalExp(level, exp).toLocaleString('es-AR') + '</span>' +
+                    '<span class="rank-exp-num' + (expTxt.length > 5 ? ' rank-exp-num--largo' : '') + '">' + expTxt + '</span>' +
                     '<span class="rank-exp-label">EXP</span>' +
                 '</div>' +
             '</div>';

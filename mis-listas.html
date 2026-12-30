@@ -23,11 +23,11 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
 
-        <link rel="stylesheet" href="css/bundle.min.css?v=31810e8f">
+        <link rel="stylesheet" href="css/bundle.min.css?v=d714b9c5">
 
     <link rel="preload" href="fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/rajdhani-500-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/fonts.css?v=31810e8f">
+    <link rel="stylesheet" href="css/fonts.css?v=d714b9c5">
     <style>
         /* ◆ ESTRUCTURA: barra superior + contenido a todo el ancho ◆ */
         .ml-top {
@@ -783,6 +783,15 @@
         .ml-guest-btn:hover { border-color: var(--accent-cyan); }
         .ml-guest-btn.is-primary:hover { filter: brightness(1.08); }
         .ml-guest-btn:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 2px; }
+        /* Biblioteca del invitado: aviso de que está guardada en el navegador. */
+        .ml-guest-notice {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+            margin: 0 0 18px; padding: 14px 16px; border-radius: 14px;
+            border: 1px solid rgba(var(--neon-purple-rgb), 0.3);
+            background: rgba(var(--neon-purple-rgb), 0.06);
+        }
+        .ml-guest-notice p { margin: 0; flex: 1 1 260px; font-size: 0.92rem; color: var(--text-main); }
+        .ml-guest-notice .ml-guest-actions { margin-top: 0; justify-content: flex-start; }
         .ml-import-link { margin: 16px 0 0; }
         .ml-import-link a { color: var(--text-main); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
@@ -1089,8 +1098,8 @@
         }
     </style>
 
-    <script src="js/vendor/lucide.min.js?v=31810e8f" defer></script>
-    <script src="js/core/theme.js?v=31810e8f"></script>
+    <script src="js/vendor/lucide.min.js?v=d714b9c5" defer></script>
+    <script src="js/core/theme.js?v=d714b9c5"></script>
     <meta name="google-site-verification" content="x6Ye451jPznGAmYSkuq4o_Q50Bn_wR8mI1nRVHGq2F0">
     <script defer data-website-id="acc5c2ad-fe55-460d-99e5-5d214040799b" src="https://cloud.umami.is/script.js"></script>
 </head>
@@ -1292,14 +1301,14 @@
 
     </main>
     <div id="footer-container"></div>
-    <script src="js/core/config.js?v=31810e8f"></script>
-    <script src="js/core/i18n.min.js?v=31810e8f"></script>
-    <script src="js/core/namespace.js?v=31810e8f"></script>
-    <script type="module" src="api/supabase-config.js?v=31810e8f" async></script>
-    <script src="js/core-bundle.min.js?v=31810e8f" defer></script>
-    <script src="js/pages/mis-listas.js?v=31810e8f" defer></script>
-    <script src="js/pages/mis-listas-logros.js?v=31810e8f" defer></script>
-    <script src="js/pages/mis-listas-apodos.js?v=31810e8f" defer></script>
-    <script src="js/pages/mis-listas-puntos.js?v=31810e8f" defer></script>
+    <script src="js/core/config.js?v=d714b9c5"></script>
+    <script src="js/core/i18n.min.js?v=d714b9c5"></script>
+    <script src="js/core/namespace.js?v=d714b9c5"></script>
+    <script type="module" src="api/supabase-config.js?v=d714b9c5" async></script>
+    <script src="js/core-bundle.min.js?v=d714b9c5" defer></script>
+    <script src="js/pages/mis-listas.js?v=d714b9c5" defer></script>
+    <script src="js/pages/mis-listas-logros.js?v=d714b9c5" defer></script>
+    <script src="js/pages/mis-listas-apodos.js?v=d714b9c5" defer></script>
+    <script src="js/pages/mis-listas-puntos.js?v=d714b9c5" defer></script>
 </body>
 

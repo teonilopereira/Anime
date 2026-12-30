@@ -648,12 +648,9 @@ function renderDetalle(item, nombreUrl, categoria) {
         syncActionButton(button, type);
         button.addEventListener('click', () => {
             const uId = getCurrentUserIdSafe();
-
-            // Bug 2 fix: redirigir a login si el usuario es invitado
-            if (uId === 'Invitado') {
-                if (typeof window.pedirLogin === 'function') window.pedirLogin(); else window.location.href = 'Login.html';
-                return;
-            }
+            // Sin cuenta se marca igual: queda en este navegador (guest-store.js)
+            // y pasa a la cuenta al entrar. No suma EXP.
+            const invitado = uId === 'Invitado';
 
             const key = detailStatusStorageKey(uId, item.id, type);
             const enabled = !UserStore.getItem(key);
@@ -672,7 +669,13 @@ function renderDetalle(item, nombreUrl, categoria) {
             }
             syncActionButton(button, type);
             
-            if (window.Toast) {
+            if (window.Toast && invitado) {
+                if (enabled && typeof window.avisoInvitado === 'function') {
+                    window.avisoInvitado(type === 'fav' ? 'Agregado a Favoritos' : 'Marcado como Visto');
+                } else {
+                    window.Toast.info(type === 'fav' ? 'Quitado de Favoritos' : 'Marcado como no visto');
+                }
+            } else if (window.Toast) {
                 if (enabled) {
                     if (type === 'fav') window.Toast.success("¡Agregado a Favoritos! ❤️");
                     if (type === 'viewed') window.Toast.success("¡Marcado como Visto! 👁️ (+" + (AnimeDestiny.Constants.XP_VIEWED || 10) + " EXP)");

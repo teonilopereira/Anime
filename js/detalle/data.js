@@ -125,6 +125,12 @@ function replaceChildrenWithTextElement(parent, tag, text) {
 }
 
 function saveDetailStateToSupabase(category, item, fav, viewed) {
+    // Sin cuenta no hay servidor: se guarda la ficha del título en UserStore
+    // (guest-store.js la copia al navegador) para que aparezca en Mis listas.
+    if (typeof getCurrentUserIdSafe === 'function' && getCurrentUserIdSafe() === 'Invitado') {
+        saveGuestItemMeta(category, item, fav, viewed);
+        return;
+    }
     if (!window.AppSupabase?.saveItemState) return;
     var genreStr = '';
     if (Array.isArray(item.genres)) {
@@ -162,6 +168,28 @@ function saveDetailStateToSupabase(category, item, fav, viewed) {
     }).catch(function (err) {
         console.warn('saveDetailStateToSupabase error:', err);
     });
+}
+
+function saveGuestItemMeta(category, item, fav, viewed) {
+    if (!window.UserStore || !item) return;
+    var itemId = String(item.id || item.mal_id || '');
+    if (!itemId) return;
+    var metaKey = 'u:Invitado|itemMeta:' + itemId;
+    var wstatus = typeof window.getWatchStatus === 'function' ? window.getWatchStatus('Invitado', itemId) : '';
+    if (!fav && !viewed && !wstatus) {
+        window.UserStore.removeItem(metaKey);
+        return;
+    }
+    var generos = parseGeneros(item);
+    window.UserStore.setItem(metaKey, JSON.stringify({
+        id: itemId,
+        titulo: String(item.titulo || item.title || '').trim(),
+        img: item.img || item.image || '',
+        info: generos.join('|'),
+        total: Number(item.episodes || item.volumes || item.chapters || item.total || 0) || 0,
+        __category: category || 'listas'
+    }));
+    window.UserStore.setItem('u:Invitado|item:' + itemId + '|ts', new Date().toISOString());
 }
 
 function parseGeneros(item) {
