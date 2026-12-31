@@ -1097,3 +1097,34 @@ body.menu-page #main-content {
     .home-top-slat,
     .home-dock-list a { transition: none; }
 }
+
+/* ── Aviso del resumen del año (js/pages/home-resumen.js) ── */
+.home-resumen {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    width: min(1180px, calc(100% - 32px));
+    margin: 16px auto 0;
+    padding: 14px 18px;
+    border-radius: var(--radius-lg, 16px);
+    border: 1px solid rgba(var(--neon-purple-rgb), 0.35);
+    background: linear-gradient(120deg, rgba(var(--neon-purple-rgb), 0.22), rgba(var(--accent-cyan-rgb), 0.10));
+    color: var(--text-main);
+    text-decoration: none;
+    box-sizing: border-box;
+}
+.home-resumen[hidden] { display: none; }
+.home-resumen:hover,
+.home-resumen:focus-visible { border-color: var(--accent-cyan); }
+.home-resumen-texto { flex: 1 1 260px; color: var(--text-muted); }
+.home-resumen-texto strong { display: block; font-family: var(--font-display); color: var(--text-main); font-size: 1rem; }
+.home-resumen-cta {
+    padding: 8px 16px;
+    border-radius: var(--radius-pill, 999px);
+    background: var(--neon-purple-fill);
+    color: #fff;
+    font-weight: 700;
+    white-space: nowrap;
+}
