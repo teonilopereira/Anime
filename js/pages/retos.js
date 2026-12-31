@@ -1147,6 +1147,7 @@
                 return '<div><strong>' + esc(s.n) + '</strong><span>' + esc(s.l) + '</span></div>';
             }).join('') + '</div>' +
             '<p class="summary-note">Los episodios, los días activos y los retos se cuentan desde que existen las misiones.</p>' +
+            '<p class="summary-note"><a class="reto-link" href="resumen.html">Mirá también tu año entero en Mirudoku</a></p>' +
             '<div class="quiz-actions"><button type="button" class="reto-btn" id="summaryMake"><i data-lucide="share-2"></i> Crear imagen para compartir</button></div>' +
             '<div id="summaryImage" class="summary-image" hidden></div>';
         icons();

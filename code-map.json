@@ -1,26 +1,17 @@
 {
-  "generatedAt": "2026-12-30T20:58:31.707Z",
+  "generatedAt": "2026-12-31T13:02:05.882Z",
   "note": "Riesgo = 0.40*tamaño + 0.22*fragilidad(catch+API) + 0.13*churn + 0.25*(sin test), normalizado 0..1. Acota dónde mirar; no señala el bug exacto. Regenerar con: npm run map",
   "summary": {
-    "jsFiles": 82,
-    "htmlPages": 26,
-    "totalLines": 40083,
-    "untested": 12,
-    "functions": 1885
+    "jsFiles": 84,
+    "htmlPages": 27,
+    "totalLines": 40724,
+    "untested": 10,
+    "functions": 1918
   },
   "hotspots": [
     {
-      "file": "js/ui/mascot.js",
-      "risk": 1,
-      "lines": 1701,
-      "tested": false,
-      "err": 13,
-      "api": 0,
-      "churn": 4
-    },
-    {
       "file": "js/core/api.js",
-      "risk": 0.79,
+      "risk": 1,
       "lines": 1448,
       "tested": true,
       "err": 36,
@@ -29,7 +20,7 @@
     },
     {
       "file": "js/detalle/comments.js",
-      "risk": 0.772,
+      "risk": 0.978,
       "lines": 971,
       "tested": false,
       "err": 14,
@@ -38,16 +29,16 @@
     },
     {
       "file": "js/pages/mis-listas.js",
-      "risk": 0.745,
+      "risk": 0.946,
       "lines": 1641,
       "tested": true,
       "err": 37,
       "api": 37,
-      "churn": 11
+      "churn": 12
     },
     {
       "file": "js/pages/comparar.js",
-      "risk": 0.693,
+      "risk": 0.877,
       "lines": 707,
       "tested": false,
       "err": 5,
@@ -56,7 +47,7 @@
     },
     {
       "file": "js/detalle/interactions.js",
-      "risk": 0.683,
+      "risk": 0.865,
       "lines": 438,
       "tested": false,
       "err": 24,
@@ -65,7 +56,7 @@
     },
     {
       "file": "js/core/mangadex-api.js",
-      "risk": 0.68,
+      "risk": 0.861,
       "lines": 975,
       "tested": true,
       "err": 41,
@@ -73,8 +64,17 @@
       "churn": 5
     },
     {
+      "file": "js/ui/mascot.js",
+      "risk": 0.797,
+      "lines": 1701,
+      "tested": true,
+      "err": 13,
+      "api": 0,
+      "churn": 4
+    },
+    {
       "file": "js/pages/retos-juegos.js",
-      "risk": 0.578,
+      "risk": 0.732,
       "lines": 532,
       "tested": false,
       "err": 4,
@@ -83,7 +83,7 @@
     },
     {
       "file": "api/supabase-client.js",
-      "risk": 0.575,
+      "risk": 0.727,
       "lines": 926,
       "tested": true,
       "err": 31,
@@ -92,7 +92,7 @@
     },
     {
       "file": "js/pages/volumenes.js",
-      "risk": 0.549,
+      "risk": 0.694,
       "lines": 1111,
       "tested": true,
       "err": 22,
@@ -157,7 +157,7 @@
         "buildQuery()",
         "PGRST202()"
       ],
-      "risk": 0.575
+      "risk": 0.727
     },
     "api/supabase-config.js": {
       "kind": "js",
@@ -176,7 +176,7 @@
         "window.AppSupabase",
         "__puedeHaberSesion()"
       ],
-      "risk": 0.082
+      "risk": 0.104
     },
     "js/catalog/cards.js": {
       "kind": "js",
@@ -236,7 +236,7 @@
         "_invalidateProgressIndex()",
         "toggleCardComplete()"
       ],
-      "risk": 0.484
+      "risk": 0.612
     },
     "js/catalog/chapters-modal.js": {
       "kind": "js",
@@ -269,7 +269,7 @@
         "nn()",
         "hideAfter()"
       ],
-      "risk": 0.52
+      "risk": 0.658
     },
     "js/catalog/pagination.js": {
       "kind": "js",
@@ -295,7 +295,7 @@
         "window.__catalogSearchItems",
         "listaItems()"
       ],
-      "risk": 0.118
+      "risk": 0.15
     },
     "js/catalog/search.js": {
       "kind": "js",
@@ -363,7 +363,7 @@
         "selectedGenres()",
         "apply()"
       ],
-      "risk": 0.516
+      "risk": 0.652
     },
     "js/catalog/states.js": {
       "kind": "js",
@@ -372,7 +372,7 @@
       "api": 18,
       "todos": 0,
       "tested": 1,
-      "churn": 5,
+      "churn": 6,
       "exports": [
         "stTr()",
         "getSyncQueue()",
@@ -433,7 +433,7 @@
         "window.AppSyncMetrics",
         "syncCat()"
       ],
-      "risk": 0.37
+      "risk": 0.472
     },
     "js/core/api-mangadex.js": {
       "kind": "js",
@@ -475,7 +475,7 @@
         "hasO()",
         "cards()"
       ],
-      "risk": 0.248
+      "risk": 0.314
     },
     "js/core/api.js": {
       "kind": "js",
@@ -558,7 +558,7 @@
         "getQuizPool()",
         "getStudioIdByName()"
       ],
-      "risk": 0.79
+      "risk": 1
     },
     "js/core/auth.js": {
       "kind": "js",
@@ -595,7 +595,7 @@
         "delta()",
         "apodoLabel()"
       ],
-      "risk": 0.199
+      "risk": 0.252
     },
     "js/core/common-ui.js": {
       "kind": "js",
@@ -635,7 +635,7 @@
         "onChange()",
         "close()"
       ],
-      "risk": 0.306
+      "risk": 0.387
     },
     "js/core/config.js": {
       "kind": "js",
@@ -648,7 +648,7 @@
       "exports": [
         "window.AppConfig"
       ],
-      "risk": 0.024
+      "risk": 0.03
     },
     "js/core/config.template.js": {
       "kind": "js",
@@ -661,7 +661,7 @@
       "exports": [
         "window.AppConfig"
       ],
-      "risk": 0.409
+      "risk": 0.518
     },
     "js/core/constants.js": {
       "kind": "js",
@@ -674,7 +674,7 @@
       "exports": [
         "window.AnimeDestiny"
       ],
-      "risk": 0.03
+      "risk": 0.038
     },
     "js/core/game-sync.js": {
       "kind": "js",
@@ -718,7 +718,7 @@
         "window.AppGameSync",
         "finished()"
       ],
-      "risk": 0.15
+      "risk": 0.189
     },
     "js/core/genres.js": {
       "kind": "js",
@@ -745,7 +745,7 @@
         "window.AnimeDestiny",
         "listo()"
       ],
-      "risk": 0.24
+      "risk": 0.303
     },
     "js/core/guest-store.js": {
       "kind": "js",
@@ -754,7 +754,7 @@
       "api": 2,
       "todos": 0,
       "tested": 1,
-      "churn": 0,
+      "churn": 1,
       "exports": [
         "storage()",
         "readAll()",
@@ -777,7 +777,7 @@
         "window.GuestStore",
         "_flush()"
       ],
-      "risk": 0.135
+      "risk": 0.174
     },
     "js/core/i18n-en.js": {
       "kind": "js",
@@ -786,11 +786,11 @@
       "api": 36,
       "todos": 0,
       "tested": 1,
-      "churn": 22,
+      "churn": 23,
       "exports": [
         "window.__i18nDicts"
       ],
-      "risk": 0.409
+      "risk": 0.52
     },
     "js/core/i18n.js": {
       "kind": "js",
@@ -799,7 +799,7 @@
       "api": 36,
       "todos": 0,
       "tested": 1,
-      "churn": 22,
+      "churn": 23,
       "exports": [
         "resolveKey()",
         "interpolate()",
@@ -814,7 +814,7 @@
         "setLang()",
         "t()"
       ],
-      "risk": 0.472
+      "risk": 0.6
     },
     "js/core/mangadex-api.js": {
       "kind": "js",
@@ -891,7 +891,7 @@
         "applyMangaDexVolumeCovers()",
         "resolveMangaDexCoverForVolume()"
       ],
-      "risk": 0.68
+      "risk": 0.861
     },
     "js/core/missions.js": {
       "kind": "js",
@@ -934,7 +934,7 @@
         "window.AppMissions",
         "dow()"
       ],
-      "risk": 0.147
+      "risk": 0.186
     },
     "js/core/namespace.js": {
       "kind": "js",
@@ -950,7 +950,7 @@
         "reportError()",
         "track()"
       ],
-      "risk": 0.063
+      "risk": 0.079
     },
     "js/core/notif-prefs.js": {
       "kind": "js",
@@ -988,7 +988,7 @@
         "setCategory()",
         "window.AppNotifPrefs"
       ],
-      "risk": 0.085
+      "risk": 0.108
     },
     "js/core/novedades.js": {
       "kind": "js",
@@ -1029,7 +1029,7 @@
         "img()",
         "_clearCache()"
       ],
-      "risk": 0.215
+      "risk": 0.272
     },
     "js/core/progreso.js": {
       "kind": "js",
@@ -1038,7 +1038,7 @@
       "api": 12,
       "todos": 0,
       "tested": 1,
-      "churn": 1,
+      "churn": 2,
       "exports": [
         "maxOf()",
         "normCat()",
@@ -1069,7 +1069,7 @@
         "window.AppProgreso",
         "C()"
       ],
-      "risk": 0.174
+      "risk": 0.223
     },
     "js/core/push.js": {
       "kind": "js",
@@ -1098,7 +1098,7 @@
         "window.PushNotifs",
         "base64()"
       ],
-      "risk": 0.095
+      "risk": 0.12
     },
     "js/core/recommend.js": {
       "kind": "js",
@@ -1126,7 +1126,7 @@
         "window.AppRecommend",
         "studios()"
       ],
-      "risk": 0.113
+      "risk": 0.143
     },
     "js/core/reminders.js": {
       "kind": "js",
@@ -1169,7 +1169,7 @@
         "window.AppReminders",
         "cuando()"
       ],
-      "risk": 0.171
+      "risk": 0.216
     },
     "js/core/storage.js": {
       "kind": "js",
@@ -1188,7 +1188,7 @@
         "window.AppStorage",
         "PREFIX()"
       ],
-      "risk": 0.03
+      "risk": 0.038
     },
     "js/core/streak.js": {
       "kind": "js",
@@ -1209,7 +1209,7 @@
         "bonusForStreak()",
         "window.AppStreak"
       ],
-      "risk": 0.061
+      "risk": 0.077
     },
     "js/core/theme.js": {
       "kind": "js",
@@ -1227,7 +1227,7 @@
         "window.AppTheme",
         "set()"
       ],
-      "risk": 0.038
+      "risk": 0.048
     },
     "js/core/translate.js": {
       "kind": "js",
@@ -1242,7 +1242,7 @@
         "translateText()",
         "segment()"
       ],
-      "risk": 0.033
+      "risk": 0.042
     },
     "js/core/user-store.js": {
       "kind": "js",
@@ -1255,7 +1255,7 @@
       "exports": [
         "window.UserStore"
       ],
-      "risk": 0.026
+      "risk": 0.033
     },
     "js/datos.js": {
       "kind": "js",
@@ -1274,7 +1274,7 @@
         "escapeHtml()",
         "safeUrl()"
       ],
-      "risk": 0.03
+      "risk": 0.037
     },
     "js/detalle/comments.js": {
       "kind": "js",
@@ -1327,7 +1327,7 @@
         "temporadas()",
         "totalVols()"
       ],
-      "risk": 0.772
+      "risk": 0.978
     },
     "js/detalle/data.js": {
       "kind": "js",
@@ -1336,7 +1336,7 @@
       "api": 11,
       "todos": 0,
       "tested": 1,
-      "churn": 5,
+      "churn": 6,
       "exports": [
         "getParams()",
         "normalizeDetailItem()",
@@ -1353,7 +1353,7 @@
         "window.DetalleData",
         "rawCat()"
       ],
-      "risk": 0.12
+      "risk": 0.155
     },
     "js/detalle/info.js": {
       "kind": "js",
@@ -1376,7 +1376,7 @@
         "html()",
         "window.DetalleInfo"
       ],
-      "risk": 0.092
+      "risk": 0.117
     },
     "js/detalle/interactions.js": {
       "kind": "js",
@@ -1405,7 +1405,7 @@
         "isMangaDexUuid()",
         "hintCover()"
       ],
-      "risk": 0.683
+      "risk": 0.865
     },
     "js/detalle/mal-stats.js": {
       "kind": "js",
@@ -1427,7 +1427,7 @@
         "window.DetalleMal",
         "p()"
       ],
-      "risk": 0.066
+      "risk": 0.084
     },
     "js/detalle/progress.js": {
       "kind": "js",
@@ -1436,7 +1436,7 @@
       "api": 14,
       "todos": 0,
       "tested": 1,
-      "churn": 4,
+      "churn": 5,
       "exports": [
         "syncProgressFromSupabase()",
         "progressSqlKeyVolume()",
@@ -1459,7 +1459,7 @@
         "window.avisoInvitado",
         "window.DetalleProgress"
       ],
-      "risk": 0.129
+      "risk": 0.167
     },
     "js/detalle/render-sections.js": {
       "kind": "js",
@@ -1500,7 +1500,7 @@
         "key()",
         "_resetGridAnchor()"
       ],
-      "risk": 0.227
+      "risk": 0.287
     },
     "js/detalle/render.js": {
       "kind": "js",
@@ -1509,7 +1509,7 @@
       "api": 33,
       "todos": 0,
       "tested": 1,
-      "churn": 16,
+      "churn": 17,
       "exports": [
         "formatCountdown()",
         "startNextEpCountdown()",
@@ -1546,7 +1546,7 @@
         "maxVolKey()",
         "safeCall()"
       ],
-      "risk": 0.537
+      "risk": 0.683
     },
     "js/detalle/seasons.js": {
       "kind": "js",
@@ -1571,7 +1571,7 @@
         "hidratar()",
         "window.DetalleTemporadas"
       ],
-      "risk": 0.103
+      "risk": 0.13
     },
     "js/detalle/themes.js": {
       "kind": "js",
@@ -1604,7 +1604,7 @@
         "titulo()",
         "control()"
       ],
-      "risk": 0.168
+      "risk": 0.212
     },
     "js/detalle/watch-links.js": {
       "kind": "js",
@@ -1624,7 +1624,7 @@
         "html()",
         "window.DetalleWatchLinks"
       ],
-      "risk": 0.08
+      "risk": 0.101
     },
     "js/estudio/render.js": {
       "kind": "js",
@@ -1646,7 +1646,7 @@
         "window.getStudioIdByName",
         "initials()"
       ],
-      "risk": 0.09
+      "risk": 0.114
     },
     "js/pages/calendario.js": {
       "kind": "js",
@@ -1683,7 +1683,7 @@
         "start()",
         "window.AppCalendario"
       ],
-      "risk": 0.155
+      "risk": 0.196
     },
     "js/pages/comparar.js": {
       "kind": "js",
@@ -1744,7 +1744,7 @@
         "generos()",
         "rawDe()"
       ],
-      "risk": 0.693
+      "risk": 0.877
     },
     "js/pages/configuracion.js": {
       "kind": "js",
@@ -1800,7 +1800,7 @@
         "sqVal()",
         "paths()"
       ],
-      "risk": 0.437
+      "risk": 0.552
     },
     "js/pages/escena.js": {
       "kind": "js",
@@ -1829,7 +1829,23 @@
         "items()",
         "onload()"
       ],
-      "risk": 0.121
+      "risk": 0.154
+    },
+    "js/pages/home-resumen.js": {
+      "kind": "js",
+      "lines": 40,
+      "err": 1,
+      "api": 6,
+      "todos": 0,
+      "tested": 1,
+      "churn": 0,
+      "exports": [
+        "enTemporada()",
+        "anio()",
+        "actualizar()",
+        "window.HomeResumen"
+      ],
+      "risk": 0.035
     },
     "js/pages/import-anilist.js": {
       "kind": "js",
@@ -1893,7 +1909,7 @@
         "C()",
         "onWait()"
       ],
-      "risk": 0.461
+      "risk": 0.584
     },
     "js/pages/import-mal.js": {
       "kind": "js",
@@ -1920,7 +1936,7 @@
         "uid()",
         "onload()"
       ],
-      "risk": 0.248
+      "risk": 0.314
     },
     "js/pages/inicio.js": {
       "kind": "js",
@@ -1929,7 +1945,7 @@
       "api": 13,
       "todos": 0,
       "tested": 1,
-      "churn": 8,
+      "churn": 9,
       "exports": [
         "esc()",
         "detailUrl()",
@@ -1969,7 +1985,7 @@
         "info()",
         "key()"
       ],
-      "risk": 0.289
+      "risk": 0.369
     },
     "js/pages/login.js": {
       "kind": "js",
@@ -2013,7 +2029,7 @@
         "file()",
         "paint()"
       ],
-      "risk": 0.283
+      "risk": 0.358
     },
     "js/pages/mis-listas-apodos.js": {
       "kind": "js",
@@ -2034,7 +2050,7 @@
         "lv()",
         "test()"
       ],
-      "risk": 0.435
+      "risk": 0.551
     },
     "js/pages/mis-listas-logros.js": {
       "kind": "js",
@@ -2070,7 +2086,7 @@
         "isUnlockedRule()",
         "isUnlocked()"
       ],
-      "risk": 0.195
+      "risk": 0.246
     },
     "js/pages/mis-listas-puntos.js": {
       "kind": "js",
@@ -2084,7 +2100,7 @@
         "renderPoints()",
         "lv()"
       ],
-      "risk": 0.392
+      "risk": 0.496
     },
     "js/pages/mis-listas.js": {
       "kind": "js",
@@ -2093,7 +2109,7 @@
       "api": 37,
       "todos": 0,
       "tested": 1,
-      "churn": 11,
+      "churn": 12,
       "exports": [
         "extractGenresFromInfo()",
         "topGenresFromEntries()",
@@ -2164,7 +2180,7 @@
         "setSub()",
         "preferredCat()"
       ],
-      "risk": 0.745
+      "risk": 0.946
     },
     "js/pages/offline.js": {
       "kind": "js",
@@ -2175,7 +2191,7 @@
       "tested": 1,
       "churn": 2,
       "exports": [],
-      "risk": 0.014
+      "risk": 0.018
     },
     "js/pages/personajes.js": {
       "kind": "js",
@@ -2193,7 +2209,7 @@
         "choose()",
         "boot()"
       ],
-      "risk": 0.047
+      "risk": 0.059
     },
     "js/pages/proximo-tomo.js": {
       "kind": "js",
@@ -2207,7 +2223,7 @@
         "idioma()",
         "traducirSinopsis()"
       ],
-      "risk": 0.018
+      "risk": 0.022
     },
     "js/pages/proximo.js": {
       "kind": "js",
@@ -2224,7 +2240,7 @@
         "zonaLocal()",
         "mostrarHoraLocal()"
       ],
-      "risk": 0.03
+      "risk": 0.037
     },
     "js/pages/ranking-top.js": {
       "kind": "js",
@@ -2251,7 +2267,7 @@
         "filas()",
         "inicial()"
       ],
-      "risk": 0.121
+      "risk": 0.153
     },
     "js/pages/ranking.js": {
       "kind": "js",
@@ -2260,7 +2276,7 @@
       "api": 15,
       "todos": 0,
       "tested": 1,
-      "churn": 6,
+      "churn": 7,
       "exports": [
         "escapeHtml()",
         "getPosHtml()",
@@ -2282,7 +2298,48 @@
         "ini()",
         "label()"
       ],
-      "risk": 0.175
+      "risk": 0.224
+    },
+    "js/pages/resumen.js": {
+      "kind": "js",
+      "lines": 520,
+      "err": 6,
+      "api": 13,
+      "todos": 0,
+      "tested": 1,
+      "churn": 0,
+      "exports": [
+        "esc()",
+        "fmt()",
+        "anioDelResumen()",
+        "fecha()",
+        "diaLocal()",
+        "tipoDeMarca()",
+        "etiquetaGenero()",
+        "calcular()",
+        "esImportado()",
+        "datosPrincipales()",
+        "host()",
+        "icons()",
+        "usuario()",
+        "pintarSinCuenta()",
+        "pintarVacio()",
+        "pintarResumen()",
+        "cargarImagen()",
+        "rect()",
+        "ajustar()",
+        "dibujar()",
+        "crearImagen()",
+        "cargar()",
+        "start()",
+        "window.getCurrentUserIdSafe",
+        "window.ResumenAnual",
+        "G()",
+        "colW()",
+        "onload()",
+        "onerror()"
+      ],
+      "risk": 0.276
     },
     "js/pages/retos-juegos.js": {
       "kind": "js",
@@ -2341,11 +2398,11 @@
         "list()",
         "hash()"
       ],
-      "risk": 0.578
+      "risk": 0.732
     },
     "js/pages/retos.js": {
       "kind": "js",
-      "lines": 1368,
+      "lines": 1369,
       "err": 11,
       "api": 9,
       "todos": 0,
@@ -2450,7 +2507,7 @@
         "onload()",
         "onerror()"
       ],
-      "risk": 0.529
+      "risk": 0.67
     },
     "js/pages/script.js": {
       "kind": "js",
@@ -2475,7 +2532,7 @@
         "elegir()",
         "items()"
       ],
-      "risk": 0.115
+      "risk": 0.145
     },
     "js/pages/usuario.js": {
       "kind": "js",
@@ -2530,7 +2587,7 @@
         "onerror()",
         "onload()"
       ],
-      "risk": 0.442
+      "risk": 0.559
     },
     "js/pages/volumenes.js": {
       "kind": "js",
@@ -2616,7 +2673,7 @@
         "finish()",
         "eps()"
       ],
-      "risk": 0.549
+      "risk": 0.694
     },
     "js/personaje/render.js": {
       "kind": "js",
@@ -2649,7 +2706,7 @@
         "vaInner()",
         "tipo()"
       ],
-      "risk": 0.17
+      "risk": 0.215
     },
     "js/reload.js": {
       "kind": "js",
@@ -2657,12 +2714,12 @@
       "err": 0,
       "api": 0,
       "todos": 0,
-      "tested": 0,
+      "tested": 1,
       "churn": 2,
       "exports": [
         "onmessage()"
       ],
-      "risk": 0.377
+      "risk": 0.007
     },
     "js/security/sanitizer.js": {
       "kind": "js",
@@ -2678,7 +2735,7 @@
         "window.escapeHtml",
         "window.safeUrl"
       ],
-      "risk": 0.023
+      "risk": 0.029
     },
     "js/security/validator.js": {
       "kind": "js",
@@ -2695,7 +2752,7 @@
         "getSafeUrlParams()",
         "window.AppValidator"
       ],
-      "risk": 0.018
+      "risk": 0.023
     },
     "js/ui/characters.js": {
       "kind": "js",
@@ -2708,7 +2765,7 @@
       "exports": [
         "window.CharacterRegistry"
       ],
-      "risk": 0.22
+      "risk": 0.278
     },
     "js/ui/mascot-loader.js": {
       "kind": "js",
@@ -2728,7 +2785,7 @@
         "window.Toast",
         "queue()"
       ],
-      "risk": 0.417
+      "risk": 0.528
     },
     "js/ui/mascot.js": {
       "kind": "js",
@@ -2736,7 +2793,7 @@
       "err": 13,
       "api": 0,
       "todos": 0,
-      "tested": 0,
+      "tested": 1,
       "churn": 4,
       "exports": [
         "readPref()",
@@ -2845,7 +2902,7 @@
         "a()",
         "onmouseleave()"
       ],
-      "risk": 1
+      "risk": 0.797
     },
     "js/ui/mascots.js": {
       "kind": "js",
@@ -2858,7 +2915,7 @@
       "exports": [
         "window.MascotRegistry"
       ],
-      "risk": 0.427
+      "risk": 0.541
     },
     "js/ui/ripple.js": {
       "kind": "js",
@@ -2875,7 +2932,7 @@
         "centerX()",
         "centerY()"
       ],
-      "risk": 0.04
+      "risk": 0.05
     },
     "js/ui/tabs.js": {
       "kind": "js",
@@ -2895,7 +2952,7 @@
         "window.ResizeObserver",
         "window.QTabs"
       ],
-      "risk": 0.048
+      "risk": 0.061
     },
     "js/ui/toast.js": {
       "kind": "js",
@@ -2915,7 +2972,7 @@
         "window.Toast",
         "en()"
       ],
-      "risk": 0.052
+      "risk": 0.066
     },
     "js/ui/tooltip.js": {
       "kind": "js",
@@ -2934,7 +2991,7 @@
         "schedule()",
         "window.Tooltip"
       ],
-      "risk": 0.056
+      "risk": 0.071
     },
     "js/utils.js": {
       "kind": "js",
@@ -2967,7 +3024,7 @@
         "window.volumeStorageKey",
         "esc()"
       ],
-      "risk": 0.112
+      "risk": 0.141
     },
     "404.html": {
       "kind": "html",
@@ -2976,7 +3033,7 @@
       "api": 29,
       "todos": 0,
       "tested": 1,
-      "churn": 70,
+      "churn": 71,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -2989,7 +3046,7 @@
         "js/ui/tooltip.js",
         "js/core/common-ui.js"
       ],
-      "risk": 0.287
+      "risk": 0.364
     },
     "Login.html": {
       "kind": "html",
@@ -2998,7 +3055,7 @@
       "api": 31,
       "todos": 0,
       "tested": 1,
-      "churn": 71,
+      "churn": 72,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3015,7 +3072,7 @@
         "js/ui/tooltip.js",
         "js/core/common-ui.js"
       ],
-      "risk": 0.292
+      "risk": 0.37
     },
     "anime.html": {
       "kind": "html",
@@ -3024,7 +3081,7 @@
       "api": 31,
       "todos": 0,
       "tested": 1,
-      "churn": 70,
+      "churn": 71,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3034,7 +3091,7 @@
         "js/core-bundle.min.js",
         "js/pages/script.js"
       ],
-      "risk": 0.314
+      "risk": 0.398
     },
     "calendario.html": {
       "kind": "html",
@@ -3043,7 +3100,7 @@
       "api": 36,
       "todos": 0,
       "tested": 1,
-      "churn": 70,
+      "churn": 71,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3054,7 +3111,7 @@
         "js/pages/script.js",
         "js/pages/calendario.js"
       ],
-      "risk": 0.286
+      "risk": 0.363
     },
     "comparar.html": {
       "kind": "html",
@@ -3063,7 +3120,7 @@
       "api": 33,
       "todos": 0,
       "tested": 0,
-      "churn": 70,
+      "churn": 71,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3075,7 +3132,7 @@
         "js/pages/script.js",
         "js/pages/comparar.js"
       ],
-      "risk": 0.668
+      "risk": 0.846
     },
     "configuracion.html": {
       "kind": "html",
@@ -3084,7 +3141,7 @@
       "api": 32,
       "todos": 0,
       "tested": 1,
-      "churn": 70,
+      "churn": 71,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3105,7 +3162,7 @@
         "js/ui/tooltip.js",
         "js/core/common-ui.js"
       ],
-      "risk": 0.413
+      "risk": 0.523
     },
     "detalle.html": {
       "kind": "html",
@@ -3114,7 +3171,7 @@
       "api": 31,
       "todos": 0,
       "tested": 1,
-      "churn": 70,
+      "churn": 71,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3135,7 +3192,7 @@
         "js/detalle/interactions.js",
         "js/detalle/comments.js"
       ],
-      "risk": 0.324
+      "risk": 0.41
     },
     "escena.html": {
       "kind": "html",
@@ -3144,7 +3201,7 @@
       "api": 33,
       "todos": 0,
       "tested": 1,
-      "churn": 58,
+      "churn": 59,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3154,51 +3211,13 @@
         "js/core-bundle.min.js",
         "js/pages/escena.js"
       ],
-      "risk": 0.25
+      "risk": 0.317
     },
     "estudio.html": {
       "kind": "html",
       "lines": 81,
       "err": 0,
       "api": 31,
-      "todos": 0,
-      "tested": 1,
-      "churn": 70,
-      "loads": [
-        "js/core/theme.js",
-        "js/core/config.js",
-        "js/core/i18n.min.js",
-        "js/core/namespace.js",
-        "api/supabase-config.js",
-        "js/core-bundle.min.js",
-        "js/estudio/render.js"
-      ],
-      "risk": 0.278
-    },
-    "importar.html": {
-      "kind": "html",
-      "lines": 87,
-      "err": 0,
-      "api": 45,
-      "todos": 0,
-      "tested": 1,
-      "churn": 4,
-      "loads": [
-        "js/core/theme.js",
-        "js/core/config.js",
-        "js/core/i18n.min.js",
-        "js/core/namespace.js",
-        "api/supabase-config.js",
-        "js/core-bundle.min.js",
-        "js/pages/import-anilist.js"
-      ],
-      "risk": 0.128
-    },
-    "index.html": {
-      "kind": "html",
-      "lines": 187,
-      "err": 0,
-      "api": 35,
       "todos": 0,
       "tested": 1,
       "churn": 71,
@@ -3209,10 +3228,49 @@
         "js/core/namespace.js",
         "api/supabase-config.js",
         "js/core-bundle.min.js",
-        "js/pages/script.js",
-        "js/pages/inicio.js"
+        "js/estudio/render.js"
       ],
-      "risk": 0.326
+      "risk": 0.352
+    },
+    "importar.html": {
+      "kind": "html",
+      "lines": 87,
+      "err": 0,
+      "api": 45,
+      "todos": 0,
+      "tested": 1,
+      "churn": 5,
+      "loads": [
+        "js/core/theme.js",
+        "js/core/config.js",
+        "js/core/i18n.min.js",
+        "js/core/namespace.js",
+        "api/supabase-config.js",
+        "js/core-bundle.min.js",
+        "js/pages/import-anilist.js"
+      ],
+      "risk": 0.165
+    },
+    "index.html": {
+      "kind": "html",
+      "lines": 195,
+      "err": 0,
+      "api": 35,
+      "todos": 0,
+      "tested": 1,
+      "churn": 72,
+      "loads": [
+        "js/core/theme.js",
+        "js/core/config.js",
+        "js/core/i18n.min.js",
+        "js/core/namespace.js",
+        "api/supabase-config.js",
+        "js/core-bundle.min.js",
+        "js/pages/script.js",
+        "js/pages/inicio.js",
+        "js/pages/home-resumen.js"
+      ],
+      "risk": 0.416
     },
     "manga.html": {
       "kind": "html",
@@ -3221,7 +3279,7 @@
       "api": 32,
       "todos": 0,
       "tested": 1,
-      "churn": 70,
+      "churn": 71,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3232,7 +3290,7 @@
         "js/core/mangadex-api.js",
         "js/pages/script.js"
       ],
-      "risk": 0.316
+      "risk": 0.401
     },
     "mis-listas.html": {
       "kind": "html",
@@ -3241,7 +3299,7 @@
       "api": 31,
       "todos": 0,
       "tested": 1,
-      "churn": 71,
+      "churn": 72,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3254,7 +3312,7 @@
         "js/pages/mis-listas-apodos.js",
         "js/pages/mis-listas-puntos.js"
       ],
-      "risk": 0.711
+      "risk": 0.901
     },
     "novelas.html": {
       "kind": "html",
@@ -3263,7 +3321,7 @@
       "api": 32,
       "todos": 0,
       "tested": 1,
-      "churn": 70,
+      "churn": 71,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3274,7 +3332,7 @@
         "js/core/mangadex-api.js",
         "js/pages/script.js"
       ],
-      "risk": 0.316
+      "risk": 0.401
     },
     "offline.html": {
       "kind": "html",
@@ -3283,13 +3341,13 @@
       "api": 28,
       "todos": 0,
       "tested": 1,
-      "churn": 70,
+      "churn": 71,
       "loads": [
         "js/core/theme.js",
         "js/core/i18n.min.js",
         "js/pages/offline.js"
       ],
-      "risk": 0.289
+      "risk": 0.366
     },
     "personaje.html": {
       "kind": "html",
@@ -3298,7 +3356,7 @@
       "api": 30,
       "todos": 0,
       "tested": 0,
-      "churn": 70,
+      "churn": 71,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3308,7 +3366,7 @@
         "js/core-bundle.min.js",
         "js/personaje/render.js"
       ],
-      "risk": 0.646
+      "risk": 0.818
     },
     "personajes.html": {
       "kind": "html",
@@ -3317,7 +3375,7 @@
       "api": 29,
       "todos": 0,
       "tested": 1,
-      "churn": 70,
+      "churn": 71,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3333,7 +3391,7 @@
         "js/ui/tooltip.js",
         "js/core/common-ui.js"
       ],
-      "risk": 0.27
+      "risk": 0.342
     },
     "privacidad.html": {
       "kind": "html",
@@ -3342,7 +3400,7 @@
       "api": 34,
       "todos": 0,
       "tested": 0,
-      "churn": 70,
+      "churn": 71,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3355,7 +3413,7 @@
         "js/ui/tooltip.js",
         "js/core/common-ui.js"
       ],
-      "risk": 0.679
+      "risk": 0.86
     },
     "proximo-capitulo.html": {
       "kind": "html",
@@ -3364,7 +3422,7 @@
       "api": 33,
       "todos": 0,
       "tested": 1,
-      "churn": 24,
+      "churn": 25,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3374,7 +3432,7 @@
         "js/core-bundle.min.js",
         "js/pages/proximo.js"
       ],
-      "risk": 0.153
+      "risk": 0.195
     },
     "proximo-tomo.html": {
       "kind": "html",
@@ -3383,7 +3441,7 @@
       "api": 33,
       "todos": 0,
       "tested": 1,
-      "churn": 9,
+      "churn": 10,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3393,7 +3451,7 @@
         "js/core-bundle.min.js",
         "js/pages/proximo-tomo.js"
       ],
-      "risk": 0.112
+      "risk": 0.145
     },
     "ranking.html": {
       "kind": "html",
@@ -3402,7 +3460,7 @@
       "api": 35,
       "todos": 0,
       "tested": 1,
-      "churn": 71,
+      "churn": 72,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3412,7 +3470,27 @@
         "js/core-bundle.min.js",
         "js/pages/ranking-top.js"
       ],
-      "risk": 0.399
+      "risk": 0.505
+    },
+    "resumen.html": {
+      "kind": "html",
+      "lines": 72,
+      "err": 0,
+      "api": 33,
+      "todos": 0,
+      "tested": 1,
+      "churn": 0,
+      "loads": [
+        "js/core/theme.js",
+        "js/core/config.js",
+        "js/core/i18n.min.js",
+        "js/core/namespace.js",
+        "api/supabase-config.js",
+        "js/core-bundle.min.js",
+        "js/pages/script.js",
+        "js/pages/resumen.js"
+      ],
+      "risk": 0.112
     },
     "retos.html": {
       "kind": "html",
@@ -3421,7 +3499,7 @@
       "api": 36,
       "todos": 0,
       "tested": 1,
-      "churn": 70,
+      "churn": 71,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3434,7 +3512,7 @@
         "js/pages/retos.js",
         "js/pages/retos-juegos.js"
       ],
-      "risk": 0.311
+      "risk": 0.394
     },
     "terminos.html": {
       "kind": "html",
@@ -3443,7 +3521,7 @@
       "api": 33,
       "todos": 0,
       "tested": 0,
-      "churn": 70,
+      "churn": 71,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3456,13 +3534,32 @@
         "js/ui/tooltip.js",
         "js/core/common-ui.js"
       ],
-      "risk": 0.666
+      "risk": 0.843
     },
     "top.html": {
       "kind": "html",
       "lines": 511,
       "err": 0,
       "api": 31,
+      "todos": 0,
+      "tested": 1,
+      "churn": 72,
+      "loads": [
+        "js/core/theme.js",
+        "js/core/config.js",
+        "js/core/i18n.min.js",
+        "js/core/namespace.js",
+        "api/supabase-config.js",
+        "js/core-bundle.min.js",
+        "js/pages/ranking.js"
+      ],
+      "risk": 0.546
+    },
+    "usuario.html": {
+      "kind": "html",
+      "lines": 388,
+      "err": 0,
+      "api": 33,
       "todos": 0,
       "tested": 1,
       "churn": 71,
@@ -3473,29 +3570,10 @@
         "js/core/namespace.js",
         "api/supabase-config.js",
         "js/core-bundle.min.js",
-        "js/pages/ranking.js"
-      ],
-      "risk": 0.431
-    },
-    "usuario.html": {
-      "kind": "html",
-      "lines": 388,
-      "err": 0,
-      "api": 33,
-      "todos": 0,
-      "tested": 1,
-      "churn": 70,
-      "loads": [
-        "js/core/theme.js",
-        "js/core/config.js",
-        "js/core/i18n.min.js",
-        "js/core/namespace.js",
-        "api/supabase-config.js",
-        "js/core-bundle.min.js",
         "js/pages/usuario.js",
         "js/pages/import-mal.js"
       ],
-      "risk": 0.389
+      "risk": 0.493
     },
     "volumenes.html": {
       "kind": "html",
@@ -3504,7 +3582,7 @@
       "api": 34,
       "todos": 0,
       "tested": 1,
-      "churn": 70,
+      "churn": 71,
       "loads": [
         "js/core/theme.js",
         "js/core/config.js",
@@ -3515,7 +3593,7 @@
         "js/core/mangadex-api.js",
         "js/pages/volumenes.js"
       ],
-      "risk": 0.3
+      "risk": 0.38
     }
   }
 }
