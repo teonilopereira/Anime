@@ -34,7 +34,7 @@ const SITE_URL = 'https://mirudoku.netlify.app';
 // el WebSite de los datos estructurados y asi la muestra Google), no /index.html.
 const urlPublica = (file) => (file === 'index.html' ? `${SITE_URL}/` : `${SITE_URL}/${file}`);
 
-const NO_INDEXABLES = new Set(['404.html', 'Login.html', 'usuario.html', 'configuracion.html', 'personajes.html', 'volumenes.html', 'top.html']);
+const NO_INDEXABLES = new Set(['404.html', 'Login.html', 'usuario.html', 'configuracion.html', 'personajes.html', 'volumenes.html', 'top.html', 'resumen.html']);
 
 /**
  * Verificacion de propiedad de Google Search Console (token del meta tag).

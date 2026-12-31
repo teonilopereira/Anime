@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cloud.umami.is; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://gateway.umami.is https://cloud.umami.is https://llytokoztnjuczuppzgs.supabase.co wss://llytokoztnjuczuppzgs.supabase.co https://graphql.anilist.co https://api.mangadex.org https://corsproxy.io https://api.mymemory.translated.net https://api.animethemes.moe https://api.jikan.moe https://kitsu.app https://api.trace.moe https://s4.anilist.co https://uploads.mangadex.org https://media.kitsu.io https://media.kitsu.app; media-src 'self' https://a.animethemes.moe https://media.trace.moe; font-src 'self' data:; frame-src https://www.youtube-nocookie.com; base-uri 'self'; form-action 'self'; object-src 'none';">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tu año en Mirudoku: horas de anime, episodios, tomos, tu título y tu género del año, listo para compartir.">
+    <meta name="keywords" content="resumen del año, anime, manga, wrapped, mirudoku">
+    <meta name="robots" content="noindex,follow">
+    <meta property="og:title" content="Mirudoku | Tu año en Mirudoku">
+    <meta property="og:description" content="Tu año en Mirudoku: horas de anime, episodios, tomos, tu título y tu género del año, listo para compartir.">
+    <meta name="twitter:title" content="Mirudoku | Tu año en Mirudoku">
+    <meta name="twitter:description" content="Tu año en Mirudoku: horas de anime, episodios, tomos, tu título y tu género del año, listo para compartir.">
+    <link rel="canonical" href="https://mirudoku.netlify.app/resumen.html">
+    <title>Mirudoku | Tu año en Mirudoku</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="images/brand/mirudoku-icon-192.png">
+    <link rel="apple-touch-icon" href="images/brand/mirudoku-icon-192.png">
+    <meta name="theme-color" content="#0b0b12">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://mirudoku.netlify.app/resumen.html">
+    <meta property="og:site_name" content="Mirudoku">
+    <meta property="og:image" content="https://mirudoku.netlify.app/images/brand/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="stylesheet" href="css/bundle.min.css?v=10d3d52f">
+    <link rel="stylesheet" href="css/resumen.css?v=10d3d52f">
+
+    <link rel="preconnect" href="https://s4.anilist.co">
+    <link rel="preload" href="fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/rajdhani-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/fonts.css?v=10d3d52f">
+
+    <script src="js/vendor/lucide.min.js?v=10d3d52f" defer></script>
+    <script src="js/core/theme.js?v=10d3d52f"></script>
+    <meta name="google-site-verification" content="x6Ye451jPznGAmYSkuq4o_Q50Bn_wR8mI1nRVHGq2F0">
+    <script defer data-website-id="acc5c2ad-fe55-460d-99e5-5d214040799b" src="https://cloud.umami.is/script.js"></script>
+</head>
+<body data-page="resumen">
+    <nav class="destiny-navbar">
+        <div id="nav-brand-container"></div>
+        <div id="nav-links-container"></div>
+        <div class="nav-actions">
+            <div id="nav-login-container"></div>
+        </div>
+    </nav>
+
+    <header class="page-header">
+        <h1 class="page-title">TU <span id="resumenAnio">AÑO</span> EN MIRUDOKU</h1>
+        <p class="page-subtitle">Lo que viste y leíste este año, en una imagen para compartir.</p>
+    </header>
+
+    <main class="resumen-page" id="main-content">
+        <section class="resumen-card" aria-live="polite">
+            <div id="resumenBody">
+                <p class="resumen-cargando">Armando tu resumen…</p>
+            </div>
+        </section>
+    </main>
+    <div id="footer-container"></div>
+    <script src="js/core/config.js?v=10d3d52f"></script>
+    <script src="js/core/i18n.min.js?v=10d3d52f"></script>
+    <script src="js/core/namespace.js?v=10d3d52f"></script>
+    <script type="module" src="api/supabase-config.js?v=10d3d52f" async></script>
+    <script src="js/core-bundle.min.js?v=10d3d52f" defer></script>
+    <script src="js/pages/script.js?v=10d3d52f" defer></script>
+    <script src="js/pages/resumen.js?v=10d3d52f" defer></script>
+</body>
+</html>
