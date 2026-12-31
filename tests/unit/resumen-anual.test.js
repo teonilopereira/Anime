@@ -170,3 +170,12 @@ describe('aviso en la portada', () => {
     expect(document.getElementById('homeResumen').hidden).toBe(true);
   });
 });
+
+describe('no es un catálogo', () => {
+  it('pagination.js no pinta el catálogo en resumen.html', () => {
+    const src = fs.readFileSync(path.resolve(__dirname, '../../js/catalog/pagination.js'), 'utf8');
+    const lista = src.match(/if \(\[([^\]]+)\]\.indexOf\(categoria\)/);
+    expect(lista && lista[1]).toContain('"resumen"');
+    expect(html).toContain('data-page="resumen"');
+  });
+});
