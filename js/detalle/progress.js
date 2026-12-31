@@ -147,14 +147,13 @@ function progressCurrentUserId() {
     return typeof getCurrentUserIdSafe === 'function' ? getCurrentUserIdSafe() : 'Invitado';
 }
 
-// Invitado: pedir login en vez de marcar progreso local que después se
-// mandaría (vía la cola de reintentos) a la cuenta que inicie sesión.
+// Antes el invitado no podía marcar episodios. Ahora sí: la marca queda en
+// UserStore con la clave del invitado (guest-store.js la guarda en el
+// navegador y la pasa a la cuenta al entrar). Lo que nunca se hace es meterla
+// en la cola de reintentos, que la mandaría a la cuenta que entre: de eso se
+// ocupa saveProgressToSupabase, que no encola nada para el invitado.
 function progressRequireSession() {
-    var uid = progressCurrentUserId();
-    if (uid && uid !== 'Invitado') return true;
-    if (typeof window.pedirLogin === 'function') window.pedirLogin();
-    else window.location.href = 'Login.html';
-    return false;
+    return true;
 }
 
 // Al marcar un episodio/tomo sin estado de seguimiento guardado, deja la obra
@@ -163,7 +162,7 @@ function progressRequireSession() {
 function ensureWatchingOnProgress(item, meta) {
     if (!item || typeof window.getWatchStatus !== 'function' || typeof window.setWatchStatus !== 'function') return false;
     var uid = progressCurrentUserId();
-    if (!uid || uid === 'Invitado') return false;
+    if (!uid) return false;
     if (window.getWatchStatus(uid, item.id)) return false;
     // silent: el aviso del cambio de estado va combinado con el del progreso
     // (ver progressToastMessage) para que el primer episodio dé un solo toast.
@@ -191,7 +190,11 @@ function progressToastMessage(key, value, nowWatching) {
 async function saveProgressToSupabase(category, itemId, key, value, opts) {
     // Sin sesión no se encola: la cola se drenaría en la próxima cuenta que entre.
     var uid = progressCurrentUserId();
-    if (!uid || uid === 'Invitado') return;
+    if (!uid || uid === 'Invitado') {
+        // Invitado: ya quedó en este navegador. Solo se confirma la marca.
+        if (value && typeof window.avisoInvitado === 'function') window.avisoInvitado(progressToastLabel(key, value));
+        return;
+    }
     var nowWatching = !!(opts && opts.nowWatching);
     await drainProgressQueue();
     const client = window.AppSupabase;

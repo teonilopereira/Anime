@@ -492,6 +492,23 @@
         }
     }
 
+    // Sin cuenta: "Seguí donde lo dejaste" con lo que el invitado marcó en este
+    // navegador (js/core/guest-store.js), con la misma regla que con cuenta.
+    function continueInvitado() {
+        var G = window.GuestStore;
+        if (!G || typeof G.items !== 'function') return [];
+        var items = G.items();
+        if (!items.length) return [];
+        var states = items.map(function (it) {
+            return { item_id: it.itemId, category: it.category, fav: it.fav, viewed: it.viewed, watch_status: it.watchStatus, meta: it.meta || {} };
+        });
+        var progressByItem = {};
+        items.forEach(function (it) {
+            progressByItem[it.category + '|' + it.itemId] = { keys: it.progressKeys.slice(), ts: 0 };
+        });
+        return buildContinueWatching(states, progressByItem, 'Invitado');
+    }
+
     // supabase-auth-changed llega varias veces por carga (ready, getUser,
     // INITIAL_SESSION): para el mismo usuario se carga una sola vez.
     var _homeLoadedFor = '';
@@ -501,7 +518,7 @@
         var client = window.AppSupabase;
         if (!client || !client.isSignedIn || !client.isSignedIn()) {
             _homeLoadedFor = '';
-            renderStage([]);
+            renderStage(continueInvitado());
             return;
         }
         if (typeof client.loadItemStates !== 'function' || typeof client.loadAllProgress !== 'function') return;

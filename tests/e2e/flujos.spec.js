@@ -110,24 +110,33 @@ for (const [nombre, viewport] of Object.entries(VIEWPORTS)) {
       await page.route((url) => url.hostname !== 'localhost', (route) => route.abort());
     });
 
-    test('invitado marca un episodio: pide login y no encola progreso', async ({ page }) => {
+    test('invitado marca un episodio: queda guardado en el navegador y no se encola', async ({ page }) => {
       const comprobar = await vigilar(page);
       await mockAniList(page);
+      // Con la mascota encendida (por defecto) window.Toast habla por el slime
+      // y no pinta .toast-item: se apaga para leer el aviso en el toast clásico.
+      await page.addInitScript(() => localStorage.setItem('pref:mascot', 'off'));
       await page.goto('/detalle.html?cat=anime&id=1');
 
       const ep = page.locator('button.ep-btn[data-ep="1"]').first();
       await expect(ep).toBeVisible({ timeout: 15_000 });
       await ep.click();
+      await expect(ep).toHaveClass(/is-active/);
 
-      const aviso = page.locator('.toast-item').filter({ hasText: /Inici[aá] sesi[oó]n|Sign in/ });
-      await expect(aviso).toBeVisible();
-      await expect(aviso.locator('a.toast-action')).toHaveAttribute('href', /^Login\.html\?return=/);
-      await expect(ep).not.toHaveClass(/is-active/);
+      // Sin pedir login: el aviso dice que quedó en este navegador.
+      await expect(page.locator('.toast-item').filter({ hasText: /este navegador/ })).toBeVisible();
 
+      // Nada en la cola de reintentos (se mandaría a la próxima cuenta que entre).
       const cola = await page.evaluate(() => localStorage.getItem('progressSyncQueue'));
       expect(cola === null || JSON.parse(cola).length === 0, 'progressSyncQueue vacía').toBe(true);
-      const marcas = await page.evaluate(() => Object.keys(localStorage).filter((k) => /\|ep:|ep_/.test(k)));
-      expect(marcas, 'claves de episodio en localStorage').toEqual([]);
+
+      // Guardado con la clave del invitado y vuelve al recargar.
+      await expect.poll(async () => page.evaluate(() => {
+        const data = JSON.parse(localStorage.getItem('mirudoku:invitado:v1') || '{}');
+        return Object.keys(data).some((k) => k.startsWith('u:Invitado|anime:1|') && k.endsWith('|ep:1'));
+      })).toBe(true);
+      await page.reload();
+      await expect(page.locator('button.ep-btn[data-ep="1"]').first()).toHaveClass(/is-active/, { timeout: 15_000 });
       await comprobar();
     });
 

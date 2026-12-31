@@ -122,18 +122,18 @@ function getAllItems() {
     }
 
     if (!all.length) {
+        // Con cuenta o sin ella: el invitado también tiene sus títulos en
+        // UserStore (guardados en el navegador por guest-store.js).
         const userId = getCurrentUserIdSafe();
-        if (userId !== 'Invitado') {
-            UserStore.keys().forEach((key) => {
-                if (!key.startsWith('u:' + userId + '|itemMeta:') || !UserStore.getItem(key)) return;
-                try {
-                    const item = JSON.parse(UserStore.getItem(key));
-                    pushItem(item, item.__category || item.categoria);
-                } catch (e) {
-                    console.warn('Corrupt itemMeta key:', key, e);
-                }
-            });
-        }
+        UserStore.keys().forEach((key) => {
+            if (!key.startsWith('u:' + userId + '|itemMeta:') || !UserStore.getItem(key)) return;
+            try {
+                const item = JSON.parse(UserStore.getItem(key));
+                pushItem(item, item.__category || item.categoria);
+            } catch (e) {
+                console.warn('Corrupt itemMeta key:', key, e);
+            }
+        });
     }
 
     return all;
@@ -247,7 +247,7 @@ function renderGuestEmpty(host) {
     host.innerHTML = `
         <div class="lists-empty lists-empty--guest">
             <h3>${escapeHtml(recsT('lists.guest.titulo', 'Guardá tus series en un solo lugar'))}</h3>
-            <p>${escapeHtml(recsT('lists.guest.texto', 'Entrá o creá una cuenta gratis para marcar lo que ves, seguir tu progreso y armar tus listas.'))}</p>
+            <p>${escapeHtml(recsT('lists.guest.texto', 'Marcá lo que ves desde el catálogo o la ficha y aparece acá: queda guardado en este navegador. Con una cuenta gratis lo ves en todos tus dispositivos.'))}</p>
             <div class="ml-guest-actions">
                 <a class="ml-guest-btn is-primary" href="Login.html?modo=registro">${escapeHtml(recsT('lists.guest.crear', 'Crear cuenta'))}</a>
                 <a class="ml-guest-btn" href="Login.html">${escapeHtml(recsT('lists.guest.entrar', 'Ya tengo cuenta'))}</a>
@@ -472,11 +472,15 @@ function render(filterMode) {
     if (!grid) return;
 
     const userId = getCurrentUserIdSafe();
-    if (userId === 'Invitado') {
+    const invitado = userId === 'Invitado';
+    // Invitado sin nada marcado: la invitación de siempre. Con algo marcado
+    // en este navegador, se muestra su biblioteca con un aviso arriba.
+    if (invitado && !getAllItems().length) {
         updateStatusCounts([]);
         renderGuestEmpty(grid);
         return;
     }
+    const avisoInvitado = invitado ? guestSavedNotice() : '';
 
     const q = currentSearch.trim().toLowerCase();
     // Base: todo lo que está en alguna lista, con la categoría y la búsqueda
@@ -508,12 +512,25 @@ function render(filterMode) {
     }
 
     if (currentView === 'list') {
-        grid.innerHTML = '<div class="lists-grid-rows">' +
+        grid.innerHTML = avisoInvitado + '<div class="lists-grid-rows">' +
             items.map((entry, idx) => renderMediaCard({ ...entry, isRow: true, index: idx + 1 })).join('') + '</div>';
         return;
     }
     const progress = buildProgressIndex(userId);
-    grid.innerHTML = '<ul class="ml-grid">' + items.map((entry) => renderTile(entry, progress)).join('') + '</ul>';
+    grid.innerHTML = avisoInvitado + '<ul class="ml-grid">' + items.map((entry) => renderTile(entry, progress)).join('') + '</ul>';
+}
+
+// Aviso sobre la biblioteca del invitado: dónde quedó guardado y cómo no
+// perderlo. Al crear la cuenta o entrar, guest-store.js lo pasa a la cuenta.
+function guestSavedNotice() {
+    return `
+        <div class="ml-guest-notice" role="note">
+            <p>${escapeHtml(recsT('lists.guest.guardado', 'Esto está guardado en este navegador. Creá una cuenta gratis y lo pasamos a tu cuenta para verlo en todos tus dispositivos.'))}</p>
+            <div class="ml-guest-actions">
+                <a class="ml-guest-btn is-primary" href="Login.html?modo=registro">${escapeHtml(recsT('lists.guest.crear', 'Crear cuenta'))}</a>
+                <a class="ml-guest-btn" href="Login.html">${escapeHtml(recsT('lists.guest.entrar', 'Ya tengo cuenta'))}</a>
+            </div>
+        </div>`;
 }
 
 // ─── Continuar: lo que tenés en "Viendo", con el progreso marcado ───
@@ -576,7 +593,6 @@ function renderContinue() {
     if (!section || !rail) return;
 
     const userId = getCurrentUserIdSafe();
-    if (userId === 'Invitado') { section.hidden = true; return; }
 
     const P = window.AppProgreso;
     const progress = buildProgressIndex(userId);

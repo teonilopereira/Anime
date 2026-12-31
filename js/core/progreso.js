@@ -303,6 +303,17 @@
 
         var label = unitName(step) + ' ' + step.number;
         var op = { category: normCat(item.category), itemId: item.id, key: step.pkey, value: true };
+        // Invitado: la marca ya quedó en este navegador (guest-store.js) y pasa
+        // a la cuenta al entrar. No se manda ni se encola: la cola se drenaría
+        // en la próxima cuenta que inicie sesión.
+        if (!userId || userId === 'Invitado') {
+            if (typeof window.avisoInvitado === 'function') window.avisoInvitado(label + ' marcado');
+            else toast('success', label + ' marcado');
+            try {
+                window.dispatchEvent(new CustomEvent('progress-updated', { detail: { category: op.category, itemId: item.id, key: step.pkey } }));
+            } catch (e) { /* noop */ }
+            return { synced: false };
+        }
         var client = window.AppSupabase;
         var synced = false;
         try {

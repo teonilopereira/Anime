@@ -101,6 +101,9 @@ const JS_SOURCES = [
     'js/core/api-mangadex.js',
     'js/datos.js',
     'js/core/user-store.js',
+    // Lo que marca un invitado, guardado en el navegador y pasado a la cuenta
+    // al entrar. Va justo despues de user-store.js: rellena UserStore al cargar.
+    'js/core/guest-store.js',
     'js/core/storage.js',
     'js/core/streak.js',
     'js/core/game-sync.js',

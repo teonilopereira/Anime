@@ -160,11 +160,10 @@
     // opts.silent: no mostrar el toast "Estado: …" (lo usa la ficha al marcar el
     // primer episodio, que avisa el cambio dentro del toast del progreso).
     function setWatchStatus(itemId, status, meta, opts) {
+        // Sin cuenta también se guarda: queda en este navegador (guest-store.js)
+        // y pasa a la cuenta al entrar. syncItemStateToSupabase no manda nada
+        // para el invitado.
         const userId = getCurrentUserId();
-        if (userId === 'Invitado') {
-            if (typeof window.pedirLogin === 'function') window.pedirLogin(); else window.location.href = 'Login.html';
-            return '';
-        }
         const clean = WATCH_STATUSES.includes(status) ? status : '';
         const key = watchStatusKey(userId, itemId);
         if (clean) UserStore.setItem(key, clean);
@@ -200,7 +199,8 @@
         );
 
         if (window.Toast && !(opts && opts.silent)) {
-            if (clean) window.Toast.success(stTr('toast.estado', 'Estado: {label}', { label: WATCH_STATUS_LABELS[clean] }));
+            if (clean && userId === 'Invitado') avisoInvitado(stTr('toast.estado', 'Estado: {label}', { label: WATCH_STATUS_LABELS[clean] }));
+            else if (clean) window.Toast.success(stTr('toast.estado', 'Estado: {label}', { label: WATCH_STATUS_LABELS[clean] }));
             else window.Toast.info(stTr('toast.estado_quitado', 'Estado de seguimiento quitado'));
         }
         return clean;
@@ -527,12 +527,23 @@
         });
     }
 
+    // Primera marca sin cuenta en esta sesión: se avisa que queda guardada en
+    // el navegador y que con una cuenta se ve en cualquier dispositivo. Las
+    // siguientes solo confirman la acción.
+    let _avisoInvitadoMostrado = false;
+    function avisoInvitado(texto) {
+        if (!window.Toast) return;
+        if (_avisoInvitadoMostrado) { window.Toast.success(texto); return; }
+        _avisoInvitadoMostrado = true;
+        window.Toast.success(texto + '. Queda guardado en este navegador; con una cuenta gratis lo ves en todos tus dispositivos.', 6000);
+    }
+    window.avisoInvitado = avisoInvitado;
+
     function toggleStatus(btn, type, itemId) {
+        // Sin cuenta: se marca igual y queda en este navegador (guest-store.js),
+        // sin EXP (addUserPoints no hace nada para el invitado) ni servidor.
         const userId = getCurrentUserId();
-        if (userId === 'Invitado') {
-            if (typeof window.pedirLogin === 'function') window.pedirLogin(); else window.location.href = 'Login.html';
-            return;
-        }
+        const invitado = userId === 'Invitado';
 
         const storageKey = statusStorageKey(userId, itemId, type);
 
@@ -546,14 +557,18 @@
             if (typeof window._invalidateProgressIndex === 'function') window._invalidateProgressIndex();
             addUserPoints(userId, xp);
             if (window.AppMissions) window.AppMissions.track(type === 'fav' ? 'fav' : 'viewed');
-            if (window.Toast) {
+            if (window.Toast && invitado) {
+                avisoInvitado(type === 'fav' ? 'Agregado a Favoritos' : 'Marcado como Visto');
+            } else if (window.Toast) {
                 if (type === 'fav') window.Toast.success(stTr('toast.fav_add', `¡Agregado a Favoritos! ❤️ (+${xp} EXP)`, { xp: xp }));
                 if (type === 'viewed') window.Toast.success(stTr('toast.visto_add', `¡Marcado como Visto! 👁️ (+${xp} EXP)`, { xp: xp }));
             }
         } else {
             UserStore.removeItem(storageKey);
             addUserPoints(userId, -xp);
-            if (window.Toast) {
+            if (window.Toast && invitado) {
+                window.Toast.info(type === 'fav' ? 'Quitado de Favoritos' : 'Marcado como no visto');
+            } else if (window.Toast) {
                 if (type === 'fav') window.Toast.info(stTr('toast.fav_remove', `Quitado de Favoritos (-${xp} EXP)`, { xp: xp }));
                 if (type === 'viewed') window.Toast.info(stTr('toast.visto_remove', `Marcado como no visto (-${xp} EXP)`, { xp: xp }));
             }
@@ -568,7 +583,7 @@
 
         const metaKey = `u:${userId}|itemMeta:${itemId}`;
 
-        if (card && userId !== 'Invitado') {
+        if (card) {
             const fav = !!UserStore.getItem(statusStorageKey(userId, itemId, 'fav'));
             const viewed = !!UserStore.getItem(statusStorageKey(userId, itemId, 'viewed'));
             const wstatus = getWatchStatus(userId, itemId);

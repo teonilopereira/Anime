@@ -32,9 +32,9 @@ beforeEach(() => {
 const P = () => window.DetalleProgress;
 
 describe('guard de invitado', () => {
-  it('sin sesión pide login y devuelve false', () => {
-    expect(P().requireSession()).toBe(false);
-    expect(window.pedirLogin).toHaveBeenCalledTimes(1);
+  it('sin sesión deja marcar (se guarda en el navegador) y no pide login', () => {
+    expect(P().requireSession()).toBe(true);
+    expect(window.pedirLogin).not.toHaveBeenCalled();
   });
 
   it('con sesión no pide login', () => {
@@ -73,9 +73,9 @@ describe('estado "viendo" al marcar progreso', () => {
     expect(window.setWatchStatus).not.toHaveBeenCalled();
   });
 
-  it('invitado: no toca el estado', () => {
-    expect(P().ensureWatching(item, meta)).toBe(false);
-    expect(window.setWatchStatus).not.toHaveBeenCalled();
+  it('invitado: también deja la obra en "viendo" (queda en el navegador)', () => {
+    expect(P().ensureWatching(item, meta)).toBe(true);
+    expect(window.setWatchStatus).toHaveBeenCalledWith('42', 'viendo', meta, { silent: true });
   });
 });
 
