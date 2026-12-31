@@ -11,6 +11,14 @@
  * (auth.grantDailyLoginBonus) sume el bonus con addUserPoints y evite premiar
  * dos veces. Así el motor de EXP sigue centralizado.
  *
+ * La cuenta guarda la racha con su id de Supabase (auth.js y game-sync.js usan
+ * user.id). Las páginas suelen pasar el nombre visible (getCurrentUserIdSafe):
+ * idDeRacha() lo traduce al id de la cuenta para que lean lo mismo.
+ *
+ * Sin cuenta ('Invitado') la racha vive solo en este navegador y la suma el
+ * reto del día (retos.js). Al entrar con una cuenta que todavía no tiene racha
+ * en este aparato, la cuenta adopta la del invitado.
+ *
  * Claves:
  *   ad:streak:count:<uid>  → días seguidos actuales
  *   ad:streak:best:<uid>   → récord histórico
@@ -50,6 +58,22 @@
         return Number.isFinite(n) && n > 0 ? n : 0;
     }
 
+    var INVITADO = 'Invitado';
+
+    // El nombre visible de la cuenta actual se traduce a su id de Supabase,
+    // que es con el que auth.js guarda la racha. Otro id queda igual.
+    function idDeRacha(uid) {
+        var id = String(uid || '');
+        if (!id || id === INVITADO) return id;
+        var C = window.AppSupabase;
+        var u = C && typeof C.getCurrentUserSync === 'function' ? C.getCurrentUserSync() : null;
+        if (!u || !u.id || id === String(u.id)) return id;
+        var nombres = [];
+        if (typeof window.getCurrentUserIdSafe === 'function') nombres.push(window.getCurrentUserIdSafe());
+        if (typeof window.getCurrentUserId === 'function') nombres.push(window.getCurrentUserId());
+        return nombres.indexOf(id) !== -1 ? String(u.id) : id;
+    }
+
     // Días sin actividad que se toleran sin cortar la racha.
     var GRACE_DAYS = 1;
     var MAX_GAP = GRACE_DAYS + 1; // gap 1 = ayer, gap 2 = anteayer (día de gracia)
@@ -60,8 +84,8 @@
     // si no entra hoy, mañana la racha arranca de nuevo. daysLeft dice cuántos
     // días (contando hoy) quedan para seguirla: 2 = hoy o mañana, 1 = solo hoy.
     function getStreak(uid) {
-        var id = String(uid || '');
-        if (!id || id === 'Invitado') {
+        var id = idDeRacha(uid);
+        if (!id) {
             return { count: 0, best: 0, lastDay: null, countedToday: false, atRisk: false, daysLeft: 0 };
         }
         var count = readNum(K_COUNT, id);
@@ -86,11 +110,27 @@
 
     // Registra actividad de hoy y actualiza la racha. Idempotente dentro del
     // mismo día. Devuelve { count, best, incremented, isNewRecord }.
+    // Una cuenta sin racha en este aparato adopta la del invitado (si sigue
+    // viva) y el invitado queda en cero: así crear la cuenta no la corta.
+    function adoptarInvitado(id) {
+        if (id === INVITADO || lsGet(K_DAY + id)) return;
+        var g = getStreak(INVITADO);
+        if (!g.count) return;
+        lsSet(K_COUNT + id, String(g.count));
+        lsSet(K_DAY + id, g.lastDay);
+        if (g.best > readNum(K_BEST, id)) lsSet(K_BEST + id, String(g.best));
+        try {
+            localStorage.removeItem(K_COUNT + INVITADO);
+            localStorage.removeItem(K_DAY + INVITADO);
+        } catch (_) { /* bloqueado */ }
+    }
+
     function recordActivity(uid) {
-        var id = String(uid || '');
-        if (!id || id === 'Invitado') {
+        var id = idDeRacha(uid);
+        if (!id) {
             return { count: 0, best: 0, incremented: false, isNewRecord: false };
         }
+        adoptarInvitado(id);
         var today = dayStr();
         var lastDay = lsGet(K_DAY + id);
         var count = readNum(K_COUNT, id);
@@ -134,6 +174,7 @@
         getStreak: getStreak,
         recordActivity: recordActivity,
         bonusForStreak: bonusForStreak,
+        idDeRacha: idDeRacha,
         GRACE_DAYS: GRACE_DAYS,
         _dayStr: dayStr // expuesto para tests
     });

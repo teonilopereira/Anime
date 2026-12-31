@@ -581,7 +581,7 @@
                 return '<div class="quiz-dist-row"><span>' + (i + 1) + '</span>' +
                     '<i class="' + (mine ? 'is-mine' : '') + '" style="width:' + Math.max(8, Math.round((n / maxDist) * 100)) + '%">' + n + '</i></div>';
             }).join('') + '</div>' +
-            '<p class="quiz-next">El próximo anime sale en ' + untilMidnight() + '.</p>' +
+            '<p class="quiz-next">Volvé mañana: el #' + (quizNumber(quiz.day) + 1) + ' sale en ' + untilMidnight() + '.</p>' +
         '</div>';
     }
 
@@ -590,8 +590,11 @@
         var squares = st.guesses.map(function (g) { return g.id === quiz.answer.id ? '🟩' : '🟥'; });
         while (squares.length < MAX_TRIES) squares.push('⬛');
         var score = st.status === 'won' ? tries() + '/' + MAX_TRIES : 'X/' + MAX_TRIES;
+        var racha = readStats().cur;
+        // Sin el nombre del anime: el texto no arruina el reto a quien lo lea.
         return 'Mirudoku · Adiviná el anime #' + quizNumber(quiz.day) + ' ' + score + '\n' +
-            squares.join('') + '\n' + location.origin + location.pathname;
+            squares.join('') + (racha >= 2 ? '  🔥 ' + racha : '') + '\n' +
+            location.origin + location.pathname + '#anime';
     }
 
     function wireQuizEnd() {
@@ -727,6 +730,10 @@
             saveHist(quiz.day, st);
             recordStats(won, st.guesses.length);
             if (st.xp && typeof window.addUserPoints === 'function') window.addUserPoints(uid, st.xp);
+            // Sin cuenta, jugar el reto del día suma la racha en este navegador.
+            if (!uid && window.AppStreak && typeof window.AppStreak.recordActivity === 'function') {
+                window.AppStreak.recordActivity('Invitado');
+            }
             if (M) {
                 M.track('quiz_play');
                 if (won) M.track('quiz_win');
