@@ -44,13 +44,15 @@
         if (!host) return;
 
         var userId = (typeof getCurrentUserIdSafe === 'function') ? getCurrentUserIdSafe() : 'Invitado';
-        if (!userId || userId === 'Invitado' || !window.AppStreak) {
+        var invitado = !userId || userId === 'Invitado';
+        var s = window.AppStreak ? window.AppStreak.getStreak(invitado ? 'Invitado' : userId) : null;
+        // Sin cuenta se muestra solo si ya hay racha (la suma el reto del día).
+        if (!window.AppStreak || (invitado && !(s && s.count > 0))) {
             host.hidden = true;
             host.innerHTML = '';
             return;
         }
 
-        var s = window.AppStreak.getStreak(userId);
         // Un renglón que acompaña, no un aviso que compite con lo que se está
         // haciendo: la racha y las misiones van juntas, en tono suave.
         var title, sub;
@@ -61,7 +63,8 @@
             title = s.count + (s.count === 1 ? ' día' : ' días') + ' de racha';
             sub = s.countedToday
                 ? 'Sumada hoy ✓'
-                : (s.atRisk ? 'Hoy todavía no sumaste; cuando quieras.' : 'Récord: ' + s.best + (s.best === 1 ? ' día' : ' días') + '.');
+                : (invitado ? 'Jugá el reto de hoy para sumarla.'
+                    : (s.atRisk ? 'Hoy todavía no sumaste; cuando quieras.' : 'Récord: ' + s.best + (s.best === 1 ? ' día' : ' días') + '.'));
         }
         host.hidden = false;
         host.innerHTML =
@@ -605,7 +608,8 @@
         nextStep: nextStep,
         buildContinueWatching: buildContinueWatching,
         progressUrl: progressUrl,
-        grantProgressXp: grantProgressXp
+        grantProgressXp: grantProgressXp,
+        renderStreakWidget: renderStreakWidget
     };
 
     if (document.readyState === 'loading') {

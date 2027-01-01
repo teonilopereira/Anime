@@ -154,11 +154,50 @@ describe('AppStreak.bonusForStreak', () => {
 });
 
 describe('AppStreak con invitado', () => {
-  it('no persiste ni rompe', () => {
+  it('cuenta en este navegador (la suma el reto del día)', () => {
     setDay('2026-01-01');
-    const r = AS().recordActivity('Invitado');
-    expect(r.count).toBe(0);
-    const s = AS().getStreak('Invitado');
-    expect(s.count).toBe(0);
+    expect(AS().recordActivity('Invitado').count).toBe(1);
+    setDay('2026-01-02');
+    expect(AS().recordActivity('Invitado').count).toBe(2);
+    expect(AS().getStreak('Invitado').count).toBe(2);
+  });
+
+  it('una cuenta sin racha en el aparato adopta la del invitado', () => {
+    setDay('2026-01-01');
+    AS().recordActivity('Invitado');
+    setDay('2026-01-02');
+    AS().recordActivity('Invitado');
+    setDay('2026-01-03');
+    const r = AS().recordActivity(UID);
+    expect(r.count).toBe(3);
+    expect(AS().getStreak('Invitado').count).toBe(0);
+  });
+
+  it('una cuenta con racha propia no la cambia por la del invitado', () => {
+    setDay('2026-01-01');
+    AS().recordActivity(UID);
+    AS().recordActivity('Invitado');
+    setDay('2026-01-02');
+    AS().recordActivity('Invitado');
+    expect(AS().recordActivity(UID).count).toBe(2);
+  });
+});
+
+describe('AppStreak: nombre visible e id de la cuenta', () => {
+  afterEach(() => {
+    delete window.AppSupabase;
+    delete window.getCurrentUserIdSafe;
+  });
+
+  it('el nombre visible lee la racha guardada con el id de Supabase', () => {
+    setDay('2026-01-01');
+    AS().recordActivity('uuid-1');
+    setDay('2026-01-02');
+    AS().recordActivity('uuid-1');
+    window.AppSupabase = { getCurrentUserSync: () => ({ id: 'uuid-1' }) };
+    window.getCurrentUserIdSafe = () => 'teo';
+    expect(AS().idDeRacha('teo')).toBe('uuid-1');
+    expect(AS().getStreak('teo').count).toBe(2);
+    expect(AS().idDeRacha('otro')).toBe('otro');
   });
 });
