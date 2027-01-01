@@ -252,3 +252,39 @@ describe('escapado', () => {
     expect(lista.querySelector('.trk-titulo').textContent).toBe('<img src=x onerror=alert(1)>');
   });
 });
+
+describe('filtros por género y año', () => {
+  it('piden a AniList el ranking filtrado y vuelven al general', async () => {
+    window.AnimeDestiny = window.AnimeDestiny || {};
+    window.AnimeDestiny.Genres = { OFICIALES: ['Action', 'Hentai', 'Romance'], etiqueta: (g) => ({ Action: 'Acción', Romance: 'Romance' }[g] || g) };
+    const anime = vi.fn((page, pedido) => Promise.resolve(
+      pedido.genres ? [item(2, 'Romántico', 80)] : [item(1, 'General', 90)]
+    ));
+    document.body.innerHTML = '';
+    const dom = DOM + '<select id="trkGenero"><option value="">Todos</option></select><select id="trkAnio"><option value="">Todos</option></select>';
+    document.body.innerHTML = dom;
+    window.getApiPoster = () => '';
+    window.getTopAnimes = anime;
+    window.getTopMangas = vi.fn(() => Promise.resolve([]));
+    window.getTopNovelas = vi.fn(() => Promise.resolve([]));
+    vi.resetModules();
+    await import('../../js/pages/ranking-top.js');
+    await hasta(() => titulos().length === 1);
+    expect(titulos()).toEqual(['General']);
+
+    const selG = document.getElementById('trkGenero');
+    const opciones = [...selG.options].map((o) => o.textContent);
+    expect(opciones).toEqual(['Todos', 'Acción', 'Romance']); // sin Hentai
+    expect(document.getElementById('trkAnio').options[1].value).toBe(String(new Date().getFullYear()));
+
+    selG.value = 'Romance';
+    selG.dispatchEvent(new window.Event('change'));
+    await hasta(() => titulos()[0] === 'Romántico');
+    expect(anime).toHaveBeenLastCalledWith(1, { browse: 'puntuados', genres: ['Romance'] });
+
+    selG.value = '';
+    selG.dispatchEvent(new window.Event('change'));
+    await hasta(() => titulos()[0] === 'General');
+    expect(anime).toHaveBeenCalledTimes(2); // el general ya estaba cargado
+  });
+});

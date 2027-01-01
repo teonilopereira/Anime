@@ -429,6 +429,61 @@ function resaltarGanadores(hostA, hostB) {
     });
 }
 
+// En el celular las cards se apilan y no se ven los números a la vez. Esta
+// tabla los pone lado a lado, con las métricas y fichas que comparten las dos
+// cards (se leen del DOM ya pintado, así coincide con lo que se ve). El ganador
+// de cada métrica sale de resaltarGanadores (is-winner).
+function pintarCaraACara(hostA, hostB) {
+    const host = document.getElementById('cmpCaraACara');
+    if (!host) return;
+    const cardA = hostA?.querySelector?.('.cmp-card');
+    const cardB = hostB?.querySelector?.('.cmp-card');
+    if (!cardA || !cardB) {
+        host.hidden = true;
+        host.innerHTML = '';
+        return;
+    }
+    const titulo = (card) => card.querySelector('.cmp-title')?.textContent.trim() || '';
+    const filas = [];
+    const stats = (card) => Array.from(card.querySelectorAll('.cmp-stat'));
+    stats(cardA).forEach((a) => {
+        const label = a.getAttribute('data-label');
+        const b = stats(cardB).find((x) => x.getAttribute('data-label') === label);
+        if (!b) return;
+        filas.push({
+            label,
+            a: a.querySelector('.cmp-stat-value')?.textContent || '',
+            b: b.querySelector('.cmp-stat-value')?.textContent || '',
+            ganaA: a.classList.contains('is-winner'),
+            ganaB: b.classList.contains('is-winner')
+        });
+    });
+    const detalles = (card) => Array.from(card.querySelectorAll('.cmp-detail'));
+    detalles(cardA).forEach((a) => {
+        const label = a.querySelector('.cmp-detail-label')?.textContent || '';
+        const b = detalles(cardB).find((x) => (x.querySelector('.cmp-detail-label')?.textContent || '') === label);
+        if (!b) return;
+        filas.push({
+            label,
+            a: a.querySelector('.cmp-detail-value')?.textContent || '',
+            b: b.querySelector('.cmp-detail-value')?.textContent || ''
+        });
+    });
+    if (!filas.length) { host.hidden = true; host.innerHTML = ''; return; }
+    const gana = cmpTr('compare.cara.gana', 'gana');
+    const celda = (valor, ganador) => `<td${ganador ? ' class="is-winner"' : ''}>${escapeHtml(valor)}${ganador ? ` <span class="sr-only">(${escapeHtml(gana)})</span>` : ''}</td>`;
+    host.innerHTML = `
+        <h2 class="cmp-cara-titulo" id="cmpCaraTitulo">${escapeHtml(cmpTr('compare.cara.titulo', 'Cara a cara'))}</h2>
+        <table class="cmp-cara-tabla">
+            <thead><tr><th scope="col"><span class="sr-only">—</span></th><th scope="col">${escapeHtml(titulo(cardA))}</th><th scope="col">${escapeHtml(titulo(cardB))}</th></tr></thead>
+            <tbody>${filas.map((f) => `<tr><th scope="row">${escapeHtml(f.label)}</th>${celda(f.a, f.ganaA)}${celda(f.b, f.ganaB)}</tr>`).join('')}</tbody>
+        </table>`;
+    host.hidden = false;
+}
+
+// Expuestas para tests (tests/unit/comparar-cara.test.js).
+window.AppComparar = Object.freeze({ pintarCaraACara, resaltarGanadores });
+
 function syncUrl(cat1, id1, cat2, id2) {
     const p = new URLSearchParams();
     p.set('cat1', cat1);
@@ -458,6 +513,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // renderCompareCard pinta un lado, pero el resaltado necesita los dos.
     function refrescarComparacion() {
         resaltarGanadores(lados[0].host, lados[1].host);
+        pintarCaraACara(lados[0].host, lados[1].host);
     }
 
     function actualizarUrl() {

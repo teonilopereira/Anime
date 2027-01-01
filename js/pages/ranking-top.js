@@ -33,12 +33,59 @@
         novelas: { api: "getTopNovelas", label: "Novelas" }
     };
 
-    // Un estado por pestaña: al volver a una ya cargada se re-renderiza de
-    // memoria, sin pedirle nada a la API.
+    // Un estado por pestaña y filtro: al volver a uno ya cargado se
+    // re-renderiza de memoria, sin pedirle nada a la API.
     var estados = {};
-    Object.keys(CATEGORIAS).forEach(function (cat) {
-        estados[cat] = { items: [], ids: new Set(), pagina: 0, hayMas: true, cargando: false, error: false };
-    });
+    var filtros = { genero: "", anio: "" };
+
+    function claveEstado(cat) {
+        return cat + "|" + filtros.genero + "|" + filtros.anio;
+    }
+
+    function estadoDe(cat) {
+        var k = claveEstado(cat);
+        if (!estados[k]) estados[k] = { items: [], ids: new Set(), pagina: 0, hayMas: true, cargando: false, error: false };
+        return estados[k];
+    }
+
+    function hayFiltro() { return !!(filtros.genero || filtros.anio); }
+
+    // Opciones de los filtros: los géneros oficiales de AniList (los únicos
+    // que acepta genre_in), con su nombre en español, y los años desde hoy.
+    function llenarFiltros() {
+        var G = window.AnimeDestiny && window.AnimeDestiny.Genres;
+        var selG = document.getElementById("trkGenero");
+        var selA = document.getElementById("trkAnio");
+        if (selG && G && Array.isArray(G.OFICIALES) && selG.options.length <= 1) {
+            G.OFICIALES
+                .filter(function (g) { return g !== "Hentai"; })
+                .map(function (g) { return { valor: g, texto: typeof G.etiqueta === "function" ? G.etiqueta(g) : g }; })
+                .sort(function (a, b) { return a.texto.localeCompare(b.texto, "es"); })
+                .forEach(function (o) {
+                    var op = document.createElement("option");
+                    op.value = o.valor;
+                    op.textContent = o.texto;
+                    selG.appendChild(op);
+                });
+        }
+        if (selA && selA.options.length <= 1) {
+            for (var y = new Date().getFullYear(); y >= 1970; y--) {
+                var op = document.createElement("option");
+                op.value = String(y);
+                op.textContent = String(y);
+                selA.appendChild(op);
+            }
+        }
+        [selG, selA].forEach(function (sel) {
+            if (!sel || sel.dataset.wired) return;
+            sel.dataset.wired = "1";
+            sel.addEventListener("change", function () {
+                filtros.genero = selG ? selG.value : "";
+                filtros.anio = selA ? selA.value : "";
+                activarTab(catActual);
+            });
+        });
+    }
 
     var catActual = "anime";
 
@@ -143,7 +190,7 @@
     }
 
     function render() {
-        var estado = estados[catActual];
+        var estado = estadoDe(catActual);
 
         if (estado.cargando && !estado.items.length) {
             lista.innerHTML = esqueletoHtml();
@@ -161,7 +208,10 @@
         }
 
         if (!estado.items.length) {
-            lista.innerHTML = '<div class="trk-estado"><p>' + escapeHtml(tr("rank.no_resultados", "Sin resultados.")) + "</p></div>";
+            var vacio = hayFiltro()
+                ? tr("rank.filtro.sin_resultados", "No hay títulos con ese filtro.")
+                : tr("rank.no_resultados", "Sin resultados.");
+            lista.innerHTML = '<div class="trk-estado"><p>' + escapeHtml(vacio) + "</p></div>";
             return;
         }
 
@@ -190,7 +240,7 @@
     }
 
     async function cargarPagina() {
-        var estado = estados[catActual];
+        var estado = estadoDe(catActual);
         if (estado.cargando || !estado.hayMas) return;
 
         var cat = catActual;
@@ -202,7 +252,10 @@
             var fetcher = window[CATEGORIAS[cat].api];
             if (typeof fetcher !== "function") throw new Error("API no disponible");
 
-            var datos = await fetcher(estado.pagina + 1, { browse: "puntuados" });
+            var pedido = { browse: "puntuados" };
+            if (filtros.genero) pedido.genres = [filtros.genero];
+            if (filtros.anio) pedido.year = Number(filtros.anio);
+            var datos = await fetcher(estado.pagina + 1, pedido);
 
             if (!datos || !datos.length) {
                 estado.hayMas = false;
@@ -226,7 +279,7 @@
             estado.cargando = false;
             // Si el usuario cambió de pestaña mientras cargaba, el render de la
             // pestaña nueva ya corrió: no le pisamos la vista con esta.
-            if (cat === catActual) render();
+            if (estado === estadoDe(catActual)) render();
         }
     }
 
@@ -242,7 +295,7 @@
             });
         }
 
-        var estado = estados[cat];
+        var estado = estadoDe(cat);
         if (!estado.items.length && !estado.cargando) {
             cargarPagina();
         } else {
@@ -267,6 +320,7 @@
         }
     });
 
+    llenarFiltros();
     var inicial = (location.hash || "").replace("#", "");
     activarTab(CATEGORIAS[inicial] ? inicial : "anime");
 })();
