@@ -493,3 +493,35 @@ a.detail-stat-mal:hover { opacity: 1; text-decoration: underline; }
     opacity: 1;
     margin-top: 2px;
 }
+
+/* Oferta de avisos de episodios nuevos (js/detalle/aviso-push.js) */
+.aviso-push {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(var(--accent-cyan-rgb), 0.3);
+    background: rgba(var(--accent-cyan-rgb), 0.08);
+}
+.aviso-push-texto { margin: 0; flex: 1 1 240px; color: var(--text-main); }
+.aviso-push-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+.aviso-push-btn {
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: var(--neon-purple-fill);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+.aviso-push-btn:disabled { opacity: 0.6; cursor: wait; }
+.aviso-push-btn--ghost {
+    background: transparent;
+    color: var(--text-main);
+    border-color: rgba(var(--ink-rgb), 0.22);
+}

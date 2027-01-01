@@ -1166,6 +1166,10 @@ function renderDetalle(item, nombreUrl, categoria) {
                 renderProgressPanel();
                 maybeGrantProgressXp(isActive);
                 maybeGrantCompletionBonus();
+                // js/detalle/aviso-push.js ofrece los avisos de episodios nuevos.
+                document.dispatchEvent(new CustomEvent('detalle-episodio-marcado', {
+                    detail: { itemId: item.id, activo: isActive, enEmision: String(item.status || item.estado || '').toUpperCase() === 'RELEASING' }
+                }));
             });
 
             epGrid.addEventListener('click', (e) => {

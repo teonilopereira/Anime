@@ -25,11 +25,11 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
 
-    <link rel="stylesheet" href="css/bundle.min.css?v=29afc2f4">
+    <link rel="stylesheet" href="css/bundle.min.css?v=87d2854a">
 
     <link rel="preload" href="fonts/orbitron-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/rajdhani-500-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="css/fonts.css?v=29afc2f4">
+    <link rel="stylesheet" href="css/fonts.css?v=87d2854a">
     <style>
         /* ── Panel principal (mismo marco que el ranking de jugadores) ── */
         .trk-container {
@@ -343,9 +343,33 @@
             .trk-score-label { display: none; }
             .trk-score-num { font-size: 0.95rem; }
         }
+    
+        /* ── Filtros por género y año ── */
+        .trk-filtros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 16px;
+            margin: 0 0 18px;
+        }
+        .trk-filtro {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        .trk-filtro select {
+            min-height: 38px;
+            padding: 0 10px;
+            border-radius: var(--radius-md, 12px);
+            border: 1px solid rgba(var(--neon-purple-rgb), 0.25);
+            background: rgba(var(--ink-rgb), 0.05);
+            color: var(--text-main);
+        }
+        .trk-filtro select option { background: #14092b; color: #f4f2fa; }
     </style>
-    <script src="js/vendor/lucide.min.js?v=29afc2f4" defer></script>
-    <script src="js/core/theme.js?v=29afc2f4"></script>
+    <script src="js/vendor/lucide.min.js?v=87d2854a" defer></script>
+    <script src="js/core/theme.js?v=87d2854a"></script>
     <meta name="google-site-verification" content="x6Ye451jPznGAmYSkuq4o_Q50Bn_wR8mI1nRVHGq2F0">
     <script defer data-website-id="acc5c2ad-fe55-460d-99e5-5d214040799b" src="https://cloud.umami.is/script.js"></script>
 </head>
@@ -376,6 +400,19 @@
             </div>
         </div>
 
+        <!-- Filtros (js/pages/ranking-top.js): piden a AniList el ranking de ese
+             género o año, no filtran lo ya cargado. -->
+        <div class="trk-filtros">
+            <label class="trk-filtro">
+                <span data-i18n="rank.filtro.genero">Género</span>
+                <select id="trkGenero"><option value="" data-i18n="rank.filtro.todos">Todos</option></select>
+            </label>
+            <label class="trk-filtro">
+                <span data-i18n="rank.filtro.anio">Año</span>
+                <select id="trkAnio"><option value="" data-i18n="rank.filtro.todos">Todos</option></select>
+            </label>
+        </div>
+
         <!-- El link al ranking de jugadores (top.html) esta oculto desde el
              12-12-2026 mientras haya pocos jugadores; ver NAV_SECUNDARIOS en
              js/core/common-ui.js para volver a mostrarlo. -->
@@ -387,11 +424,11 @@
 
     <div id="footer-container"></div>
 
-    <script src="js/core/config.js?v=29afc2f4"></script>
-    <script src="js/core/i18n.min.js?v=29afc2f4"></script>
-    <script src="js/core/namespace.js?v=29afc2f4"></script>
-    <script src="api/supabase-config.js?v=29afc2f4" type="module" async></script>
-    <script src="js/core-bundle.min.js?v=29afc2f4" defer></script>
-    <script src="js/pages/ranking-top.js?v=29afc2f4" defer></script>
+    <script src="js/core/config.js?v=87d2854a"></script>
+    <script src="js/core/i18n.min.js?v=87d2854a"></script>
+    <script src="js/core/namespace.js?v=87d2854a"></script>
+    <script src="api/supabase-config.js?v=87d2854a" type="module" async></script>
+    <script src="js/core-bundle.min.js?v=87d2854a" defer></script>
+    <script src="js/pages/ranking-top.js?v=87d2854a" defer></script>
 </body>
 </html>
